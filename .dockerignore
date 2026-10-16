@@ -1,0 +1,10 @@
+.git
+.env*
+**/.env*
+.venv
+**/node_modules
+**/.next
+.artifacts
+data/bronze
+data/silver
+data/gold

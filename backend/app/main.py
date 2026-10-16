@@ -30,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 kwargs={
                     "row_factory": dict_row,
                     "connect_timeout": 5,
+                    "prepare_threshold": None,
                     "options": "-c timezone=UTC -c statement_timeout=10000",
                 },
             )

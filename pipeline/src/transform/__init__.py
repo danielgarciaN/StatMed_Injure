@@ -27,6 +27,67 @@ UNIQUE = {
     "derived_metrics": ["player_id", "date", "metric", "window_days", "computation_version"],
 }
 
+NUMERIC = {
+    "birth_year",
+    "height_cm",
+    "weight_kg",
+    "duration_minutes",
+    "minutes",
+    "total_distance",
+    "high_speed_distance",
+    "sprint_distance",
+    "sprint_count",
+    "max_speed",
+    "accelerations",
+    "decelerations",
+    "rpe",
+    "session_rpe",
+    "fatigue",
+    "sleep_quality",
+    "muscle_soreness",
+    "stress",
+    "recovery",
+    "wellness_score",
+    "days_lost",
+    "current_value",
+    "baseline_value",
+    "deviation",
+    "review_priority",
+    "value",
+    "window_days",
+}
+REQUIRED = {
+    "data_sources": {"name", "kind", "description"},
+    "players": {"source_id", "external_id", "display_name", "active"},
+    "sessions": {"source_id", "external_id", "date", "session_type"},
+    "player_session_metrics": {"source_id", "player_id", "session_id"},
+    "wellness": {"source_id", "player_id", "date"},
+    "availability": {"source_id", "player_id", "date", "status"},
+    "injuries": {"source_id", "player_id", "start_date"},
+    "physical_tests": {"source_id", "player_id", "date", "test_type"},
+    "alerts": {
+        "source_id",
+        "player_id",
+        "occurred_at",
+        "alert_type",
+        "severity",
+        "reason",
+        "status",
+    },
+    "derived_metrics": {
+        "source_id",
+        "player_id",
+        "date",
+        "metric",
+        "window_days",
+        "window_start",
+        "window_end",
+        "available_at",
+        "computation_version",
+        "parameters",
+    },
+}
+
 
 def transform(raw: bytes) -> dict[str, pd.DataFrame]:
     payload = json.loads(raw)
@@ -38,6 +99,13 @@ def transform(raw: bytes) -> dict[str, pd.DataFrame]:
         if frame.empty:
             frames[table] = frame
             continue
+        required = REQUIRED[table] | {"id", "created_at", "updated_at"}
+        if not required.issubset(frame.columns) or frame[list(required)].isna().any().any():
+            raise ValueError(f"Missing required value: {table}")
+        for column in NUMERIC.intersection(frame.columns):
+            frame[column] = pd.to_numeric(frame[column], errors="raise")
+            if frame[column].isin([float("inf"), float("-inf")]).any():
+                raise ValueError(f"Non-finite value: {table}.{column}")
         for column in ("id", "source_id", "player_id", "session_id"):
             if column in frame:
                 frame[column] = frame[column].map(lambda value: str(UUID(str(value))))

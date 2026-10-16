@@ -50,3 +50,13 @@ def test_sql_export_refuses_non_synthetic_sources():
     data["data_sources"][0]["kind"] = "club"
     with pytest.raises(ValueError, match="synthetic"):
         fixture_sql(data)
+
+
+def test_numeric_normalization_and_required_values():
+    data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    data["player_session_metrics"][0]["total_distance"] = "3200.5"
+    frames = transform(json.dumps(data).encode())
+    assert frames["player_session_metrics"].iloc[0]["total_distance"] == 3200.5
+    data["wellness"][0]["date"] = None
+    with pytest.raises(ValueError, match="Missing required"):
+        transform(json.dumps(data).encode())

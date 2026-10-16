@@ -1,12 +1,48 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 
-from app.core.config import Settings
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from psycopg import OperationalError
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool, PoolTimeout
+
+from app.api.router import router
+from app.core.config import ROOT, Settings
+from app.repositories.mock import MockRepository
+from app.repositories.postgres import PostgresRepository
+from app.services.monitoring import PlayerNotFound
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
-    app = FastAPI(title="StatMed API", version="0.1.0")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        pool = None
+        if settings.data_source == "postgres":
+            assert settings.database_url is not None
+            pool = ConnectionPool(
+                settings.database_url.get_secret_value(),
+                min_size=0,
+                max_size=5,
+                timeout=5,
+                kwargs={
+                    "row_factory": dict_row,
+                    "connect_timeout": 5,
+                    "options": "-c timezone=UTC -c statement_timeout=10000",
+                },
+            )
+            app.state.repository = PostgresRepository(pool)
+        else:
+            app.state.repository = MockRepository(ROOT / "data/samples/synthetic.json")
+        try:
+            yield
+        finally:
+            if pool:
+                pool.close()
+
+    app = FastAPI(title="StatMed API", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     app.add_middleware(
         CORSMiddleware,
@@ -14,6 +50,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    app.include_router(router, prefix="/api/v1")
+
+    @app.exception_handler(PlayerNotFound)
+    async def player_not_found(request: Request, exc: PlayerNotFound):
+        return JSONResponse(status_code=404, content={"detail": "Player not found"})
+
+    async def unavailable(request: Request, exc: Exception):
+        return JSONResponse(status_code=503, content={"detail": "Data source unavailable"})
+
+    app.add_exception_handler(OperationalError, unavailable)
+    app.add_exception_handler(PoolTimeout, unavailable)
 
     @app.get("/", tags=["system"])
     def root() -> dict[str, str]:

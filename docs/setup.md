@@ -82,10 +82,17 @@ y permisos para crear roles; no es un bootstrap genérico de PostgreSQL sin Supa
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/check.ps1
-# Con frontend y backend arrancados; utiliza Microsoft Edge instalado en Windows:
-cd frontend
-npx playwright test
+# Solo pruebas de navegador, usando el último build:
+.\.venv\Scripts\python scripts/smoke.py
 ```
+
+`check.ps1` incluye las pruebas de navegador. `smoke.py` arranca FastAPI y Next en
+puertos libres con fixtures y token efímero, prueba navegación y desconexión de la API,
+y detiene únicamente sus propios procesos, incluso ante un error. No altera `.env`
+ni utiliza las credenciales PostgreSQL. Los logs quedan ignorados en `.artifacts/`.
+En Windows usa Edge instalado; en Linux/CI, Chromium de Playwright
+(`npx playwright install --with-deps chromium` desde frontend). Para depurar contra
+servidores arrancados manualmente puede usarse `npx playwright test monitoring.spec.ts`.
 
 Para regenerar tipos después de cambiar DTO:
 

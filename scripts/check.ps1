@@ -19,3 +19,5 @@ try {
     npm run build
     if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed' }
 } finally { Pop-Location }
+& ./.venv/Scripts/python.exe scripts/smoke.py
+if ($LASTEXITCODE -ne 0) { throw 'Browser checks failed' }

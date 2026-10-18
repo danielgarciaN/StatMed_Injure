@@ -94,13 +94,14 @@ silencioso. No se han subido secretos ni datos reales a Git.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/check.ps1
-# Con ambos servidores arrancados:
-cd frontend
-npx playwright test
+# Solo navegador (usa el build existente y arranca/detiene sus propios servidores):
+.\.venv\Scripts\python scripts/smoke.py
 ```
 
 pytest, Ruff, mypy; TypeScript estricto, ESLint y build Next.js. Tipos TypeScript
 generados desde OpenAPI; CI comprueba que no diverjan. Locks de Python y npm.
+Las pruebas de navegador verifican navegación, móvil y API desconectada con datos
+sintéticos; se ejecutan automáticamente desde `check.ps1` y GitHub Actions.
 [Evidencia y límites de verificación](docs/verification.md).
 
 ## Estado y siguientes pasos

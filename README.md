@@ -12,14 +12,14 @@ Datos → pipeline (limpia y carga) → Supabase (guarda)
 Usuario → frontend (pantallas) → backend (consulta y valida)
 ```
 
-Vercel alojará frontend y backend en un solo proyecto. GitHub guarda el código y
+Vercel aloja frontend y backend en un solo proyecto. GitHub guarda el código y
 comprueba automáticamente que pasa los tests. Supabase guarda los datos, no el código.
 
 ## Las carpetas que necesitas conocer
 
 | Carpeta | Para qué sirve | Cuándo tocarla |
 |---|---|---|
-| frontend/ | Pantallas Next.js: plantilla, jugadores, perfil y alertas | Al cambiar la interfaz |
+| frontend/ | Next.js: dashboard, plantilla, perfil, alertas y análisis | Al cambiar la interfaz |
 | backend/ | API FastAPI: valida peticiones y consulta datos | Al cambiar qué devuelve la aplicación |
 | pipeline/ | Importa, limpia y carga datos con Python | Cuando llegue el dataset |
 | database/ | SQL que define tablas y permisos | Al cambiar el modelo de datos |
@@ -44,7 +44,9 @@ Son pasos de un mismo pipeline, no tres aplicaciones. Los datos reales no se sub
 - **Vercel:** dos servicios desplegados; API en /api/v1/* y web en el resto.
   Variables configuradas y conexión web → backend → Supabase comprobada.
   La comprobación del despliegue se recoge en [verificaciones](docs/verification.md).
-- **Pendiente de producto:** dataset real, diseño definitivo y autenticación del staff.
+- **Frontend MVP:** cinco pantallas con filtros, gráficos, baseline individual y eventos.
+  [Guía del frontend](docs/frontend.md): componentes, datos, cálculos y pendientes.
+- **Pendiente de producto:** dataset real, revisión persistente de alertas y autenticación del staff.
 
 ## Abrir y ejecutar
 

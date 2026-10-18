@@ -3,6 +3,28 @@
 Seguimiento: 18 octubre 2026. Se ha automatizado el ciclo de pruebas de navegador
 con servidores propios, puertos libres y limpieza de procesos al terminar.
 
+## Frontend funcional — 18 octubre
+
+Se reemplazan las vistas básicas por Dashboard, Plantilla, Perfil, Alertas y
+Análisis; /team conserva la plantilla y / redirige a /dashboard. Se inspeccionó la
+referencia Figma en Edge y se adaptó a la arquitectura existente. Detalle de diseño,
+datos y cálculo en [frontend](frontend.md).
+
+Verificación local: lint, TypeScript y build pasan; las ocho rutas se construyen.
+23 tests Python y 10 tests Node (bindings y cálculos) pasan. Las seis pruebas de
+navegador de navegación, filtros, alertas, análisis, responsive y 404 pasan,
+además de una séptima con API desconectada. Se repitieron las siete pruebas con
+el backend usando la conexión real PostgreSQL a Supabase: resultado correcto,
+sin escrituras en la base. Capturas de 1440/1366/1024 px revisadas; sin overflow
+de documento, también a 390px. La tabla permite scroll horizontal dentro de su
+contenedor cuando no caben las columnas. Sin errores JavaScript en los recorridos.
+
+Los tests de cálculos comprueban agregación de varias sesiones diarias, ausencia
+distinta de cero, ventanas completas, exclusión de valores futuros del baseline,
+separación de escalas, atención derivada solo de alertas y edad por fecha de cumpleaños.
+Esta verificación corresponde al nuevo código local; el despliegue remoto
+descrito a continuación corresponde a la versión anterior del frontend.
+
 ## Conexión y despliegue verificados — 18 octubre
 
 - Supabase original `apojrxrchppyssqcpnhj`: tres usuarios con conexión SSL real,

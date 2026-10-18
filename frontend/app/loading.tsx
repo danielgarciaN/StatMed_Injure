@@ -1,3 +1,2 @@
-export default function Loading() {
-  return <p role="status">Cargando datos…</p>;
-}
+import { LoadingState } from "@/components/monitoring-ui";
+export default LoadingState;

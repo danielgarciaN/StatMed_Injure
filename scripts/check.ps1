@@ -14,6 +14,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'API type generation failed' }
     npm run lint
     if ($LASTEXITCODE -ne 0) { throw 'Frontend lint failed' }
+    npm run test:unit
+    if ($LASTEXITCODE -ne 0) { throw 'Frontend unit tests failed' }
     npm run typecheck
     if ($LASTEXITCODE -ne 0) { throw 'TypeScript failed' }
     npm run build

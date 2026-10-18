@@ -25,6 +25,8 @@ npm run dev
 ```
 
 Frontend: http://localhost:3000. API: http://127.0.0.1:8000.
+Para arrancar ambos bajo el mismo dominio y probar los bindings, usar
+`npx vercel dev -L` desde la raíz; ver [Vercel Services](vercel.md).
 Swagger: http://127.0.0.1:8000/docs. Health: `/health` devuelve `{"status":"ok"}`.
 Health comprueba el proceso; no garantiza conectividad a la base. Consultar players
 para comprobar el origen. En fallo PostgreSQL devuelve 503 sin sustituir datos por mock.
@@ -42,6 +44,10 @@ para comprobar el origen. En fallo PostgreSQL devuelve 503 sin sustituir datos p
 | `.env` / MIGRATION_DATABASE_URL | DSN de propietario solo para migraciones |
 | `frontend/.env.local` / API_BASE_URL | origen de FastAPI; solo servidor Next |
 | `frontend/.env.local` / API_ACCESS_TOKEN | mismo token de API; solo servidor Next |
+
+En Vercel Services, `BACKEND_INTERNAL_URL` lo inyecta Vercel en frontend; no se
+define en archivos `.env` ni manualmente en el proyecto. Tiene prioridad sobre
+`API_BASE_URL`. Las llamadas se realizan en Server Components, nunca en middleware.
 
 Los archivos locales `.env` y `frontend/.env.local` están creados en modo mock.
 No hace falta ninguna clave Supabase para probar la aplicación local.

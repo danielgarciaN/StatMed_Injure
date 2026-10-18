@@ -82,8 +82,10 @@ futuro pipeline ML, fuera de Gold y ajustados solo con el conjunto de entrenamie
   autorización por equipo/club, auditoría y control de acceso al frontend.** El token
   entre servidores no autentica al visitante de Next.js.
 - Backend local en loopback. Dockerfile preparado (no ejecutado: Docker no instalado).
-  Cualquier hosting Python con HTTPS y secretos puede alojarlo posteriormente.
-- Vercel solo aloja `frontend/`. No alojar FastAPI allí como parte de esta fase.
+- Configuración Vercel Services preparada para Next.js y FastAPI en un proyecto:
+  `/api/v1/*` → backend, resto → frontend. Next.js llama a FastAPI mediante el
+  binding de servidor `BACKEND_INTERNAL_URL`. Pendiente de confirmar y desplegar.
+  El pipeline batch permanece fuera de Vercel. [Detalles](../vercel.md).
 - El proyecto Supabase está creado y el schema/fixture aplicado. La conexión real
   del proceso Python requiere una URL PostgreSQL que el MCP no proporciona.
 

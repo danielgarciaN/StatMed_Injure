@@ -109,8 +109,9 @@ sintéticos; se ejecutan automáticamente desde `check.ps1` y GitHub Actions.
 - Funcional en local: API, plantilla, jugadores, perfil, alertas y pipeline de ejemplo.
 - Supabase: esquema y fixture aplicados. Pendiente credencial PostgreSQL de ejecución.
 - GitHub: commits por bloques, CI y push a master; se conserva la licencia inicial.
-- Vercel: build local verificado y configuración en `frontend/vercel.json`.
-  El proyecto remoto no es visible con la conexión actual; [ajuste exacto](docs/vercel.md).
+- Vercel: configuración de dos servicios (Next.js y FastAPI) en `vercel.json`,
+  con binding frontend → backend; pendiente de confirmar y desplegar.
+  El proyecto remoto no es visible con la conexión actual; [configuración](docs/vercel.md).
 - Pendiente: diseños Figma, dataset real y diccionario de variables; conectores de
   origen, validación de calidad/unidades, autenticación del staff, criterios de alertas
   fundamentados y backtesting. ML únicamente si los datos y el diseño del estudio lo permiten.

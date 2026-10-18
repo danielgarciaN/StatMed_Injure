@@ -1,4 +1,5 @@
 import "server-only";
+import { backendUrl } from "./backend-url";
 
 export class ApiError extends Error {
   constructor(
@@ -10,19 +11,18 @@ export class ApiError extends Error {
 }
 
 export async function apiGet<T>(path: string): Promise<T> {
-  const base =
-    process.env.API_BASE_URL ||
-    (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
-  if (!base) throw new ApiError(503, "API no configurada");
   const token = process.env.API_ACCESS_TOKEN;
   let response: Response;
   try {
-    response = await fetch(`${base.replace(/\/$/, "")}${path}`, {
+    const url = backendUrl(path);
+    if (!url) throw new ApiError(503, "API no configurada");
+    response = await fetch(url, {
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new ApiError(503, "API no disponible");
   }
   if (!response.ok)

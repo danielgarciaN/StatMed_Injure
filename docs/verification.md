@@ -3,13 +3,48 @@
 Seguimiento: 18 octubre 2026. Se ha automatizado el ciclo de pruebas de navegador
 con servidores propios, puertos libres y limpieza de procesos al terminar.
 
+## Conexión y despliegue verificados — 18 octubre
+
+- Supabase original `apojrxrchppyssqcpnhj`: tres usuarios con conexión SSL real,
+  lectura para API local/Vercel y escritura limitada para la carga. Sin cambios de proyecto.
+- `scripts/check.ps1` completo pasa: 23 tests Python, 3 tests de bindings,
+  lint, tipos, build y 3 pruebas de navegador con fixtures.
+- Producción: `dpl_EyxR71GrGDPTxHg5rWMhRJsPUH1B`, READY, build de 42 segundos.
+  [Web](https://statmedinjure-danielgarcianilo9-8113.vercel.app/team).
+- Peticiones remotas autenticadas con `vercel curl`: `/api/v1/status` devuelve
+  200 con `data_source=postgres`; `/api/v1/players` devuelve los 12 jugadores.
+  Sin Bearer devuelve 401. `/team` devuelve 200 con P001–P012 renderizados por Next
+  mediante el binding. `/health` y `/docs` públicos devuelven 404.
+- Logs del nuevo despliegue: cero registros de error en la ventana comprobada
+  de diez minutos. Esta revisión puntual no equivale a monitorización continua.
+- Deployment Protection sigue activo. Solo hay datos sintéticos; falta autenticación
+  de staff para usar datos reales. Las pruebas remotas son HTTP; Playwright se ejecutó localmente.
+
+Vercel Services, verificación local del 18 octubre: CLI 64.5.0 detecta los dos
+servicios. Mediante `vercel dev -L`, `/api/v1/players` devuelve 401 sin token y 200
+con token; `/health`, `/docs` y `/api/not-a-backend-route` públicos devuelven 404.
+`/team` devuelve 200 con P001–P012 renderizados mediante el binding inyectado por
+Vercel, sin servidor en localhost:8000. En Windows se usó un launcher temporal
+`python3` para el ejecutable Python disponible. Un primer arranque de Next falló;
+tras reiniciar la CLI pasaron estas comprobaciones HTTP. No es un despliegue remoto.
+
+También pasan 3 tests de resolución de URL del binding, además de los 15 tests
+Python, lint, tipos, build y las 3 pruebas de navegador contra servidores propios.
+
+Ampliación del backend: 23 tests Python pasan. El nuevo `/api/v1/status` verifica
+el acceso a datos con autenticación, acepta un dataset vacío y responde 503 ante
+falta de conexión, permisos o tablas. Una prueba usa un pool psycopg real contra
+un puerto local sin servidor y confirma que `/health` sigue respondiendo 200.
+La configuración rechaza mocks en Vercel Preview/Production y valida los límites
+del pool. La conexión efectiva con Supabase está verificada con psycopg y FastAPI.
+
 Historia verificada: el staff abre la plantilla, entra en un jugador y consulta
 métricas, wellness, disponibilidad y alertas recibidas desde FastAPI.
 
 | Frontera | Evidencia |
 |---|---|
 | Backend arrancado | Uvicorn local; `/health` 200 con status ok y `/docs` 200 |
-| API y contrato | 15 pruebas pytest: paginación, históricos, nulos, 404/422, token, configuración y pipeline |
+| API y contrato | 23 pruebas pytest: paginación, históricos, nulos, 404/422, token, configuración y pipeline |
 | Python | Ruff y mypy pasan; pipeline crea tres capas y manifiesto success |
 | Frontend | ESLint y TypeScript sin errores; build Next.js correcto para todas las rutas |
 | Navegador → Next → FastAPI → fixture → UI | 2 pruebas Playwright con Edge pasan, sin errores pageerror |
@@ -25,12 +60,18 @@ métricas, wellness, disponibilidad y alertas recibidas desde FastAPI.
 
 ## Límites explícitos
 
-- **No se ha probado la conexión psycopg del proceso local con Supabase**: no hay
-  DATABASE_URL/contraseña accesible. SQL vía MCP no sustituye esa prueba.
-- No se pudo hacer `SET ROLE statmed_reader` desde MCP (permission denied). Se
-  comprobaron grants y políticas en catálogo; falta prueba con login del rol real.
-- Vercel no devuelve proyectos/equipos y su CLI no está autenticada. No se ha
-  verificado despliegue remoto, Root Directory ni variables remotas.
+- Conexión SSL real verificada con los tres usuarios de ejecución. FastAPI devuelve
+  200 en status, jugadores, plantilla, alertas y los cinco históricos; autenticación
+  ausente devuelve 401, paginación funciona y un jugador inexistente devuelve 404.
+  El escritor inserta y actualiza en una transacción revertida; DELETE está denegado.
+  UPDATE está denegado al lector. No se modificaron las muestras existentes.
+- Vercel: conector sin permiso (403), pero CLI autenticada y carpeta vinculada al
+  proyecto `statmed_injure`. Raíz, preset Services y enlace GitHub/master correctos.
+  Despliegue anterior `dpl_Dg9YHafp6iXJCoJtKhs2yTRHDJvd` READY, entonces sin variables.
+  Peticiones autorizadas: `/team` 200 con error de API y `/api/v1/players` 500.
+  Logs anteriores: FileNotFoundError del fixture local en modo mock. Ahora están
+  configuradas las cuatro variables de Production y el usuario confirmó el despliegue.
+  El flujo remoto del nuevo despliegue sí se comprobó, como se recoge arriba.
 - Docker no está instalado; el Dockerfile está preparado pero sin build ejecutado.
 - La primera [ejecución de CI](https://github.com/danielgarciaN/StatMed_Injure/actions/runs/38953532512)
   terminó correctamente en Python y frontend. El workflow ahora también ejecuta

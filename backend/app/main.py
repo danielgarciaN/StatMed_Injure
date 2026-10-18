@@ -25,8 +25,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             pool = ConnectionPool(
                 settings.database_url.get_secret_value(),
                 min_size=0,
-                max_size=5,
-                timeout=5,
+                max_size=settings.db_pool_max_size,
+                timeout=settings.db_pool_timeout,
+                open=True,
                 kwargs={
                     "row_factory": dict_row,
                     "connect_timeout": 5,

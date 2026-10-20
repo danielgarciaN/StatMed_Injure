@@ -7,8 +7,6 @@ import {
   Users,
   Bell,
   ChartNoAxesCombined,
-  ArrowUpRight,
-  UserRound,
 } from "lucide-react";
 
 const navigation = [
@@ -33,13 +31,6 @@ export function AppSidebar() {
           StatMed<small>PERFORMANCE</small>
         </span>
       </Link>
-      <div className="workspace-label">
-        <span className="workspace-initial">SM</span>
-        <div>
-          Área de rendimiento<small>Monitorización de plantilla</small>
-        </div>
-      </div>
-      <p className="nav-caption">ESPACIO DE TRABAJO</p>
       <nav aria-label="Navegación principal">
         {navigation.map(({ href, label, icon: Icon }) => {
           const active =
@@ -59,22 +50,6 @@ export function AppSidebar() {
           );
         })}
       </nav>
-      <div className="sidebar-context">
-        <Activity size={18} />
-        <strong>El contexto importa.</strong>
-        <p>Cada jugador, su propio punto de referencia.</p>
-        <Link href="/analysis" prefetch={false}>
-          Explorar histórico <ArrowUpRight size={15} />
-        </Link>
-      </div>
-      <div className="sidebar-user">
-        <span className="user-avatar">
-          <UserRound size={18} />
-        </span>
-        <div>
-          Workspace del club<small>Staff · sin sesión personal</small>
-        </div>
-      </div>
     </aside>
   );
 }

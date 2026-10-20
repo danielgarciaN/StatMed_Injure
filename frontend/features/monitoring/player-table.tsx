@@ -165,7 +165,7 @@ export function PlayerTable({ workspace }: { workspace: Workspace }) {
           <div className="tabs" role="group" aria-label="Estado de jugadores">
             {[
               ["all", "Todos"],
-              ["normal", "Normal"],
+              ["normal", "Sin cambios pendientes"],
               ["attention", "Atención"],
               ["high", "Alta"],
               ["unavailable", "No disponibles"],
@@ -238,7 +238,7 @@ export function PlayerTable({ workspace }: { workspace: Workspace }) {
                 onChange={(e) => setLevel(e.target.value)}
               >
                 <option value="all">Todos</option>
-                <option value="normal">Normal</option>
+                <option value="normal">Sin cambios pendientes</option>
                 <option value="attention">Atención</option>
                 <option value="high">Alta</option>
                 <option value="unknown">Sin datos</option>
@@ -254,7 +254,7 @@ export function PlayerTable({ workspace }: { workspace: Workspace }) {
                 <option value="priority">Prioridad</option>
                 <option value="load">Carga ↓</option>
                 <option value="fatigue">Fatiga ↓</option>
-                <option value="wellness">Wellness ↑</option>
+                <option value="wellness">Bienestar ↑</option>
               </select>
             </label>
           </div>
@@ -271,7 +271,7 @@ export function PlayerTable({ workspace }: { workspace: Workspace }) {
                       "Carga 7d",
                       "Cambio de carga",
                       "Fatiga",
-                      "Wellness",
+                      "Bienestar",
                       "Molestias",
                       "Alertas",
                       "Nivel atención",
@@ -307,9 +307,8 @@ export function PlayerTable({ workspace }: { workspace: Workspace }) {
           </div>
         </section>
         <p className="footnote">
-          Normal = sin alertas pendientes; no implica ausencia de riesgo. Carga:
-          suma registrada de 7 días. La comparación requiere ambos periodos
-          completos. Fatiga, wellness y molestias conservan su escala de origen.
+          Sin cambios pendientes indica que no hay avisos de seguimiento
+          registrados. No sustituye la valoración del staff.
         </p>
         <p className="footnote">
           Escalas:{" "}

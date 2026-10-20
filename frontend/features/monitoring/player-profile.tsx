@@ -53,17 +53,17 @@ function PersonalMetric({
       help={METRICS[metric].help}
       baseline={
         current.baseline == null
-          ? "Baseline no disponible"
+          ? "Valor habitual no disponible"
           : `Media personal ${format(current.baseline)}`
       }
       change={
         current.delta == null
           ? undefined
-          : `${signed(current.delta)} vs baseline`
+          : `${signed(current.delta)} vs habitual`
       }
       note={
         current.date
-          ? `Último registro · ${dateLabel(current.date)}`
+          ? `Último registro · ${dateLabel(current.date)} · Tendencia ${current.trend == null ? "—" : current.trend > 0 ? "↑" : current.trend < 0 ? "↓" : "→"} (3 registros)`
           : "Sin registros"
       }
     />
@@ -120,7 +120,7 @@ export function PlayerProfile({
     },
     {
       key: "session_rpe",
-      label: "Session RPE",
+      label: "Carga de sesión (sRPE)",
       unit: "AU",
       help: "Duración × percepción del esfuerzo de la sesión.",
     },
@@ -132,7 +132,7 @@ export function PlayerProfile({
     },
     {
       key: "high_speed_distance",
-      label: "High speed running",
+      label: "Carrera a alta velocidad (HSR)",
       unit: "m",
       help: "Distancia a alta velocidad; umbral de la fuente.",
     },
@@ -152,7 +152,7 @@ export function PlayerProfile({
       key: "max_speed",
       label: "Velocidad máxima",
       unit: "",
-      help: "Unidad de origen no especificada por la API.",
+      help: "Unidad no indicada en el registro.",
     },
     {
       key: "accelerations",
@@ -213,25 +213,39 @@ export function PlayerProfile({
                     : "Peso —"}
                 </span>
                 <span>Pierna {player.dominant_foot ?? "—"}</span>
-                <span>Dorsal —</span>
+                <span>Última sesión: {lastMetric?.date ?? "Sin registro"}</span>
+                <span>
+                  Última revisión:{" "}
+                  {(history.historicalAlerts ?? [])
+                    .map((a) => a.reviewed_at)
+                    .filter(Boolean)
+                    .sort()
+                    .at(-1)
+                    ?.slice(0, 10) ?? "Sin registro"}
+                </span>
               </div>
-              <StatusBadge status={available?.status} />
             </div>
           </div>
           <div className="preventive-indicator">
-            <span className="eyebrow">INDICADOR PREVENTIVO</span>
+            <StatusBadge status={available?.status} />
+            <span className="eyebrow">NIVEL DE ATENCIÓN</span>
             <AttentionBadge level={level} />
+            <div className={`attention-track ${level}`} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
             <p>
               {pending.length
-                ? `${pending.length} ${pending.length === 1 ? "señal pendiente" : "señales pendientes"} de revisión`
+                ? `${pending.length} ${pending.length === 1 ? "cambio pendiente" : "cambios pendientes"} de revisión`
                 : "Sin alertas pendientes registradas"}
             </p>
-            <small>Basado en alertas de origen</small>
+            <small>Apoyo al seguimiento del jugador</small>
           </div>
         </section>
         <div className="metrics-grid profile-metrics">
           <MetricCard
-            label="Carga 7d"
+            label="Carga últimos 7 días (AU)"
             value={load7.value}
             unit="AU"
             baseline={
@@ -243,7 +257,7 @@ export function PlayerProfile({
               load7.change == null ? undefined : `${signed(load7.change)} %`
             }
             note={`${load7.days}/7 días con registros`}
-            help="Suma de carga registrada. La comparación requiere dos ventanas completas de 7 días."
+            help={METRICS.session_rpe.help}
           />
           <MetricCard
             label="Carga 28d"
@@ -267,30 +281,29 @@ export function PlayerProfile({
             end={end}
           />
           <MetricCard
-            label="Disponibilidad"
+            label="Estado actual"
             value={available ? availabilityLabel[available.status] : null}
             note={
               available
                 ? `Registro del ${dateLabel(available.date)}`
                 : "Sin registro"
             }
-          >
-            <StatusBadge status={available?.status} />
-          </MetricCard>
+          />
         </div>
         <p className="footnote">
-          {scaleLabel(history.wellness)}. Los baselines usan únicamente
+          {scaleLabel(history.wellness)}. Las referencias usan únicamente
           registros anteriores de la misma escala; las ventanas incompletas se
           indican expresamente.
         </p>
+        <HistoryExplorer history={history} end={end} period={period} />
         <section className="panel factors">
           <SectionHeading
             title="Factores de atención"
-            subtitle="Solo señales que ya constan en las alertas pendientes."
+            subtitle="Cambios respecto a sus registros habituales, pendientes de valoración del staff."
           />
           {pending.length ? (
             <div className="factor-list">
-              {pending.map((alert) => (
+              {pending.slice(0, 6).map((alert) => (
                 <a
                   href={`#alert-${alert.id}`}
                   key={alert.id}
@@ -300,7 +313,7 @@ export function PlayerProfile({
                     level={alert.severity === "high" ? "high" : "attention"}
                   />
                   <div>
-                    <strong>{alert.metric ?? "Revisión de señales"}</strong>
+                    <strong>{alert.metric ?? "Cambios a revisar"}</strong>
                     <p>{alert.reason}</p>
                   </div>
                   {alert.current_value != null && (
@@ -314,7 +327,6 @@ export function PlayerProfile({
             <EmptyState title="No hay factores de atención registrados." />
           )}
         </section>
-        <HistoryExplorer history={history} end={end} period={period} />
         <section>
           <SectionHeading
             title="Carga y rendimiento"

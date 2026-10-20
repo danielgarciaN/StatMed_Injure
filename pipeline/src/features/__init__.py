@@ -1,6 +1,3 @@
-import pandas as pd
+"""Compatibility import; implementation lives in src."""
 
-
-def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
-    """Extension point. No thresholds, ML transforms, or unvalidated features."""
-    return {table: frame.copy(deep=True) for table, frame in silver.items()}
+from src.features import build_gold as build_gold

@@ -21,6 +21,16 @@ test("age follows calendar birthdays and absent or future birthdates stay unknow
 });
 
 const history = (metrics = [], wellness = []) => ({ metrics, wellness });
+test("physical speed uses daily maximum while exposure remains a sum", () => {
+  const data = history([
+    { date: "2026-10-01", max_speed: 28, sprint_distance: 100 },
+    { date: "2026-10-01", max_speed: 31, sprint_distance: 150 },
+    { date: "2026-10-02", max_speed: null, sprint_distance: null },
+  ]);
+  assert.equal(dailyValues(data, "max_speed")[0].value, 31);
+  assert.equal(dailyValues(data, "sprint_distance")[0].value, 250);
+  assert.equal(dailyValues(data, "max_speed").length, 1);
+});
 test("daily load sums multiple sessions, preserves zero and never fills missing days", () => {
   const data = history([
     { date: "2026-10-01", session_rpe: 100 },

@@ -16,8 +16,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.lock
       - run: pip install -r requirements.lock
-      - run: python -m ruff check backend pipeline scripts
-      - run: python -m mypy backend/app pipeline/src --explicit-package-bases
+      - run: python -m ruff check backend pipeline src scripts tests
+      - run: python -m mypy backend/app pipeline src --explicit-package-bases
       - run: python -m pytest -q
   frontend:
     runs-on: ubuntu-latest

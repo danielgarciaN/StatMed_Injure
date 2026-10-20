@@ -1,8 +1,8 @@
 # Pipeline independiente de FastAPI
 
 ```powershell
-.\.venv\Scripts\python -m pipeline.src.pipeline
-.\.venv\Scripts\python -m pipeline.src.pipeline --input ruta/al/canonico.json --load
+.\.venv\Scripts\python -m pipeline.run_pipeline
+.\.venv\Scripts\python -m pipeline.run_pipeline --input ruta/al/canonico.json --load
 ```
 
 Sin `--load` produce los archivos locales, sin modificar la base. `--load` requiere

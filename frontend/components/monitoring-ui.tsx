@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { HeaderTeamSelector } from "./team-context";
 import {
   ArrowUpRight,
   CircleHelp,
   CircleAlert,
   CalendarDays,
-  ChevronRight,
   Activity,
+  UserRound,
+  Shirt,
+  HeartPulse,
+  Check,
 } from "lucide-react";
 import type {
   Attention,
@@ -90,21 +94,28 @@ export function Topbar({
 }) {
   return (
     <header className="topbar">
-      <div className="breadcrumb">
-        <span>Monitorización</span>
-        <ChevronRight size={14} />
+      <div className="topbar-heading">
         <strong>{title}</strong>
+        <span>Plantilla del club · Monitorización del rendimiento</span>
       </div>
       <div className="topbar-tools">
+        <HeaderTeamSelector />
         {date && (
           <span className="last-updated">
             <CalendarDays size={14} />
-            Último dato · {dateLabel(date)} {date.slice(0, 4)}
+            Datos actualizados hasta {dateLabel(date)} {date.slice(0, 4)}
           </span>
         )}
         {period && onPeriod && (
           <TimeRangeSelector value={period} onChange={onPeriod} />
         )}
+        <span
+          className="topbar-avatar"
+          title="Staff · sin sesión personal"
+          aria-label="Staff · sin sesión personal"
+        >
+          <UserRound size={21} />
+        </span>
       </div>
     </header>
   );
@@ -148,6 +159,12 @@ export function SourceNote({
           "Fuente no especificada"}
       </span>
       {synthetic && <span>Solo demostración de la interfaz</span>}
+      <span className="engine-notice">
+        {sources.length > 0 &&
+        sources.every((source) => source.kind === "synthetic")
+          ? "Jugadores y situaciones ficticias para probar la aplicación"
+          : "Seguimiento automático pendiente de validación por el staff"}
+      </span>
     </div>
   );
 }
@@ -174,7 +191,10 @@ export function PlayerAvatar({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photo} alt="" loading="lazy" referrerPolicy="no-referrer" />
       ) : (
-        initials
+        <>
+          <Shirt className="avatar-shirt" strokeWidth={1} />
+          <span className="avatar-initials">{initials}</span>
+        </>
       )}
     </span>
   );
@@ -233,7 +253,7 @@ export function MetricCard({
           </span>
         )}
       </div>
-      <div className="metric-value">
+      <div className="metric-value" key={String(value)}>
         {typeof value === "number" ? format(value) : (value ?? "—")}
         {unit && value != null && <span>{unit}</span>}
       </div>
@@ -242,6 +262,18 @@ export function MetricCard({
       {note && <p className="metric-note">{note}</p>}
       {children}
     </article>
+  );
+}
+export function MetricHelp({ metric }: { metric: MetricKey }) {
+  return (
+    <span
+      tabIndex={0}
+      className="metric-help"
+      aria-label={METRICS[metric].help}
+    >
+      <CircleHelp size={15} aria-hidden="true" />
+      <span role="tooltip">{METRICS[metric].help}</span>
+    </span>
   );
 }
 export function SectionHeading({
@@ -366,11 +398,22 @@ export function EventTimeline({
         <li key={`${event.kind}-${event.id}`}>
           <button
             type="button"
-            className={`event ${event.tone} ${selectedDate === event.date ? "selected" : ""}`}
+            className={`event event-${event.kind} ${event.title === "Disponible" ? "event-available" : ""} ${event.tone} ${selectedDate === event.date ? "selected" : ""}`}
+            title={event.detail}
             onClick={() => onSelect(event.date)}
             aria-pressed={selectedDate === event.date}
           >
-            <span className="event-dot" />
+            <span className="event-dot">
+              {event.kind === "session" ? (
+                <Activity size={14} />
+              ) : event.kind === "injury" ? (
+                <HeartPulse size={14} />
+              ) : event.kind === "availability" ? (
+                <Check size={14} />
+              ) : (
+                <CircleAlert size={14} />
+              )}
+            </span>
             <time dateTime={event.date}>{dateLabel(event.date)}</time>
             <strong>{event.title}</strong>
             <span>{event.detail}</span>
@@ -387,8 +430,8 @@ export function ContextNote() {
       <div>
         <strong>El mejor punto de comparación es el propio jugador.</strong>
         <p>
-          Baseline descriptivo: media de los 28 días anteriores con registros.
-          No determina un nivel de riesgo.
+          Referencia: sus registros de las últimas 4 semanas. No determina un
+          nivel de riesgo.
         </p>
       </div>
       <Link href="/analysis" prefetch={false}>

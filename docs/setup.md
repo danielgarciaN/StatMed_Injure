@@ -106,7 +106,7 @@ Para reproducir migraciones en otro **proyecto Supabase** vacío:
 `migrate.py` utiliza `supabase_migrations.schema_migrations`, una transacción y un
 advisory lock; omite versiones ya aplicadas. La versión local coincide con la del
 MCP. Nuevas migraciones se crean con `npx supabase migration new nombre` y se
-mueven a `database/migrations/`, que es la ubicación canónica de este repositorio.
+mueven a `supabase/migrations/`, que es la ubicación canónica de este repositorio.
 No ejecutar `supabase db push` contra una carpeta supabase/migrations vacía.
 La migración inicial requiere roles del servicio Supabase (`anon`, `authenticated`)
 y permisos para crear roles; no es un bootstrap genérico de PostgreSQL sin Supabase.

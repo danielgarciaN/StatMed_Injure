@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
-& ./.venv/Scripts/python.exe -m ruff check backend pipeline scripts
+& ./.venv/Scripts/python.exe -m ruff check backend pipeline src scripts tests
 if ($LASTEXITCODE -ne 0) { throw 'Python lint failed' }
-& ./.venv/Scripts/python.exe -m mypy backend/app pipeline/src --explicit-package-bases
+& ./.venv/Scripts/python.exe -m mypy backend/app pipeline src --explicit-package-bases
 if ($LASTEXITCODE -ne 0) { throw 'Python typing failed' }
 & ./.venv/Scripts/python.exe -m pytest -q
 if ($LASTEXITCODE -ne 0) { throw 'Python tests failed' }

@@ -1,3 +1,4 @@
+import { demoExtras } from "@/mocks/adapter";
 import { notFound } from "next/navigation";
 import { Analysis } from "@/features/monitoring/analysis";
 import { EmptyState, ErrorState, Topbar } from "@/components/monitoring-ui";
@@ -50,6 +51,7 @@ export default async function AnalysisPage({
       player={player}
       history={history.data}
       overview={overview}
+      extras={demoExtras(player, overview.sources)}
     />
   );
 }

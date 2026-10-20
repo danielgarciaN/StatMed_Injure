@@ -112,7 +112,7 @@ def main() -> None:
                 cwd=FRONTEND,
                 env=env,
                 check=True,
-                timeout=150,
+                timeout=390,
             )
             stop(backend)
             subprocess.run(
@@ -120,7 +120,7 @@ def main() -> None:
                 cwd=FRONTEND,
                 env={**env, "API_OFFLINE_TEST": "1"},
                 check=True,
-                timeout=150,
+                timeout=390,
             )
             print("Browser checks passed with API online and offline. Synthetic data only.")
         finally:

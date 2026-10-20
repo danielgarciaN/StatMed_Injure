@@ -15,7 +15,7 @@ def client():
 
 def test_players_pagination_and_missing_player(client):
     players = client.get("/api/v1/players").json()
-    assert len(players) == 12
+    assert len(players) == 25
     assert players[0]["external_id"] == "P001"
     assert client.get("/api/v1/players?limit=2&offset=2").json() == players[2:4]
     assert client.get(f"/api/v1/players/{uuid4()}").status_code == 404
@@ -40,12 +40,12 @@ def test_overview_uses_observations_and_pending_alerts(client):
     assert response.status_code == 200
     data = response.json()
     assert data["sources"][0]["kind"] == "synthetic"
-    assert len(data["players"]) == 12
+    assert len(data["players"]) == 25
     assert sum(p["active_alerts"] for p in data["players"]) == 3
     assert all(
         p["workload_change"] is None and p["review_priority"] is None for p in data["players"]
     )
-    before = client.get("/api/v1/team/overview?as_of=2026-09-01").json()
+    before = client.get("/api/v1/team/overview?as_of=2026-04-01").json()
     assert all(p["workload"] is None and p["availability"] is None for p in before["players"])
     alerts = client.get("/api/v1/alerts?status=pending&date_to=2026-10-14").json()
     assert len(alerts) == 3  # Includes timestamps after midnight on the end date.

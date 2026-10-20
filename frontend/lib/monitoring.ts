@@ -13,6 +13,7 @@ export type PlayerHistory = History & {
   availability: Availability[];
   injuries: Injury[];
   alerts: Alert[];
+  historicalAlerts?: Alert[];
 };
 export type Workspace = {
   overview: TeamOverview;
@@ -31,12 +32,68 @@ export type SeriesPoint = {
 };
 export type MetricKey = keyof typeof METRICS;
 export const METRICS = {
+  readiness: {
+    label: "Disposición para entrenar",
+    unit: "",
+    group: "wellness",
+    aggregate: "mean",
+    help: "Disposición declarada; requiere escala y protocolo de origen.",
+  },
+  mood: {
+    label: "Estado de ánimo",
+    unit: "",
+    group: "wellness",
+    aggregate: "mean",
+    help: "Estado de ánimo en la escala de origen.",
+  },
+  distance_per_minute: {
+    label: "Distancia/min",
+    unit: "m/min",
+    group: "metrics",
+    aggregate: "mean",
+    help: "Distancia total / minutos de las mismas sesiones. Requiere pares completos y minutos positivos.",
+  },
+  mean_speed: {
+    label: "Velocidad media calculada",
+    unit: "m/s",
+    group: "metrics",
+    aggregate: "mean",
+    help: "Distancia / duración de sesión en segundos; no equivale a velocidad media en movimiento.",
+  },
+  sprint_distance: {
+    label: "Distancia sprint",
+    unit: "m",
+    group: "metrics",
+    aggregate: "sum",
+    help: "Distancia sprint según el umbral de origen.",
+  },
+  sprint_count: {
+    label: "Sprints",
+    unit: "",
+    group: "metrics",
+    aggregate: "sum",
+    help: "Número de sprints registrado.",
+  },
+  decelerations: {
+    label: "Deceleraciones",
+    unit: "",
+    group: "metrics",
+    aggregate: "sum",
+    help: "Conteo según el dispositivo de origen.",
+  },
+  max_speed: {
+    label: "Velocidad máxima",
+    unit: "",
+    group: "metrics",
+    aggregate: "max",
+    help: "Máximo de sesiones del día. Unidad no indicada en el registro; no es un test físico.",
+  },
   session_rpe: {
-    label: "Carga",
+    label: "Carga (AU)",
     unit: "AU",
     group: "metrics",
     aggregate: "sum",
-    help: "Carga interna (duración × RPE). Suma de sesiones del día.",
+    help: "Unidades arbitrarias de carga calculadas a partir del esfuerzo percibido y duración de las sesiones. sRPE: duración × RPE.",
   },
   rpe: {
     label: "RPE",
@@ -53,7 +110,7 @@ export const METRICS = {
     help: "Fatiga autodeclarada en la escala del cuestionario de origen.",
   },
   wellness_score: {
-    label: "Wellness",
+    label: "Bienestar",
     unit: "",
     group: "wellness",
     aggregate: "mean",
@@ -190,8 +247,8 @@ export function attention(alerts: Alert[], hasData = true): Attention {
 }
 export const attentionLabel: Record<Attention, string> = {
   high: "Alta",
-  attention: "Atención",
-  normal: "Normal",
+  attention: "Seguimiento",
+  normal: "Sin cambios pendientes",
   unknown: "Sin datos",
 };
 export const availabilityLabel: Record<string, string> = {
@@ -230,6 +287,30 @@ export function scaleLabel(wellness: Wellness[]) {
 
 // Aggregate sessions before comparing dates. Missing days are never zero-filled.
 export function dailyValues(history: History, key: MetricKey) {
+  if (key === "distance_per_minute" || key === "mean_speed") {
+    const dates = [...new Set(history.metrics.map((row) => row.date))].sort();
+    return dates.map((date) => {
+      const rows = history.metrics.filter((row) => row.date === date);
+      const valid = rows.every(
+        (row) =>
+          typeof row.total_distance === "number" &&
+          Number.isFinite(row.total_distance) &&
+          row.total_distance >= 0 &&
+          typeof row.minutes === "number" &&
+          Number.isFinite(row.minutes) &&
+          row.minutes > 0,
+      );
+      return {
+        date,
+        scale: null,
+        value: valid
+          ? rows.reduce((sum, row) => sum + row.total_distance!, 0) /
+            rows.reduce((sum, row) => sum + row.minutes!, 0) /
+            (key === "mean_speed" ? 60 : 1)
+          : null,
+      };
+    });
+  }
   const spec = METRICS[key];
   const buckets = new Map<string, { values: number[]; scale: string | null }>();
   const rows = spec.group === "metrics" ? history.metrics : history.wellness;
@@ -251,7 +332,9 @@ export function dailyValues(history: History, key: MetricKey) {
           ? null
           : spec.aggregate === "sum"
             ? values.reduce((a, b) => a + b, 0)
-            : mean(values),
+            : spec.aggregate === "max"
+              ? Math.max(...values)
+              : mean(values),
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -416,10 +499,12 @@ export function events(history: PlayerHistory): TimelineEvent[] {
       tone: "neutral" as const,
       kind: "session",
     })),
-    ...history.alerts.map((row) => ({
+    ...[...history.alerts, ...(history.historicalAlerts ?? [])].map((row) => ({
       id: row.id,
       date: row.occurred_at.slice(0, 10),
-      title: `Alerta ${alertLevelLabel[row.severity].toLowerCase()}`,
+      title: row.engine_mode
+        ? "Cambio a revisar · demo"
+        : "Alerta histórica de origen",
       detail: row.reason,
       tone:
         row.severity === "high" ? ("high" as const) : ("attention" as const),

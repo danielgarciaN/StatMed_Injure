@@ -65,7 +65,7 @@ export function HistoryExplorer({
             {format(current.value)} <small>{METRICS[metric].unit}</small>
           </strong>
           <span>
-            Baseline <b>{format(current.baseline)}</b>
+            Valor habitual <b>{format(current.baseline)}</b>
           </span>
           <span>
             Cambio <b>{signed(current.delta)}</b>

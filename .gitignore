@@ -1,7 +1,6 @@
 .env
 .env.*
 !.env.example
-!.env.*.example
 .venv/
 __pycache__/
 *.py[cod]
@@ -40,3 +39,19 @@ data/samples/*
 supabase/.temp/
 supabase/.branches/
 .artifacts/
+
+# Track layer documentation, never local datasets.
+!data/raw/
+data/raw/*
+!data/raw/README.md
+!data/bronze/
+data/bronze/*
+!data/bronze/README.md
+!data/silver/
+data/silver/*
+!data/silver/README.md
+!data/gold/
+data/gold/*
+!data/gold/README.md
+models/trained/*
+!models/trained/README.md

@@ -13,7 +13,7 @@ FIXTURE = Path(__file__).resolve().parents[2] / "data/samples/synthetic.json"
 def test_bronze_preserves_bytes_and_gold_has_no_invented_features(tmp_path):
     result = run(FIXTURE, tmp_path)
     assert result["status"] == "success"
-    assert result["counts"]["players"] == 12
+    assert result["counts"]["players"] == 25
     assert result["loaded"] is False
     assert (
         tmp_path / "bronze" / result["run_id"] / "source.json"

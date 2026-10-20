@@ -33,41 +33,112 @@ export function AlertCard({ alert }: { alert: Alert }) {
         <span
           className={`badge ${alert.severity === "high" ? "high" : "attention"}`}
         >
-          {alertLevelLabel[alert.severity]}
+          {alert.engine_mode === "demo"
+            ? "Seguimiento · Demo"
+            : alertLevelLabel[alert.severity]}
         </span>
-        <strong>{alert.metric ?? "Señal registrada"}</strong>
+        <strong>{alert.metric ?? "Cambio registrado"}</strong>
         <span className="badge neutral">{alertStatusLabel[alert.status]}</span>
         <time dateTime={alert.occurred_at}>
           {dateLabel(alert.occurred_at)} · {alert.occurred_at.slice(11, 16)} UTC
         </time>
       </div>
+      <h3>Qué ha cambiado</h3>
       <p>{alert.reason}</p>
-      <div className="alert-values">
-        <span>
-          Valor actual<strong>{format(alert.current_value)}</strong>
-        </span>
-        <span>
-          Baseline de origen<strong>{format(alert.baseline_value)}</strong>
-        </span>
-        <span>
-          Cambio calculado
-          <strong>{change == null ? "—" : `${signed(change)} %`}</strong>
-        </span>
-        <span>
-          Tipo
-          <strong>
-            {alert.alert_type === "software_demo"
-              ? "Demostración"
-              : alert.alert_type}
-          </strong>
-        </span>
-      </div>
+      <p className="small">
+        Detectado el {dateLabel(alert.occurred_at)}. Las variables relacionadas
+        aparecen en el detalle.
+      </p>
+      {alert.signals?.length ? (
+        <div className="signal-list">
+          <p className="small">
+            Qué hemos detectado · cambios respecto a sus registros habituales
+          </p>
+          {alert.signals.map((signal) => (
+            <section className="signal-detail" key={signal.metric}>
+              <h3>{signal.label}</h3>
+              <p>{signal.explanation}</p>
+              <div className="alert-values">
+                <span>
+                  Actual
+                  <strong>
+                    {format(signal.current)} {signal.unit}
+                  </strong>
+                </span>
+                <span>
+                  Valor habitual individual
+                  <strong>
+                    {format(signal.baseline)} {signal.unit}
+                  </strong>
+                </span>
+                <span>
+                  Diferencia
+                  <strong>
+                    {signed(signal.delta)} {signal.unit}
+                  </strong>
+                </span>
+                <span>
+                  Cambio
+                  <strong>
+                    {signal.percentChange == null
+                      ? "Sin comparación"
+                      : `${signed(signal.percentChange)} %`}
+                  </strong>
+                </span>
+                <span>
+                  Tendencia · 3 registros
+                  <strong>
+                    {signed(signal.trend)} {signal.unit}
+                  </strong>
+                </span>
+              </div>
+              <p className="small">
+                Referencia: {signal.from} — {signal.through} ·{" "}
+                {signal.sampleDays} días observados
+                {signal.scale?.startsWith("demo-1-5")
+                  ? " · Escala 1–5"
+                  : signal.scale
+                    ? ` · Escala: ${signal.scale}`
+                    : ""}
+              </p>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div className="alert-values">
+          <span>
+            Valor actual<strong>{format(alert.current_value)}</strong>
+          </span>
+          <span>
+            Valor habitual de origen
+            <strong>{format(alert.baseline_value)}</strong>
+          </span>
+          <span>
+            Cambio calculado
+            <strong>{change == null ? "—" : `${signed(change)} %`}</strong>
+          </span>
+          <span>
+            Tipo
+            <strong>
+              {alert.alert_type === "software_demo"
+                ? "Demostración"
+                : alert.alert_type}
+            </strong>
+          </span>
+        </div>
+      )}
       <div className="alert-actions">
-        <button disabled title="La API todavía no permite guardar revisiones.">
+        <button
+          disabled
+          title="Guardar revisiones no está disponible en esta demostración."
+        >
           <Check size={15} />
           Marcar revisada
         </button>
-        <button disabled title="La API todavía no permite guardar revisiones.">
+        <button
+          disabled
+          title="Guardar revisiones no está disponible en esta demostración."
+        >
           <X size={15} />
           Descartar
         </button>
@@ -157,16 +228,42 @@ function AlertTableEntry({
           <span
             className={`badge ${alert.severity === "high" ? "high" : "attention"}`}
           >
-            {alertLevelLabel[alert.severity]}
+            {alert.engine_mode === "demo"
+              ? "Seguimiento"
+              : alertLevelLabel[alert.severity]}
           </span>
         </td>
         <td>
-          {alert.alert_type === "software_demo"
-            ? "Demostración"
-            : alert.alert_type}
+          {alert.engine_mode === "demo"
+            ? "Cambio a revisar"
+            : alert.alert_type === "software_demo"
+              ? "Demostración"
+              : alert.alert_type}
         </td>
-        <td>{alert.metric ?? "No especificada"}</td>
-        <td>{change == null ? "—" : `${signed(change)} %`}</td>
+        <td>
+          {alert.signals ? (
+            <>
+              <strong>{alert.signals.length} cambios</strong>
+              <span className="cell-note">
+                {alert.signals
+                  .map(
+                    (signal) =>
+                      `${signal.label} ${signal.delta > 0 ? "↑" : "↓"}`,
+                  )
+                  .join(" · ")}
+              </span>
+            </>
+          ) : (
+            (alert.metric ?? "No especificada")
+          )}
+        </td>
+        <td>
+          {alert.signals && alert.signals.length > 1
+            ? "Ver cambios"
+            : change == null
+              ? "—"
+              : `${signed(change)} %`}
+        </td>
         <td>{dateLabel(alert.occurred_at)}</td>
         <td>
           <span className="badge neutral">
@@ -235,7 +332,7 @@ export function AlertsView({
       <div className="page-content">
         <PageHeading
           title="Alertas"
-          description="Señales con contexto para organizar la revisión del equipo."
+          description="Qué ha cambiado y desde cuándo, para preparar la revisión del equipo."
         />
         <SourceNote sources={overview.sources} date={end} />
         <div className="metrics-grid">
@@ -271,7 +368,7 @@ export function AlertsView({
               ["all", "Todas"],
               ["high", "Alta"],
               ["medium", "Media"],
-              ["low", "Baja"],
+              ["low", "Seguimiento"],
             ].map(([key, label]) => (
               <button
                 key={key}
@@ -325,8 +422,8 @@ export function AlertsView({
           </div>
         </section>
         <p className="footnote">
-          Nivel y motivo proceden del registro original. El cambio porcentual
-          solo se muestra cuando hay valor actual y baseline distinto de cero.
+          Esta información sirve como apoyo al seguimiento del jugador y no
+          sustituye la valoración del staff.
         </p>
       </div>
     </>

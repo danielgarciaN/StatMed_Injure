@@ -133,7 +133,7 @@ export function Dashboard({ workspace }: { workspace: Workspace }) {
           <section className="panel">
             <SectionHeading
               title="Jugadores que requieren atención"
-              subtitle="Prioridad según las alertas pendientes de la fuente."
+              subtitle="Cambios recientes que conviene revisar."
             >
               <Link href="/alerts" className="text-link" prefetch={false}>
                 Ver alertas <ArrowUpRight size={15} />
@@ -161,7 +161,7 @@ export function Dashboard({ workspace }: { workspace: Workspace }) {
                     </div>
                     <div className="priority-reason">
                       <strong>
-                        {player.alerts[0]?.metric || "Revisión de señales"}
+                        {player.alerts[0]?.metric || "Cambios a revisar"}
                       </strong>
                       <p>{player.alerts[0]?.reason}</p>
                       <small>
@@ -253,7 +253,7 @@ export function Dashboard({ workspace }: { workspace: Workspace }) {
                     ? "Carga diaria media · AU"
                     : metric === "fatigue"
                       ? "Fatiga · escala de origen"
-                      : "Wellness · escala de origen"}
+                      : "Bienestar · escala del cuestionario"}
                 </p>
               </div>
               <label className="field-label">
@@ -276,7 +276,7 @@ export function Dashboard({ workspace }: { workspace: Workspace }) {
               description={
                 mixedScale
                   ? "No se combinan cuestionarios con escalas diferentes."
-                  : "Línea gris: media de los baselines individuales disponibles. La composición de jugadores puede variar por fecha; consulta los registros individuales para comparar."
+                  : "Línea gris: valores habituales de los jugadores con datos. La cobertura puede cambiar entre días; consulta el detalle individual."
               }
             />
           </section>
@@ -289,7 +289,7 @@ export function Dashboard({ workspace }: { workspace: Workspace }) {
               note={`${players.filter((p) => p.load.value != null).length}/${players.length} jugadores con carga registrada`}
             />
             <MetricCard
-              label="Wellness medio"
+              label="Bienestar medio"
               value={wellnessMixed ? null : mean(wellnessValues)}
               note={
                 wellnessMixed
@@ -297,6 +297,21 @@ export function Dashboard({ workspace }: { workspace: Workspace }) {
                   : `${wellnessValues.filter((v) => v != null).length}/${players.length} jugadores con puntuación`
               }
             />
+            <div className="summary-row">
+              <span>Fatiga media</span>
+              <strong>
+                {format(
+                  wellnessMixed
+                    ? null
+                    : mean(players.map((p) => p.fatigueMetric.value)),
+                )}
+              </strong>
+              <small>
+                {wellnessMixed
+                  ? "Escalas distintas; no se agregan"
+                  : `${players.filter((p) => p.fatigueMetric.value != null).length}/${players.length} jugadores · último registro de cada jugador`}
+              </small>
+            </div>
             <div className="summary-row">
               <span>Registros de molestias</span>
               <strong>

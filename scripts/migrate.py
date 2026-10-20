@@ -24,7 +24,7 @@ def main():
         applied = {
             r[0] for r in conn.execute("select version from supabase_migrations.schema_migrations")
         }
-        for path in sorted((ROOT / "database/migrations").glob("*.sql")):
+        for path in sorted((ROOT / "supabase/migrations").glob("*.sql")):
             version, name = path.stem.split("_", 1)
             if version in applied:
                 continue

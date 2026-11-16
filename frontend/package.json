@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint .",
-    "test:unit": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types --test src/lib/*.test.ts",
     "typecheck": "next typegen && tsc --noEmit",
-    "types:api": "openapi-typescript ../.artifacts/openapi.json -o types/api.generated.ts"
+    "types:api": "openapi-typescript openapi.json -o src/types/api.generated.ts"
   },
   "engines": {
     "node": ">=22"

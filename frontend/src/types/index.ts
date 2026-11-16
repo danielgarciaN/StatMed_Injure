@@ -1,0 +1,25 @@
+/** Tipos del contrato de la API. Se generan desde OpenAPI (`npm run types:api`). */
+import type { components } from "./api.generated";
+
+type Schemas = components["schemas"];
+
+export type Team = Schemas["Team"];
+export type Dashboard = Schemas["Dashboard"];
+export type Squad = Schemas["Squad"];
+export type PlayerSummary = Schemas["PlayerSummary"];
+export type MetricReading = Schemas["MetricReading"];
+export type Alert = Schemas["Alert"];
+export type Signal = Schemas["Signal"];
+export type AlertList = Schemas["AlertList"];
+export type PlayerProfile = Schemas["PlayerProfile"];
+export type PlayerSeries = Schemas["PlayerSeries"];
+export type SeriesPoint = Schemas["SeriesPoint"];
+export type Timeline = Schemas["Timeline"];
+export type TimelineEvent = Schemas["TimelineEvent"];
+export type InjuryHistory = Schemas["InjuryHistory"];
+export type ModelInsights = Schemas["ModelInsights"];
+export type Meta = Schemas["Meta"];
+export type TeamMetric = Schemas["TeamMetric"];
+export type TeamTrendPoint = Schemas["TeamTrendPoint"];
+export type AttentionLevel = PlayerSummary["attention_level"];
+export type Condition = PlayerSummary["condition"];

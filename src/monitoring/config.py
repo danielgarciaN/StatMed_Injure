@@ -30,7 +30,7 @@ LOAD_PRIORITY_K = 3.0
 MULTI_SIGNAL_PRIORITY = 3
 
 # La app considera "vigente" una alerta durante estos días (hoy incluido).
-ALERT_ACTIVE_DAYS = 3
+ALERT_ACTIVE_DAYS = 2
 # Sin sesión ni cuestionario en estos días -> estado "sin datos recientes".
 NO_DATA_DAYS = 7
 

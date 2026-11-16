@@ -153,15 +153,16 @@ def explain(rows: pd.DataFrame, horizon: int) -> dict:
     logistic = make_models()["regresion_logistica"]
     logistic.fit(rows[MODEL_FEATURES].to_numpy(dtype=float), rows["target"].to_numpy())
     imputer = logistic.named_steps["simpleimputer"]
-    names = list(MODEL_FEATURES) + [
-        f"{MODEL_FEATURES[index]} (sin dato)" for index in imputer.indicator_.features_
-    ]
+    labels = [FEATURE_LABELS[name] for name in MODEL_FEATURES]
+    missing = [int(index) for index in imputer.indicator_.features_]
+    names = list(MODEL_FEATURES) + [f"{MODEL_FEATURES[index]}_missing" for index in missing]
+    labels += [f"{labels[index]}: sin dato" for index in missing]
     coefficients = logistic.named_steps["logisticregression"].coef_[0]
     order = np.argsort(-np.abs(coefficients))
     logistic_factors = [
         {
             "feature": names[index],
-            "label": FEATURE_LABELS.get(names[index], names[index]),
+            "label": labels[index],
             "coefficient": round(float(coefficients[index]), 3),
             "direction": "sube la prioridad" if coefficients[index] > 0 else "baja la prioridad",
         }

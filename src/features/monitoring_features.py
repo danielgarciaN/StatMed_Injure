@@ -104,9 +104,7 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
         out[f"{variable}_usual"] = usual
         out[f"{variable}_usual_std"] = spread
         out[f"{variable}_z"] = (value - usual) / spread
-        out[f"{variable}_7d_mean"] = _rolling(
-            value, keys, ACUTE_DAYS, RECENT_MIN_REPORTS, "mean"
-        )
+        out[f"{variable}_7d_mean"] = _rolling(value, keys, ACUTE_DAYS, RECENT_MIN_REPORTS, "mean")
 
     # ---- Adherencia al cuestionario ------------------------------------------------
     reported = days["wellness_reported"].astype(float)
@@ -121,9 +119,7 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
     in_episode = days["in_injury_episode"].astype(bool)
     out["days_since_last_injury"] = _days_since(in_episode, days["date"], keys)
     previous_episode_day = in_episode.astype(float).groupby(keys, sort=False).shift(1)
-    out["injury_days_28d"] = _rolling(previous_episode_day, keys, CHRONIC_DAYS, 1, "sum").fillna(
-        0
-    )
+    out["injury_days_28d"] = _rolling(previous_episode_day, keys, CHRONIC_DAYS, 1, "sum").fillna(0)
     return out
 
 

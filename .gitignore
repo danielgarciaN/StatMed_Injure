@@ -41,3 +41,6 @@ data/pipeline_run.json
 *.pkl
 *.pickle
 *.joblib
+
+# Resultados de modelado: se versiona el resumen y las figuras, no las predicciones
+models/results/*.parquet

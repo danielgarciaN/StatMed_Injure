@@ -1,0 +1,103 @@
+"""Candidatos: baselines honestos y modelos. Todos devuelven una puntuación por fila.
+
+Entre experimentos SOLO cambia el modelo: mismas filas, mismas variables, mismas
+particiones y mismas métricas. La imputación y el escalado van dentro del Pipeline de
+scikit-learn, así que se ajustan únicamente con los datos de entrenamiento de cada fold.
+"""
+
+from collections.abc import Callable
+
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+from src.models.dataset import MODEL_FEATURES
+
+RANDOM_STATE = 7
+
+# --- Baselines -------------------------------------------------------------------
+# Reciben (train, test) y devuelven una puntuación para cada fila de test.
+
+
+def baseline_prevalence(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+    """Misma probabilidad para todas: la proporción de positivos vista en train."""
+    return np.full(len(test), train["target"].mean())
+
+
+def baseline_recent_injury(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+    """ "Quien tuvo una molestia hace poco, repite": más puntuación cuanto más reciente."""
+    days = test["days_since_last_injury"].to_numpy(dtype=float)
+    return np.where(np.isnan(days), 0.0, 1.0 / (1.0 + days))
+
+
+def baseline_monitoring_rule(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+    """Regla de monitorización del producto: señales de bienestar/carga en 3 días."""
+    return test["signals_3d"].to_numpy(dtype=float)
+
+
+def baseline_load_heuristic(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+    """Heurística clásica de carga: ACWR (carga reciente / carga habitual)."""
+    acwr = test["acwr"].to_numpy(dtype=float)
+    return np.where(np.isnan(acwr), np.nanmedian(train["acwr"]), acwr)
+
+
+BASELINES: dict[str, Callable[[pd.DataFrame, pd.DataFrame], np.ndarray]] = {
+    "baseline_prevalencia": baseline_prevalence,
+    "baseline_lesion_reciente": baseline_recent_injury,
+    "baseline_regla_monitorizacion": baseline_monitoring_rule,
+    "baseline_carga_acwr": baseline_load_heuristic,
+}
+# Solo el de prevalencia devuelve una probabilidad; el resto son puntuaciones de orden.
+PROBABILISTIC = {"baseline_prevalencia"}
+
+# --- Modelos ---------------------------------------------------------------------
+
+
+def make_models() -> dict[str, Pipeline]:
+    return {
+        "regresion_logistica": make_pipeline(
+            SimpleImputer(strategy="median", add_indicator=True),
+            StandardScaler(),
+            LogisticRegression(class_weight="balanced", C=0.1, max_iter=2000),
+        ),
+        "random_forest": make_pipeline(
+            SimpleImputer(strategy="median", add_indicator=True),
+            RandomForestClassifier(
+                n_estimators=300,
+                min_samples_leaf=25,
+                class_weight="balanced_subsample",
+                n_jobs=-1,
+                random_state=RANDOM_STATE,
+            ),
+        ),
+        "gradient_boosting": make_pipeline(
+            HistGradientBoostingClassifier(
+                max_depth=3,
+                learning_rate=0.05,
+                max_iter=150,
+                min_samples_leaf=40,
+                class_weight="balanced",
+                random_state=RANDOM_STATE,
+            ),
+        ),
+    }
+
+
+MODEL_NAMES = list(make_models())
+PROBABILISTIC |= set(MODEL_NAMES)
+
+
+def fit_predict(
+    name: str, train: pd.DataFrame, test: pd.DataFrame, features: list[str] | None = None
+) -> np.ndarray:
+    """Ajusta el candidato ``name`` con train y puntúa test."""
+    if name in BASELINES:
+        return BASELINES[name](train, test)
+    columns = features or MODEL_FEATURES
+    model = make_models()[name]
+    model.fit(train[columns].to_numpy(dtype=float), train["target"].to_numpy())
+    return model.predict_proba(test[columns].to_numpy(dtype=float))[:, 1]

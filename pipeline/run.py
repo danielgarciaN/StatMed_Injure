@@ -21,10 +21,10 @@ from src.alerts.build import build_alerts, explain_signals
 from src.cleaning.silver import build_silver
 from src.features.monitoring_features import build_features
 from src.ingestion.bronze import ingest
-from src.monitoring.config import RULES_VERSION
+from src.monitoring.config import RULES_VERSION, product_catalog
 from src.monitoring.signals import build_signals
 from src.transformation.gold import build_gold, data_dictionary
-from src.utils.config import DATA_DIR, RAW_ZIP, SAMPLE_DIR, layer_dir
+from src.utils.config import DATA_DIR, RAW_ZIP, SAMPLE_DIR, SOURCE, layer_dir
 
 PIPELINE_VERSION = "1.0.0"
 
@@ -67,6 +67,8 @@ def run(source: Path, data_dir: Path = DATA_DIR) -> dict:
         {"player_features": features, "signals": signals, "alerts": alerts}, monitoring_dir
     )
 
+    summary["catalog"] = product_catalog()
+    summary["source_info"] = {**SOURCE, "bronze_manifest_ingested_at": manifest["ingested_at"]}
     summary["finished_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     (data_dir / "pipeline_run.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
@@ -85,8 +87,8 @@ def main() -> None:
     summary = run(source, args.data_dir)
     if args.load:
         from dotenv import load_dotenv
-        from src.storage.postgres import load_all
 
+        from src.storage.postgres import load_all
         from src.utils.config import ROOT
 
         load_dotenv(ROOT / ".env")

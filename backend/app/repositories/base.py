@@ -1,33 +1,60 @@
+"""Contrato de acceso a datos. Los servicios no saben si detrás hay Postgres o ficheros.
+
+Cada método devuelve filas "tal cual" (lista de diccionarios). Toda la lógica de
+producto (estados, niveles, textos) vive en ``app/services``.
+"""
+
 from datetime import date
 from typing import Any, Protocol
 
+Row = dict[str, Any]
+
 
 class Repository(Protocol):
-    def rows(
+    def teams(self) -> list[Row]: ...
+
+    def players(self, team_id: str | None = None) -> list[Row]: ...
+
+    def player(self, player_id: str) -> Row | None: ...
+
+    def default_date(self, team_id: str) -> date | None:
+        """Último día con suficientes cuestionarios respondidos en el equipo."""
+        ...
+
+    def daily(
         self,
-        resource: str,
-        *,
+        date_from: date,
+        date_to: date,
+        team_id: str | None = None,
         player_id: str | None = None,
-        date_from: date | None = None,
-        date_to: date | None = None,
-        status: str | None = None,
-        limit: int = 100,
-        offset: int = 0,
-    ) -> list[dict[str, Any]]: ...
+    ) -> list[Row]:
+        """Jugadora-día (Gold) unido a sus métricas derivadas (features)."""
+        ...
 
-    def player(self, player_id: str) -> dict[str, Any] | None: ...
+    def alerts(
+        self,
+        date_from: date,
+        date_to: date,
+        team_id: str | None = None,
+        player_id: str | None = None,
+    ) -> list[Row]: ...
 
-    def overview_rows(self, as_of: date) -> dict[str, list[dict[str, Any]]]: ...
+    def signals(
+        self,
+        date_from: date,
+        date_to: date,
+        team_id: str | None = None,
+        player_id: str | None = None,
+    ) -> list[Row]: ...
 
+    def episodes(self, team_id: str | None = None, player_id: str | None = None) -> list[Row]: ...
 
-DATE_FIELDS = {
-    "player_session_metrics": "date",
-    "wellness": "date",
-    "availability": "date",
-    "injuries": "start_date",
-    "alerts": "occurred_at",
-    "physical_tests": "date",
-    "derived_metrics": "date",
-    "sessions": "date",
-}
-RESOURCES = {"players", "data_sources", *DATE_FIELDS}
+    def sessions(self, player_id: str, date_from: date, date_to: date) -> list[Row]: ...
+
+    def pipeline_run(self) -> Row | None:
+        """Resumen de la última ejecución del pipeline (incluye reglas y vocabulario)."""
+        ...
+
+    def model_run(self) -> Row | None: ...
+
+    def data_dictionary(self) -> list[Row]: ...

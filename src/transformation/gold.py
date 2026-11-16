@@ -37,11 +37,7 @@ def _observation_windows(silver: dict[str, pd.DataFrame]) -> pd.DataFrame:
             )
         ]
     )
-    return (
-        dated.groupby("player_id")["date"]
-        .agg(first_date="min", last_date="max")
-        .reset_index()
-    )
+    return dated.groupby("player_id")["date"].agg(first_date="min", last_date="max").reset_index()
 
 
 def _grid(windows: pd.DataFrame) -> pd.DataFrame:
@@ -94,9 +90,9 @@ def build_injury_episodes(
         return pd.DataFrame(columns=columns)
     days = reports[["player_id", "date"]].drop_duplicates().sort_values(["player_id", "date"])
     gap = days.groupby("player_id")["date"].diff().dt.days
-    days["episode_number"] = (gap.isna() | (gap > EPISODE_GAP_DAYS)).groupby(
-        days["player_id"]
-    ).cumsum()
+    days["episode_number"] = (
+        (gap.isna() | (gap > EPISODE_GAP_DAYS)).groupby(days["player_id"]).cumsum()
+    )
     detail = reports.merge(days, on=["player_id", "date"])
     detail["_rank"] = detail["severity"].map(SEVERITY_ORDER)
     rank_to_severity = {rank: name for name, rank in SEVERITY_ORDER.items()}
@@ -168,9 +164,7 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     daily_reports["injury_max_severity"] = daily_reports["_rank"].map(
         {rank: name for name, rank in SEVERITY_ORDER.items()}
     )
-    days = days.merge(
-        daily_reports.drop(columns="_rank"), on=["player_id", "date"], how="left"
-    )
+    days = days.merge(daily_reports.drop(columns="_rank"), on=["player_id", "date"], how="left")
     days["injury_reported"] = days["injury_areas"].notna()
 
     days = days.merge(_episode_days(episodes), on=["player_id", "date"], how="left")

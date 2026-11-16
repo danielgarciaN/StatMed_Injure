@@ -44,9 +44,7 @@ def _insert(cursor: psycopg.Cursor, table: str, frame: pd.DataFrame) -> int:
     """INSERT por lotes (COPY no está permitido con RLS para un rol sin privilegios)."""
     columns = ", ".join(frame.columns)
     marks = ", ".join(["%s"] * len(frame.columns))
-    cursor.executemany(
-        f"insert into public.{table} ({columns}) values ({marks})", _records(frame)
-    )
+    cursor.executemany(f"insert into public.{table} ({columns}) values ({marks})", _records(frame))
     return len(frame)
 
 
@@ -60,9 +58,7 @@ def load_all(data_dir: Path, dsn: str, run_summary: dict) -> dict[str, int]:
     for column in ("observed_days", "session_days", "wellness_days"):
         frames["players"][column] = frames["players"][column].astype(int)
 
-    teams = pd.DataFrame(
-        {"team_id": list(TEAM_NAMES), "name": list(TEAM_NAMES.values())}
-    )
+    teams = pd.DataFrame({"team_id": list(TEAM_NAMES), "name": list(TEAM_NAMES.values())})
     dictionary = data_dictionary().rename(columns={"column": "column_name"})
     dictionary.insert(0, "table_name", "player_days")
 
@@ -70,9 +66,7 @@ def load_all(data_dir: Path, dsn: str, run_summary: dict) -> dict[str, int]:
     with psycopg.connect(dsn, connect_timeout=15) as connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                "truncate table "
-                + ", ".join(f"public.{table}" for table in RELOADED)
-                + " cascade"
+                "truncate table " + ", ".join(f"public.{table}" for table in RELOADED) + " cascade"
             )
             counts["teams"] = _insert(cursor, "teams", teams)
             for table, frame in frames.items():

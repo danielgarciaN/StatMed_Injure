@@ -124,9 +124,7 @@ def _context(row) -> str:
     if row.in_injury_episode and not row.injury_reported:
         parts.append("Tiene un episodio de molestias abierto.")
     elif pd.notna(row.days_since_last_injury) and row.days_since_last_injury <= 28:
-        parts.append(
-            f"Última molestia reportada hace {int(row.days_since_last_injury)} días."
-        )
+        parts.append(f"Última molestia reportada hace {int(row.days_since_last_injury)} días.")
     if pd.notna(row.wellness_missing_7d):
         answered = round((1 - row.wellness_missing_7d) * 7)
         parts.append(f"Cuestionario respondido {answered} de los últimos 7 días.")

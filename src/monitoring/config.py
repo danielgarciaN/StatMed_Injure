@@ -5,6 +5,8 @@ Sirven para ordenar a quién conviene revisar; no predicen lesiones. Si se cambi
 valor, hay que subir ``RULES_VERSION`` (se guarda con cada señal y alerta).
 """
 
+from src.utils.config import VALID_RANGES
+
 RULES_VERSION = "2026.11-v1"
 
 # "Rango habitual" que se enseña en pantalla: valor habitual ± RANGE_K desviaciones
@@ -86,3 +88,35 @@ SYMPTOM_LABELS = {
     "nausea": "náuseas",
     "other": "otros",
 }
+
+
+def product_catalog() -> dict:
+    """Reglas y vocabulario que el pipeline publica para que la API no los duplique."""
+    return {
+        "rules": {
+            "version": RULES_VERSION,
+            "range_k": RANGE_K,
+            "attention_k": ATTENTION_K,
+            "priority_k": PRIORITY_K,
+            "streak_for_priority": STREAK_FOR_PRIORITY,
+            "load_attention_k": LOAD_ATTENTION_K,
+            "load_priority_k": LOAD_PRIORITY_K,
+            "multi_signal_priority": MULTI_SIGNAL_PRIORITY,
+            "alert_active_days": ALERT_ACTIVE_DAYS,
+            "no_data_days": NO_DATA_DAYS,
+        },
+        "metrics": {
+            name: {
+                "label": label,
+                "scale": METRIC_SCALES[name],
+                # En bienestar, más alto = mejor. En carga no hay "mejor": se vigila el exceso.
+                "higher_is_better": name != "load_7d_sum",
+                "min": VALID_RANGES.get(name, (0, None))[0],
+                "max": VALID_RANGES.get(name, (0, None))[1],
+            }
+            for name, label in METRIC_LABELS.items()
+        },
+        "body_areas": BODY_AREA_LABELS,
+        "severities": SEVERITY_LABELS,
+        "symptoms": SYMPTOM_LABELS,
+    }

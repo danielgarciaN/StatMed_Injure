@@ -1,2 +1,0 @@
--- No automatic sample insertion. Generate an explicit fixture with scripts/seed_demo.py.
--- Keep demonstration data separate from real records.

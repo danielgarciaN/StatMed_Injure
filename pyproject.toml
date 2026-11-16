@@ -1,16 +1,45 @@
+[project]
+name = "statmed-injury"
+version = "1.0.0"
+description = "Monitorización preventiva y apoyo a la decisión para staff de fútbol (TFM, datos SoccerMon)"
+requires-python = ">=3.12"
+dependencies = [
+    # Pipeline y análisis
+    "pandas>=2.2",
+    "numpy>=2",
+    "pyarrow>=17",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    # Backend
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.34,<1",
+    "pydantic-settings>=2.7,<3",
+    "psycopg[binary,pool]>=3.2,<4",
+    "python-dotenv>=1,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "httpx>=0.28,<1",
+    "ruff>=0.11",
+    "nbformat>=5",
+    "nbclient>=0.10",
+    "ipykernel>=6",
+]
+
+[tool.setuptools]
+packages = []
+
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "pipeline/tests", "tests"]
-pythonpath = ["backend", "."]
+testpaths = ["tests", "backend/tests"]
+pythonpath = [".", "backend"]
 
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["B008"]
-
-[tool.mypy]
-python_version = "3.12"
-ignore_missing_imports = true
-check_untyped_defs = true

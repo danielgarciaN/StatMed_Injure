@@ -29,6 +29,8 @@ export class ApiError extends Error {
 
 function baseUrl(): string {
   const base =
+    // En Vercel, el servicio backend se inyecta como BACKEND_INTERNAL_URL.
+    process.env.BACKEND_INTERNAL_URL ??
     process.env.API_BASE_URL ??
     (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
   if (!base) throw new ApiError(503, "API no configurada (falta API_BASE_URL)");

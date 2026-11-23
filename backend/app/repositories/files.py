@@ -139,6 +139,15 @@ class FilesRepository:
         found = self._profiles.get(player_id) or self._profiles.get(player["player_code"])
         return {"player_id": player_id, **found} if found else None
 
+    def team_model_outputs(self, team_id: str, day: date) -> list[Row]:
+        if self._outputs.empty:
+            return []
+        team = set(self._players.loc[self._players["team_id"] == team_id, "player_id"])
+        frame = self._outputs[
+            (self._outputs["date"] == pd.Timestamp(day)) & self._outputs["player_id"].isin(team)
+        ]
+        return _rows(frame)
+
     def model_output(self, player_id: str, day: date) -> Row | None:
         if self._outputs.empty:
             return None

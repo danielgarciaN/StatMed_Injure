@@ -1,22 +1,27 @@
+Tabla de modelado: 27911 filas
+Horizonte principal listo
+Otros horizontes listos
+Registro: injury7d-regresion_logistica-20261123 NO aprobado
+Experimento GPS listo
 Target injury_onset_next_7: {'rows': 23572, 'positives': 210, 'prevalence': 0.008908874936365179, 'players': 50, 'players_with_positives': 10, 'positives_by_team': {'A': 203, 'B': 7}, 'date_range': ['2020-02-06', '2021-12-24']}
 
-Temporal (origen móvil, 3 semestres)  (mejor baseline: baseline_lesion_reciente)
+Temporal (origen móvil, 3 semestres) · principal  (mejor baseline: baseline_lesion_reciente)
   baseline_prevalencia             PR-AUC 0.0087 [0.0023, 0.0222]  ROC 0.589  recall@10% 0.47  dif. vs baseline IC95 [-0.1403, -0.0064]
   baseline_lesion_reciente         PR-AUC 0.0621 [0.0094, 0.1556]  ROC 0.856  recall@10% 0.53  dif. vs baseline IC95 [+0.0000, +0.0000]
   baseline_regla_monitorizacion    PR-AUC 0.0065 [0.0022, 0.0126]  ROC 0.476  recall@10% 0.11  dif. vs baseline IC95 [-0.1499, -0.0031]
   baseline_carga_acwr              PR-AUC 0.0058 [0.0018, 0.0112]  ROC 0.486  recall@10% 0.02  dif. vs baseline IC95 [-0.1502, -0.0063]
-  regresion_logistica              PR-AUC 0.0681 [0.0059, 0.1979]  ROC 0.835  recall@10% 0.55  dif. vs baseline IC95 [-0.0132, +0.0623]
-  random_forest                    PR-AUC 0.0509 [0.0072, 0.1418]  ROC 0.825  recall@10% 0.47  dif. vs baseline IC95 [-0.0387, +0.0500]
-  gradient_boosting                PR-AUC 0.0312 [0.0062, 0.1067]  ROC 0.711  recall@10% 0.37  dif. vs baseline IC95 [-0.1049, +0.0374]
+  regresion_logistica              PR-AUC 0.0646 [0.0060, 0.1936]  ROC 0.834  recall@10% 0.51  dif. vs baseline IC95 [-0.0149, +0.0575]
+  random_forest                    PR-AUC 0.0488 [0.0069, 0.1384]  ROC 0.827  recall@10% 0.47  dif. vs baseline IC95 [-0.0391, +0.0464]
+  xgboost                          PR-AUC 0.0335 [0.0051, 0.1018]  ROC 0.744  recall@10% 0.42  dif. vs baseline IC95 [-0.0964, +0.0251]
 
-Por jugadora (leave-one-player-out)  (mejor baseline: baseline_lesion_reciente)
+Por jugador (leave-one-player-out) · generalización  (mejor baseline: baseline_lesion_reciente)
   baseline_prevalencia             PR-AUC 0.0053 [0.0021, 0.0106]  ROC 0.071  recall@10% 0.00  dif. vs baseline IC95 [-0.1509, -0.0369]
   baseline_lesion_reciente         PR-AUC 0.1043 [0.0402, 0.1586]  ROC 0.833  recall@10% 0.60  dif. vs baseline IC95 [+0.0000, +0.0000]
   baseline_regla_monitorizacion    PR-AUC 0.0093 [0.0034, 0.0170]  ROC 0.495  recall@10% 0.15  dif. vs baseline IC95 [-0.1470, -0.0325]
   baseline_carga_acwr              PR-AUC 0.0093 [0.0030, 0.0216]  ROC 0.495  recall@10% 0.10  dif. vs baseline IC95 [-0.1466, -0.0361]
-  regresion_logistica              PR-AUC 0.1294 [0.0361, 0.2143]  ROC 0.861  recall@10% 0.54  dif. vs baseline IC95 [-0.0356, +0.1076]
-  random_forest                    PR-AUC 0.0605 [0.0234, 0.1141]  ROC 0.816  recall@10% 0.50  dif. vs baseline IC95 [-0.0746, +0.0049]
-  gradient_boosting                PR-AUC 0.0607 [0.0219, 0.1339]  ROC 0.720  recall@10% 0.39  dif. vs baseline IC95 [-0.0933, +0.0381]
+  regresion_logistica              PR-AUC 0.1278 [0.0369, 0.2096]  ROC 0.831  recall@10% 0.54  dif. vs baseline IC95 [-0.0353, +0.1025]
+  random_forest                    PR-AUC 0.0614 [0.0223, 0.1233]  ROC 0.802  recall@10% 0.50  dif. vs baseline IC95 [-0.0717, +0.0086]
+  xgboost                          PR-AUC 0.0916 [0.0305, 0.1596]  ROC 0.765  recall@10% 0.50  dif. vs baseline IC95 [-0.0724, +0.0789]
 
-Seleccionado por la matriz: baseline_lesion_reciente
+Seleccionado por la matriz: baseline_lesion_reciente · mejor modelo ML: regresion_logistica
 Puerta de calidad -> se muestra en producto: False

@@ -218,7 +218,7 @@ export function BarSeries({
   domain,
 }: {
   points: SeriesPoint[];
-  dataKey: "session_minutes" | "rpe_mean";
+  dataKey: "session_minutes" | "rpe_mean" | "total_distance_m" | "hsr_distance_m";
   name: string;
   decimals?: number;
   domain?: [number, number];

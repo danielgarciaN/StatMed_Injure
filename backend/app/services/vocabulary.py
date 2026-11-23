@@ -38,15 +38,23 @@ POSITION_LABELS = {
 }
 FOOT_LABELS = {"right": "Derecha", "left": "Izquierda", "both": "Ambas"}
 
-PREDICTION_LEVEL_LABELS = {"elevated": "Elevado", "usual": "Habitual"}
+PREDICTION_LEVEL_LABELS = {"low": "Bajo", "moderate": "Moderado", "elevated": "Elevado"}
+PREDICTION_WHAT_IT_DOES = (
+    "Analiza el histórico reciente del jugador y estima si su patrón actual se parece a los "
+    "que precedieron molestias en los datos de entrenamiento."
+)
+PREDICTION_DISCLAIMER = "Estimación basada en patrones históricos. No constituye un diagnóstico."
 PREDICTION_REASONS = {
     "no_experiment": "Todavía no hay un experimento de modelo cargado.",
     "quality_gate_not_passed": (
-        "Ningún modelo ha superado a las reglas simples en la validación; "
-        "no se muestran predicciones."
+        "El modelo no ha superado a la regla simple de referencia en la validación, así "
+        "que no se muestran predicciones operativas. El experimento completo está abajo."
     ),
     "artifact_missing": "El modelo aprobado no está disponible en este entorno.",
-    "no_output": "Sin predicción para este jugador en esta fecha.",
+    "no_output": (
+        "Sin predicción en esta fecha (el modelo no puntúa días con una molestia abierta "
+        "ni jugadores sin histórico suficiente)."
+    ),
 }
 
 # Métricas de bienestar en el orden en que se enseñan.
@@ -78,7 +86,7 @@ MODEL_LABELS = {
     "baseline_carga_acwr": "Baseline: carga reciente/habitual (ACWR)",
     "regresion_logistica": "Regresión logística",
     "random_forest": "Random Forest",
-    "gradient_boosting": "Gradient boosting",
+    "xgboost": "XGBoost",
 }
 
 

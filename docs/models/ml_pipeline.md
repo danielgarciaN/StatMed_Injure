@@ -38,16 +38,21 @@ flowchart LR
 
 | Paso | Dónde | Estado |
 |---|---|---|
-| Target y conjunto en riesgo | `src/models/dataset.py` | Hecho: k = 1, 3, 7 días; anti-leakage con tests |
-| Validación | `src/evaluation/validation.py` | Hecho: origen móvil temporal + leave-one-player-out |
-| Candidatos | `src/models/candidates.py` | Hecho: 4 baselines, regresión logística, Random Forest, gradient boosting |
-| Evaluación | `src/evaluation/metrics.py` | Hecho: PR-AUC, ROC-AUC, Brier, recall al 10 %, IC por bootstrap de jugadores |
-| Explicabilidad | `src/models/train.py` | Hecho a nivel global (coeficientes, permutación). Por fila: pendiente (SHAP) |
-| Puerta de calidad | `src/models/train.py` | Hecho: mejora significativa frente al mejor baseline en las dos validaciones |
-| Artefacto | `models/artifacts/` | No se guarda (ningún modelo aprobado) |
-| Inferencia | `src/models/inference.py` | Hecho el esqueleto: tabla vacía con esquema y estado del modelo |
-| Salidas | `model_outputs` (Supabase) | Tabla creada (migración v3); vacía |
-| API y UI | `/players/{id}/prediction`, sección "Análisis predictivo" | Hecho: "No disponible todavía" con el motivo real |
+| Target y conjunto en riesgo | `src/models/dataset.py` | Hecho: k = 1, 3, 7, 14; etiqueta solo observable con actividad subjetiva; tests |
+| Validación | `src/evaluation/validation.py` | Hecho: origen móvil temporal (principal) + leave-one-player-out |
+| Candidatos | `src/models/candidates.py` | Hecho: 4 baselines, regresión logística, Random Forest, **XGBoost** |
+| Evaluación | `src/models/train.py`, `src/evaluation/metrics.py` | Hecho: PR-AUC, ROC-AUC, Brier, matriz de confusión, precisión/recall/F1 al 10 %, IC por jugador |
+| Experimento GPS | `train.py · gps_experiment` | Hecho: mismas filas con y sin variables GPS |
+| Análisis de errores | `train.py · error_breakdown` | Hecho: por adherencia, histórico, molestias previas, jugador y gravedad |
+| Explicabilidad | `train.py` | Hecho: coeficientes (global), **SHAP exacto de XGBoost** (global) y por fila en la inferencia |
+| Selección | `train.py · selection_matrix` | Hecho: rendimiento, generalización, estabilidad, coste FP/FN, explicabilidad |
+| Puerta de calidad | `train.py · quality_gate` | Hecho, sin cambios desde v1. **No superada** |
+| Registro | `models/trained/` (artefacto) + `models/metadata/` (ficha y `current.json`) | Hecho: `injury7d-regresion_logistica-20261123`, no aprobado |
+| Inferencia | `src/models/inference.py` (la llama `pipeline.run`) | Hecho y probado: puntuación, percentil, nivel, factores por fila; **solo con modelo aprobado** |
+| Salidas | `model_outputs` (Supabase) / `data/models/model_outputs.parquet` | Vacía (modelo no aprobado) |
+| API y UI | `/players/{id}/prediction`, bloque del dashboard, área "Predicción del modelo" | Hecho: hoy muestra "No disponible" con el motivo real |
+
+Orden reproducible: `make ml` = `pipeline.run` → `src.models.train` → `pipeline.run`.
 
 ## Targets a evaluar
 
@@ -55,7 +60,8 @@ flowchart LR
 |---|---|
 | `injury_onset_next_1` | 30 positivos: inviable |
 | `injury_onset_next_3` | 90 positivos: ningún modelo supera al baseline |
-| `injury_onset_next_7` | 210 positivos (principal): ningún modelo supera al baseline |
+| `injury_onset_next_7` | 210 positivos (principal): mejor modelo ≈ baseline, sin significación |
+| `injury_onset_next_14` | 367 positivos: más casos, menos accionable; mismo patrón |
 | `time_to_injury` (supervivencia) | Descartado con ~30 eventos; reevaluar con más datos |
 
 No se fija un target definitivo: depende de la calidad y la cantidad de lesiones de la
@@ -63,9 +69,7 @@ siguiente fuente (fechas de diagnóstico y alta).
 
 ## Modelos
 
-Orden: baselines → regresión logística → Random Forest → gradient boosting. Hoy el boosting
-es `HistGradientBoosting` de scikit-learn, de la misma familia que **XGBoost**; se cambiará a
-XGBoost solo si aporta algo medible. **Supervivencia / DeepHit** solo si hay eventos
+Orden: baselines → regresión logística → Random Forest → **XGBoost**. **Supervivencia / DeepHit** solo si hay eventos
 suficientes y mejora a los anteriores; no se usa porque aparezca en un artículo.
 
 ## Qué mostrará el perfil cuando haya un modelo aprobado

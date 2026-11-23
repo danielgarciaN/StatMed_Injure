@@ -65,6 +65,10 @@ class Repository(Protocol):
         """Perfil de seguimiento configurado por el staff (None = perfil por defecto)."""
         ...
 
+    def team_model_outputs(self, team_id: str, day: date) -> list[Row]:
+        """Salidas del modelo de los jugadores del equipo en ``day`` (vacío si no hay)."""
+        ...
+
     def model_output(self, player_id: str, day: date) -> Row | None:
         """Última salida del modelo aprobado para el jugador hasta ``day`` (None = no hay)."""
         ...

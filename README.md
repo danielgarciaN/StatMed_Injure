@@ -16,20 +16,36 @@ La interfaz usa masculino genérico; los datos de SoccerMon proceden de futbolis
 
 | | |
 |---|---|
-| **Problema** | Los clubes tienen muchos datos longitudinales por jugadora; lo difícil es saber qué ha cambiado y a quién revisar |
+| **Problema** | Los clubes tienen muchos datos longitudinales por jugador; lo difícil es saber qué ha cambiado y a quién revisar |
 | **Usuarios** | Fisioterapeutas, preparadores físicos, readaptadores, staff médico |
-| **Datos** | [SoccerMon](https://zenodo.org/records/10033832) (CC BY 4.0): 2 equipos femeninos noruegos, 2020–2021, 50 jugadoras. Solo la parte subjetiva (carga sRPE, bienestar, molestias) |
-| **Producto** | App web con 4 pantallas: Dashboard, Plantilla, Alertas, Análisis |
-| **Núcleo** | Capa estadística explicable: valor actual vs. valor habitual de cada jugadora → señales → alertas con texto |
-| **ML** | Experimento evaluado con rigor. **Resultado: ningún modelo supera a la regla "molestia reciente"**, así que el producto no muestra puntuaciones de modelo |
+| **Datos** | [SoccerMon](https://zenodo.org/records/10033832) (CC BY 4.0): 2 equipos femeninos noruegos, 2020–2021. Subjetivo (sRPE, bienestar, molestias) + **GPS STATSports 2020 de ambos equipos (40 GB comprimidos, procesados en streaming)**. 64 jugadores, 27.911 jugador-días |
+| **Producto** | App web con 4 pantallas: Dashboard, Plantilla, Alertas, Análisis (perfil del jugador) |
+| **Monitorización** | Capa estadística: valor actual vs. habitual de cada jugador → señales → alertas. **No es ML** |
+| **ML** | Experimento completo (Entrega 03): 4 baselines vs regresión logística, Random Forest y XGBoost. **El mejor modelo no supera de forma significativa a la regla "molestia reciente"** → registrado pero no desplegado; la app muestra el área de modelo con su estado real |
 
 ## Arquitectura
 
+**Monitorización estadística ≠ Machine Learning.** Dos ramas que salen del mismo Gold y
+nunca se mezclan:
+
+```
+SoccerMon (subjetivo + GPS)
+        ↓
+    Pipeline (Bronze → Silver → Gold)
+        ↓
+      Gold (jugador-día)
+        ├── Monitorización → Señales → Alertas        "¿qué está ocurriendo ahora?"
+        └── ML → Predicción → model_outputs           "¿qué estima el modelo a 7 días?"
+                        ↓
+                 Supabase → FastAPI → App (perfil: "Seguimiento diario" | "Predicción del modelo")
+```
+
 ```mermaid
 flowchart LR
-    Z[(Zenodo<br/>SoccerMon)] --> B[Bronze] --> S[Silver] --> G[Gold<br/>jugadora-día]
+    Z[(Zenodo<br/>SoccerMon)] --> B[Bronze] --> S[Silver] --> G[Gold<br/>jugador-día]
+    Z2[(GPS 2020<br/>zips 40 GB)] -->|streaming,<br/>agregado| S
     G --> F[Features] --> M[Señales<br/>y alertas] --> DB[(Supabase)]
-    G -.-> ML[Experimento ML] -.->|solo métricas| DB
+    F --> ML[Experimento ML<br/>+ registro] --> INF[Inferencia] -->|model_outputs<br/>solo si aprobado| DB
     DB --> API[FastAPI] --> WEB[Next.js] --> U((Staff))
 ```
 
@@ -52,27 +68,31 @@ Más diagramas (flujo de datos, ERD, alertas, ML, despliegue): [docs/architectur
 
 ## Resultados clave
 
-**Datos** — 25.533 jugadora-días en Gold; cuestionario respondido el 67 % de los días. Las
-162 filas de lesión del dataset son reportes diarios: agrupadas, **40 episodios** en 15 jugadoras.
+**Datos** — 27.911 jugador-días en Gold (64 jugadores), de los que 4.151 tienen GPS
+agregado (distancia, alta velocidad, sprint, aceleraciones). Las 162 filas de lesión del
+dataset son reportes diarios: agrupadas, **40 episodios** en 15 jugadores. Esquema:
+[docs/data/gold-schema.md](docs/data/gold-schema.md).
 
 **Monitorización** — Alerta en el 14,5 % de los jugadora-días: unas 3,7 alertas diarias en un
-equipo de 21 jugadoras. Cada una explica qué cambió, desde cuándo y frente a qué valor habitual.
+equipo de 21 jugadores. Cada una explica qué cambió, desde cuándo y frente a qué valor habitual.
 Reglas v2: incluyen el semáforo de fisio (molestia en los últimos 14 días = prioridad).
 
 **Modelo** (¿empieza un episodio de molestias en 7 días?; 210 positivos de 23.572, 0,9 %):
 
-| Candidato | PR-AUC temporal | PR-AUC jugadora no vista |
-|---|---|---|
-| Baseline · prevalencia | 0,009 | 0,005 |
-| **Baseline · molestia reciente** | **0,062** | **0,104** |
-| Baseline · regla de monitorización | 0,007 | 0,009 |
-| Regresión logística | 0,068 | 0,129 |
-| Random Forest | 0,051 | 0,061 |
-| Gradient boosting | 0,031 | 0,061 |
+| Candidato | PR-AUC temporal | PR-AUC jugador no visto | Inicios anticipados (top 10 %) |
+|---|---|---|---|
+| Baseline · prevalencia | 0,009 | 0,005 | — |
+| **Baseline · molestia reciente** | **0,062** | **0,104** | 10 de 18 |
+| Baseline · regla de monitorización | 0,007 | 0,009 | 2 de 18 |
+| **Regresión logística** | **0,065** | **0,128** | **14 de 18** |
+| Random Forest | 0,049 | 0,061 | 11 de 18 |
+| XGBoost | 0,034 | 0,092 | 10 de 18 |
 
-La ventaja de la regresión logística no es significativa (el IC 95 % de la diferencia incluye
-el 0 en ambas validaciones) y desaparece al quitar el historial de molestias: carga y bienestar
-no aportan señal predictiva en estos datos. **Gana el baseline.** Detalle: [docs/models/modelado.md](docs/models/modelado.md).
+La regresión logística es el mejor modelo, pero su ventaja no es significativa (el IC 95 %
+de la diferencia incluye el 0 en las dos validaciones) y desaparece al quitar el historial
+de molestias. **No se despliega**: queda registrada como no aprobada y la app muestra
+"Predicción del modelo: no disponible". Detalle: **[Entrega 03](docs/entregas/03_machine_learning.md)**
+· [model card](docs/models/model_card.md).
 
 **Umbrales de revisión (criterio de fisio contrastado)** — Se probaron 21 umbrales prácticos
 (ACWR > 1,5, subida semanal > 15 %, monotonía > 2, 7 días sin descanso, sueño < 7 h…). El
@@ -93,10 +113,11 @@ cd frontend && npm ci && cd ..
 
 # 1) Datos → Bronze → Silver → Gold → features → señales/alertas
 python -m pipeline.run --sample      # con la muestra versionada (no descarga nada)
-python -m pipeline.run               # dataset completo: copia antes subjective.zip a data/raw/
+python -m pipeline.run               # dataset completo: subjective.zip (+ objective-Team*.zip si están) en data/raw/
 
-# 2) Experimento de ML (opcional, ~25 min, necesita el dataset completo)
+# 2) Experimento de ML + inferencia (~25 min, necesita el dataset completo)
 python -m src.models.train
+python -m pipeline.run               # vuelve a ejecutar la inferencia con el modelo registrado
 python -m src.evaluation.thresholds   # umbrales de fisio (~1 min)
 
 # 3) API  →  http://127.0.0.1:8000/docs
@@ -130,6 +151,8 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 | [Benchmark profesional](docs/product/competitive-benchmark.md) | VALD, Kitman, Smartabase, Catapult, Teamworks: qué aplicar y qué no |
 | [Auditoría de textos](docs/product/auditoria-textos.md) | Qué texto viene de datos y qué se eliminó |
 | [Linaje de métricas](docs/data/metric-lineage.md) | De la pantalla a la columna de origen |
+| [Esquema Gold y GPS](docs/data/gold-schema.md) | Inventario de los zips, Bronze/Silver/Gold con GPS, volumen |
+| [Model card](docs/models/model_card.md) | Ficha del modelo registrado (no aprobado) |
 | [ML: objetivo y arquitectura](docs/models/ml_pipeline.md) | Monitorización vs modelo, flujo hasta `model_outputs` |
 | [Arquitectura](docs/architecture/arquitectura.md) · [Despliegue](docs/architecture/despliegue.md) | Diagramas, base de datos, infraestructura |
 | [Decisiones](docs/decisions.md) | Registro de decisiones y alternativas descartadas |

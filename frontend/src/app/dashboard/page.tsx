@@ -5,10 +5,16 @@ import { TeamTrend } from "@/components/charts";
 import { ConditionChip, FollowUpBadge, PlayerAvatar } from "@/components/player";
 import { EmptyState, ErrorState, PageTitle, Section, StatTile } from "@/components/ui";
 import { api, safely } from "@/lib/api";
-import { formatDay, formatNumber } from "@/lib/format";
+import { formatDay, formatDelta, formatNumber } from "@/lib/format";
 import { getSession } from "@/lib/session";
 
 export const metadata = { title: "Dashboard" };
+
+/** En bienestar, más alto = mejor: subir es favorable. Solo es color, no un juicio. */
+function deltaTone(delta: number | null | undefined) {
+  if (delta === null || delta === undefined || Math.abs(delta) < 0.05) return "";
+  return delta > 0 ? "delta-up" : "delta-down";
+}
 
 export default async function DashboardPage() {
   const session = await getSession();
@@ -70,46 +76,77 @@ export default async function DashboardPage() {
         <Section
           id="bienestar"
           title="Bienestar del equipo"
-          description={`${counts.reported_today} de ${counts.squad} cuestionarios completados hoy`}
-          help="Media del equipo hoy frente a la media de sus valores habituales. Más alto = mejor."
+          description={`${counts.reported_today} de ${counts.squad} cuestionarios hoy`}
+          help="Media del equipo hoy frente a la media de los 7 días anteriores. Bienestar medio = media de fatiga, ánimo, calidad del sueño, dolor muscular y estrés (1–5, más alto = mejor)."
         >
           {counts.reported_today === 0 ? (
             <EmptyState title="Sin cuestionarios en esta fecha" />
           ) : (
-            <table className="table compact">
-              <thead>
-                <tr>
-                  <th>Indicador</th>
-                  <th className="num">Hoy</th>
-                  <th className="num">Habitual</th>
-                  <th className="num">Por debajo de su rango</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.wellness.map((item) => (
-                  <tr key={item.metric}>
-                    <td>
-                      {item.label}
-                      <small className="scale">{item.scale}</small>
-                    </td>
-                    <td className="num">{formatNumber(item.team_mean)}</td>
-                    <td className="num">{formatNumber(item.team_usual)}</td>
-                    <td className="num">
-                      {item.below_usual > 0 ? (
-                        <span className="count-attention">
-                          {item.below_usual} de {item.n_reported}
-                        </span>
-                      ) : (
-                        <span className="muted">0</span>
-                      )}
-                    </td>
+            <>
+              <div className="team-index">
+                <div>
+                  <span className="team-index-label">{data.wellness_index.label}</span>
+                  <strong>
+                    {formatNumber(data.wellness_index.team_mean)}
+                    <small> / 5</small>
+                  </strong>
+                </div>
+                <div>
+                  <span className="team-index-label">Últimos 7 días</span>
+                  <span className="team-index-value">{formatNumber(data.wellness_index.team_mean_7d)}</span>
+                </div>
+                <div>
+                  <span className="team-index-label">Cambio</span>
+                  <span className={`team-index-value ${deltaTone(data.wellness_index.delta)}`}>
+                    {formatDelta(data.wellness_index.delta, 1)}
+                  </span>
+                </div>
+              </div>
+              <table className="table compact">
+                <thead>
+                  <tr>
+                    <th>Indicador</th>
+                    <th className="num">Hoy</th>
+                    <th className="num">Últimos 7 días</th>
+                    <th className="num">Cambio</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.wellness.map((item) => (
+                    <tr key={item.metric}>
+                      <td>
+                        {item.label}
+                        <small className="scale">{item.scale}</small>
+                      </td>
+                      <td className="num">{formatNumber(item.team_mean)}</td>
+                      <td className="num">{formatNumber(item.team_mean_7d)}</td>
+                      <td className={`num ${item.metric === "sleep_duration_h" ? "" : deltaTone(item.delta)}`}>
+                        {formatDelta(item.delta, 1)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           )}
         </Section>
       </div>
+
+      {data.model.available && (
+        <Section
+          id="modelo"
+          title="Predicción del modelo"
+          actions={<span className="source-chip model">Machine Learning</span>}
+          help={`Estimación del modelo para los próximos ${data.model.horizon_days} días a partir de patrones que precedieron molestias en el histórico. Independiente de las alertas del seguimiento diario. No es un diagnóstico.`}
+        >
+          <div className="stat-row narrow">
+            <StatTile label="Nivel elevado" value={data.model.elevated} tone="priority" />
+            <StatTile label="Nivel moderado" value={data.model.moderate} tone="attention" />
+            <StatTile label="Nivel bajo" value={data.model.low} tone="normal" />
+          </div>
+          <p className="muted">Modelo {data.model.model_version} · {data.model.players_scored} jugadores con predicción hoy</p>
+        </Section>
+      )}
 
       <Section id="tendencias" title="Tendencia del equipo · 4 semanas" help="Media diaria de los jugadores de la plantilla. Cada gráfico tiene su propia escala.">
         <div className="chart-grid">

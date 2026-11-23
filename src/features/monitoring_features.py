@@ -106,6 +106,30 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
         out[f"{variable}_z"] = (value - usual) / spread
         out[f"{variable}_7d_mean"] = _rolling(value, keys, ACUTE_DAYS, RECENT_MIN_REPORTS, "mean")
 
+    # ---- Carga externa (GPS) ----------------------------------------------------------
+    # Dentro del periodo con GPS, un día sin registro suma 0 (no entrenó con GPS). Si en
+    # los 28 días previos no hay ningún registro, el jugador está fuera de cobertura y las
+    # features quedan nulas (nunca 0).
+    if "has_gps" in days:
+        has_gps = days["has_gps"].astype(bool)
+        covered = _rolling(has_gps.astype(float), keys, CHRONIC_DAYS, 1, "sum") > 0
+        for column, name in (
+            ("total_distance_m", "distance_7d_sum"),
+            ("hsr_distance_m", "hsr_7d_sum"),
+            ("sprint_distance_m", "sprint_7d_sum"),
+        ):
+            value = days[column].fillna(0.0)
+            out[name] = _rolling(value, keys, ACUTE_DAYS, 1, "sum").where(covered)
+        accdec = (days["accelerations"].fillna(0) + days["decelerations"].fillna(0)).astype(float)
+        out["accdec_7d_sum"] = _rolling(accdec, keys, ACUTE_DAYS, 1, "sum").where(covered)
+        out["max_speed_28d"] = _rolling(days["max_speed_kmh"], keys, CHRONIC_DAYS, 1, "max")
+        out["gps_days_7d"] = _rolling(has_gps.astype(float), keys, ACUTE_DAYS, 1, "sum").where(
+            covered
+        )
+        hsr_28 = _rolling(days["hsr_distance_m"].fillna(0.0), keys, CHRONIC_DAYS, 1, "sum")
+        # Alta velocidad reciente frente a su media semanal de las últimas 4 semanas.
+        out["hsr_acwr"] = (out["hsr_7d_sum"] / (hsr_28 / 4)).where(covered & (hsr_28 > 0))
+
     # ---- Adherencia al cuestionario ------------------------------------------------
     reported = days["wellness_reported"].astype(float)
     out["wellness_missing_7d"] = 1 - _rolling(reported, keys, ACUTE_DAYS, ACUTE_DAYS, "mean")
@@ -152,6 +176,15 @@ FEATURE_GROUPS = {
         f"{variable}_{suffix}"
         for variable in WELLNESS_VARS
         for suffix in ("usual", "usual_std", "z", "7d_mean")
+    ],
+    "gps": [
+        "distance_7d_sum",
+        "hsr_7d_sum",
+        "sprint_7d_sum",
+        "accdec_7d_sum",
+        "max_speed_28d",
+        "gps_days_7d",
+        "hsr_acwr",
     ],
     "adherencia": [
         "wellness_missing_7d",

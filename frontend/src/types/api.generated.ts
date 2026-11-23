@@ -339,6 +339,8 @@ export interface components {
             date: string;
             window: components["schemas"]["Window"];
             counts: components["schemas"]["DashboardCounts"];
+            wellness_index: components["schemas"]["TeamMetric"];
+            model: components["schemas"]["ModelSnapshot"];
             /** Attention Players */
             attention_players: components["schemas"]["PlayerSummary"][];
             /** Recent Alerts */
@@ -379,6 +381,30 @@ export interface components {
             description: string;
             /** Nullable */
             nullable: string;
+        };
+        /**
+         * GpsSummary
+         * @description Carga externa (GPS) de los últimos días. None si no hay cobertura GPS.
+         */
+        GpsSummary: {
+            /** Distance 7D Sum */
+            distance_7d_sum: number | null;
+            /** Hsr 7D Sum */
+            hsr_7d_sum: number | null;
+            /** Sprint 7D Sum */
+            sprint_7d_sum: number | null;
+            /** Accdec 7D Sum */
+            accdec_7d_sum: number | null;
+            /** Max Speed 28D */
+            max_speed_28d: number | null;
+            /** Gps Days 7D */
+            gps_days_7d: number | null;
+            /** Last Date */
+            last_date: string | null;
+            /** Last Distance M */
+            last_distance_m: number | null;
+            /** Last Max Speed Kmh */
+            last_max_speed_kmh: number | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -450,6 +476,7 @@ export interface components {
             rpe_mean_7d: number | null;
             /** Days Since Last Session */
             days_since_last_session: number | null;
+            gps?: components["schemas"]["GpsSummary"] | null;
         };
         /** Meta */
         Meta: {
@@ -592,12 +619,55 @@ export interface components {
              */
             factors: components["schemas"]["ModelFactor"][];
             /**
+             * Horizons
+             * @default []
+             */
+            horizons: {
+                [key: string]: unknown;
+            }[];
+            /** Best Model */
+            best_model?: string | null;
+            /** Registry Version */
+            registry_version?: string | null;
+            /**
              * Cautions
              * @default []
              */
             cautions: string[];
             /** Created At */
             created_at?: string | null;
+        };
+        /**
+         * ModelSnapshot
+         * @description Resumen del MODELO para el equipo en la fecha (solo si hay modelo aprobado).
+         */
+        ModelSnapshot: {
+            /** Available */
+            available: boolean;
+            /** Horizon Days */
+            horizon_days?: number | null;
+            /** Model Version */
+            model_version?: string | null;
+            /**
+             * Players Scored
+             * @default 0
+             */
+            players_scored: number;
+            /**
+             * Elevated
+             * @default 0
+             */
+            elevated: number;
+            /**
+             * Moderate
+             * @default 0
+             */
+            moderate: number;
+            /**
+             * Low
+             * @default 0
+             */
+            low: number;
         };
         /**
          * MonitoringProfile
@@ -683,6 +753,10 @@ export interface components {
             status_label: string;
             /** Reason */
             reason: string | null;
+            /** What It Does */
+            what_it_does: string;
+            /** Model Name */
+            model_name?: string | null;
             /** Model Version */
             model_version?: string | null;
             /** Target */
@@ -692,14 +766,18 @@ export interface components {
             /** Output Date */
             output_date?: string | null;
             /** Level */
-            level?: ("elevated" | "usual") | null;
+            level?: ("low" | "moderate" | "elevated") | null;
             /** Level Label */
             level_label?: string | null;
+            /** Percentile */
+            percentile?: number | null;
             /**
              * Factors
              * @default []
              */
             factors: components["schemas"]["PredictionFactor"][];
+            /** Disclaimer */
+            disclaimer: string;
         };
         /** PlayerProfile */
         PlayerProfile: {
@@ -804,12 +882,20 @@ export interface components {
             last_report_date: string | null;
             questionnaire: components["schemas"]["Questionnaire"] | null;
         };
-        /** PredictionFactor */
+        /**
+         * PredictionFactor
+         * @description Contribución real del modelo a ESTA predicción (SHAP / coeficiente × valor).
+         */
         PredictionFactor: {
             /** Label */
             label: string;
             /** Contribution */
             contribution: number;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
         };
         /**
          * Questionnaire
@@ -882,6 +968,12 @@ export interface components {
             team_match_day: boolean;
             /** Alert Level */
             alert_level: ("attention" | "priority") | null;
+            /** Total Distance M */
+            total_distance_m?: number | null;
+            /** Hsr Distance M */
+            hsr_distance_m?: number | null;
+            /** Max Speed Kmh */
+            max_speed_kmh?: number | null;
         };
         /** Signal */
         Signal: {
@@ -965,7 +1057,10 @@ export interface components {
              */
             default_date: string;
         };
-        /** TeamMetric */
+        /**
+         * TeamMetric
+         * @description Métrica de equipo: media de hoy frente a la media de los 7 días anteriores.
+         */
         TeamMetric: {
             /** Metric */
             metric: string;
@@ -975,12 +1070,12 @@ export interface components {
             scale: string;
             /** Team Mean */
             team_mean: number | null;
-            /** Team Usual */
-            team_usual: number | null;
+            /** Team Mean 7D */
+            team_mean_7d: number | null;
+            /** Delta */
+            delta: number | null;
             /** N Reported */
             n_reported: number;
-            /** Below Usual */
-            below_usual: number;
         };
         /** TeamTrendPoint */
         TeamTrendPoint: {

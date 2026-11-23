@@ -11,43 +11,87 @@ import { EmptyState } from "@/components/ui";
 import { formatDay, formatNumber } from "@/lib/format";
 import type { ModelInsights, PlayerPrediction } from "@/types";
 
-export function PredictionPanel({ prediction }: { prediction: PlayerPrediction }) {
+const LEVEL_TONE = { low: "normal", moderate: "attention", elevated: "priority" } as const;
+
+/** Resumen de una línea para la comparación "Seguimiento vs Modelo". */
+export function PredictionSummary({ prediction }: { prediction: PlayerPrediction }) {
   if (!prediction.available)
-    return <EmptyState title={prediction.status_label}>{prediction.reason}</EmptyState>;
+    return (
+      <div className="dual-value">
+        <span className="badge badge-no_data">
+          <span className="dot" aria-hidden />
+          {prediction.status_label}
+        </span>
+        <span className="muted">Sin predicción operativa</span>
+      </div>
+    );
+  return (
+    <div className="dual-value">
+      <span className={`badge badge-${prediction.level ? LEVEL_TONE[prediction.level] : "no_data"}`}>
+        <span className="dot" aria-hidden />
+        {prediction.level_label}
+      </span>
+      <span className="muted">Próximos {prediction.horizon_days} días</span>
+    </div>
+  );
+}
+
+export function PredictionPanel({ prediction }: { prediction: PlayerPrediction }) {
   return (
     <div className="prediction">
-      <dl className="facts">
-        <div className="fact">
-          <dt>Nivel estimado</dt>
-          <dd>{prediction.level_label}</dd>
-        </div>
-        <div className="fact">
-          <dt>Horizonte</dt>
-          <dd>Próximos {prediction.horizon_days} días</dd>
-        </div>
-        {prediction.output_date && (
-          <div className="fact">
-            <dt>Última actualización</dt>
-            <dd>{formatDay(prediction.output_date)}</dd>
-          </div>
-        )}
-        <div className="fact">
-          <dt>Modelo</dt>
-          <dd>{prediction.model_version}</dd>
-        </div>
-      </dl>
-      {prediction.factors.length > 0 && (
+      <p className="prediction-what">{prediction.what_it_does}</p>
+      {!prediction.available ? (
+        <EmptyState title={`Predicción ${prediction.status_label.toLowerCase()}`}>{prediction.reason}</EmptyState>
+      ) : (
         <>
-          <h3>Factores asociados</h3>
-          <ul className="factor-list">
-            {prediction.factors.map((factor) => (
-              <li key={factor.label}>
-                {factor.label} <span className="muted">{factor.contribution > 0 ? "↑" : "↓"}</span>
-              </li>
-            ))}
-          </ul>
+          <dl className="facts prediction-facts">
+            <div className="fact">
+              <dt>Horizonte</dt>
+              <dd>Próximos {prediction.horizon_days} días</dd>
+            </div>
+            <div className="fact">
+              <dt>Nivel estimado</dt>
+              <dd>
+                <span className={`badge badge-${prediction.level ? LEVEL_TONE[prediction.level] : "no_data"}`}>
+                  <span className="dot" aria-hidden />
+                  {prediction.level_label}
+                </span>
+              </dd>
+            </div>
+            {prediction.percentile != null && (
+              <div className="fact">
+                <dt>Comparación</dt>
+                <dd>Percentil {prediction.percentile} de las predicciones de validación</dd>
+              </div>
+            )}
+            {prediction.output_date && (
+              <div className="fact">
+                <dt>Última inferencia</dt>
+                <dd>{formatDay(prediction.output_date)}</dd>
+              </div>
+            )}
+          </dl>
+          {prediction.factors.length > 0 && (
+            <>
+              <h3>Factores que más influyen en esta estimación</h3>
+              <ul className="factor-list">
+                {prediction.factors.map((factor) => (
+                  <li key={factor.label}>
+                    <span className={factor.direction === "up" ? "factor-up" : "factor-down"}>
+                      {factor.direction === "up" ? "↑ sube" : "↓ baja"}
+                    </span>{" "}
+                    {factor.label}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
+      <p className="prediction-foot">
+        {prediction.model_name && `Modelo: ${prediction.model_name}`}
+        {prediction.model_version && ` · versión ${prediction.model_version}`} · {prediction.disclaimer}
+      </p>
     </div>
   );
 }
@@ -64,7 +108,36 @@ export function ModelInsightsSection({ insights }: { insights: ModelInsights }) 
         <p>{insights.conclusion}</p>
       </div>
       <details className="model-details">
-        <summary>Ver comparación de modelos</summary>
+        <summary>Ver comparación de modelos y horizontes</summary>
+        {insights.horizons.length > 0 && (
+          <div className="table-wrap">
+            <table className="table compact">
+              <caption>Horizontes evaluados (validación temporal, PR-AUC)</caption>
+              <thead>
+                <tr>
+                  <th>Horizonte</th>
+                  <th className="num">Positivos</th>
+                  <th>Mejor baseline</th>
+                  <th className="num">PR-AUC</th>
+                  <th>Mejor modelo</th>
+                  <th className="num">PR-AUC</th>
+                </tr>
+              </thead>
+              <tbody>
+                {insights.horizons.map((row) => (
+                  <tr key={String(row.horizon_days)}>
+                    <td>{String(row.horizon_days)} días</td>
+                    <td className="num">{formatNumber(Number(row.positives), 0)}</td>
+                    <td>{String(row.best_baseline)}</td>
+                    <td className="num">{formatNumber(Number(row.best_baseline_pr_auc), 3)}</td>
+                    <td>{String(row.best_model)}</td>
+                    <td className="num">{formatNumber(Number(row.best_model_pr_auc), 3)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         <p className="model-setup">
           Objetivo: ¿empieza un episodio de molestias en los próximos {insights.horizon_days} días?{" "}
           {formatNumber(insights.rows, 0)} jugador-días evaluados, {formatNumber(insights.positives, 0)}{" "}

@@ -3,6 +3,11 @@
     python -m pipeline.run                # zip real: data/raw/subjective.zip
     python -m pipeline.run --sample       # muestra versionada en data/samples/
     python -m pipeline.run --load         # además carga el resultado en Supabase
+    python -m pipeline.run --no-gps       # ignora los zips objetivos (GPS) aunque existan
+
+Si hay ``data/raw/objective-Team*.zip`` (datos GPS de SoccerMon), se agregan por
+jugador-día leyendo en streaming desde el zip (no se extraen). La primera vez tarda unos
+minutos por equipo; después reutiliza la caché (``data/silver/gps_cache/``).
 
 Pasos: bronze -> silver -> gold -> features -> signals/alerts -> model_outputs -> (load).
 Cada capa se guarda en ``data/<capa>/`` como Parquet. El paso de modelado es
@@ -20,7 +25,8 @@ import pandas as pd
 from src.alerts.build import build_alerts, explain_signals
 from src.cleaning.silver import build_silver
 from src.features.monitoring_features import build_features, team_reference_bands
-from src.ingestion.bronze import ingest
+from src.ingestion.bronze import ingest, objective_manifest
+from src.ingestion.gps import build_gps
 from src.ingestion.player_attributes import attach_player_attributes
 from src.models.inference import build_model_outputs, model_status
 from src.monitoring.config import RULES_VERSION, product_catalog
@@ -28,6 +34,7 @@ from src.monitoring.signals import build_signals
 from src.transformation.gold import build_gold, data_dictionary
 from src.utils.config import (
     DATA_DIR,
+    OBJECTIVE_ZIP_GLOB,
     ORGANIZATION,
     RAW_ZIP,
     REFERENCE_DIR,
@@ -45,7 +52,7 @@ def _save(tables: dict[str, pd.DataFrame], folder: Path) -> dict[str, int]:
     return {name: len(frame) for name, frame in tables.items()}
 
 
-def run(source: Path, data_dir: Path = DATA_DIR) -> dict:
+def run(source: Path, data_dir: Path = DATA_DIR, objective_zips: list[Path] | None = None) -> dict:
     started = datetime.now(UTC)
     summary: dict = {
         "pipeline_version": PIPELINE_VERSION,
@@ -59,6 +66,12 @@ def run(source: Path, data_dir: Path = DATA_DIR) -> dict:
 
     silver, quality = build_silver(layer_dir("bronze", data_dir))
     silver_dir = layer_dir("silver", data_dir)
+    if objective_zips:
+        # Bronze objetivo: los zips se quedan en data/raw (no se copian); se registra su huella.
+        summary["bronze_objective"] = objective_manifest(
+            objective_zips, layer_dir("bronze", data_dir)
+        )
+        silver["gps"] = build_gps(objective_zips, silver_dir)
     summary["silver"] = _save(silver, silver_dir)
     (silver_dir / "quality_report.json").write_text(
         json.dumps(quality, indent=2, ensure_ascii=False), encoding="utf-8"
@@ -83,7 +96,7 @@ def run(source: Path, data_dir: Path = DATA_DIR) -> dict:
 
     # Modelo: salidas solo si un modelo aprobado existe; si no, tabla vacía con su esquema.
     status = model_status()
-    outputs = build_model_outputs(features, status)
+    outputs = build_model_outputs(gold["player_days"], features, status)
     summary["models"] = _save({"model_outputs": outputs}, layer_dir("models", data_dir))
 
     summary["catalog"] = {
@@ -103,12 +116,16 @@ def main() -> None:
     parser.add_argument("--sample", action="store_true", help="Usa la muestra de data/samples")
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--load", action="store_true", help="Carga el resultado en Postgres")
+    parser.add_argument("--no-gps", action="store_true", help="No procesa los zips objetivos")
     args = parser.parse_args()
 
     source = SAMPLE_DIR if args.sample else RAW_ZIP
     if not source.exists():
         parser.error(f"No existe {source}. Consulta data/README.md para obtener los datos.")
-    summary = run(source, args.data_dir)
+    objective = (
+        [] if args.sample or args.no_gps else sorted(RAW_ZIP.parent.glob(OBJECTIVE_ZIP_GLOB))
+    )
+    summary = run(source, args.data_dir, objective)
     if args.load:
         from dotenv import load_dotenv
 

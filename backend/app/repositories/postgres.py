@@ -155,6 +155,16 @@ class PostgresRepository:
         )
         return rows[0] if rows else None
 
+    def team_model_outputs(self, team_id: str, day: date) -> list[Row]:
+        return self._optional_query(
+            """
+            select o.* from public.model_outputs o
+            join public.players p using (player_id)
+            where p.team_id = %(team_id)s and o.date = %(day)s
+            """,
+            {"team_id": team_id, "day": day},
+        )
+
     def model_output(self, player_id: str, day: date) -> Row | None:
         rows = self._optional_query(
             """

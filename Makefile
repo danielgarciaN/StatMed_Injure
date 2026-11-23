@@ -17,6 +17,11 @@ load:             ## Pipeline + carga en Supabase (requiere PIPELINE_DATABASE_UR
 models:           ## Entrena y evalúa baselines y modelos (experimento)
 	$(PY) -m src.models.train
 
+ml:               ## Todo el flujo ML: datos -> experimento/registro -> inferencia (model_outputs)
+	$(PY) -m pipeline.run
+	$(PY) -m src.models.train
+	$(PY) -m pipeline.run
+
 test:             ## Tests de Python
 	$(PY) -m pytest -q
 
@@ -32,4 +37,4 @@ web:              ## Frontend local en http://localhost:3000
 check: lint test  ## Todo lo que comprueba la CI para Python
 	cd frontend && npm run lint && npm run typecheck && npm run build
 
-.PHONY: setup pipeline pipeline-sample load models test lint api web check
+.PHONY: setup pipeline pipeline-sample load models ml test lint api web check

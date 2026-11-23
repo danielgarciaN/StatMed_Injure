@@ -9,11 +9,12 @@ from collections.abc import Callable
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
+from xgboost import XGBClassifier
 
 from src.models.dataset import MODEL_FEATURES
 
@@ -74,14 +75,23 @@ def make_models() -> dict[str, Pipeline]:
                 random_state=RANDOM_STATE,
             ),
         ),
-        "gradient_boosting": make_pipeline(
-            HistGradientBoostingClassifier(
+        # XGBoost: admite nulos de forma nativa (sin imputar) y da contribuciones SHAP
+        # exactas por fila (TreeSHAP, ``pred_contribs``). Árboles poco profundos y
+        # regularizados: hay muy pocos positivos.
+        "xgboost": make_pipeline(
+            XGBClassifier(
+                n_estimators=250,
                 max_depth=3,
-                learning_rate=0.05,
-                max_iter=150,
-                min_samples_leaf=40,
-                class_weight="balanced",
+                learning_rate=0.03,
+                min_child_weight=5,
+                subsample=0.8,
+                colsample_bytree=0.8,
+                reg_lambda=5.0,
+                scale_pos_weight=20.0,
+                eval_metric="aucpr",
+                n_jobs=4,
                 random_state=RANDOM_STATE,
+                verbosity=0,
             ),
         ),
     }
@@ -98,6 +108,12 @@ def fit_predict(
     if name in BASELINES:
         return BASELINES[name](train, test)
     columns = features or MODEL_FEATURES
+    model = fit_model(name, train, columns)
+    return model.predict_proba(test[columns].to_numpy(dtype=float))[:, 1]
+
+
+def fit_model(name: str, train: pd.DataFrame, columns: list[str]) -> Pipeline:
+    """Ajusta un modelo (no baseline) con las columnas dadas."""
     model = make_models()[name]
     model.fit(train[columns].to_numpy(dtype=float), train["target"].to_numpy())
-    return model.predict_proba(test[columns].to_numpy(dtype=float))[:, 1]
+    return model

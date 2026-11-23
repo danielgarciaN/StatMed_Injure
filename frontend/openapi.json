@@ -985,6 +985,12 @@
           "counts": {
             "$ref": "#/components/schemas/DashboardCounts"
           },
+          "wellness_index": {
+            "$ref": "#/components/schemas/TeamMetric"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelSnapshot"
+          },
           "attention_players": {
             "items": {
               "$ref": "#/components/schemas/PlayerSummary"
@@ -1020,6 +1026,8 @@
           "date",
           "window",
           "counts",
+          "wellness_index",
+          "model",
           "attention_players",
           "recent_alerts",
           "wellness",
@@ -1107,6 +1115,124 @@
           "nullable"
         ],
         "title": "DictionaryEntry"
+      },
+      "GpsSummary": {
+        "properties": {
+          "distance_7d_sum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance 7D Sum"
+          },
+          "hsr_7d_sum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hsr 7D Sum"
+          },
+          "sprint_7d_sum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sprint 7D Sum"
+          },
+          "accdec_7d_sum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accdec 7D Sum"
+          },
+          "max_speed_28d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Speed 28D"
+          },
+          "gps_days_7d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Days 7D"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          },
+          "last_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Distance M"
+          },
+          "last_max_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Max Speed Kmh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "distance_7d_sum",
+          "hsr_7d_sum",
+          "sprint_7d_sum",
+          "accdec_7d_sum",
+          "max_speed_28d",
+          "gps_days_7d",
+          "last_date",
+          "last_distance_m",
+          "last_max_speed_kmh"
+        ],
+        "title": "GpsSummary",
+        "description": "Carga externa (GPS) de los últimos días. None si no hay cobertura GPS."
       },
       "HTTPValidationError": {
         "properties": {
@@ -1312,6 +1438,16 @@
               }
             ],
             "title": "Days Since Last Session"
+          },
+          "gps": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GpsSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1769,6 +1905,37 @@
             "title": "Factors",
             "default": []
           },
+          "horizons": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Horizons",
+            "default": []
+          },
+          "best_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Model"
+          },
+          "registry_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registry Version"
+          },
           "cautions": {
             "items": {
               "type": "string"
@@ -1797,6 +1964,62 @@
           "conclusion"
         ],
         "title": "ModelInsights"
+      },
+      "ModelSnapshot": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "horizon_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon Days"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "players_scored": {
+            "type": "integer",
+            "title": "Players Scored",
+            "default": 0
+          },
+          "elevated": {
+            "type": "integer",
+            "title": "Elevated",
+            "default": 0
+          },
+          "moderate": {
+            "type": "integer",
+            "title": "Moderate",
+            "default": 0
+          },
+          "low": {
+            "type": "integer",
+            "title": "Low",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "title": "ModelSnapshot",
+        "description": "Resumen del MODELO para el equipo en la fecha (solo si hay modelo aprobado)."
       },
       "MonitoringProfile": {
         "properties": {
@@ -2054,6 +2277,21 @@
             ],
             "title": "Reason"
           },
+          "what_it_does": {
+            "type": "string",
+            "title": "What It Does"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
           "model_version": {
             "anyOf": [
               {
@@ -2104,8 +2342,9 @@
               {
                 "type": "string",
                 "enum": [
-                  "elevated",
-                  "usual"
+                  "low",
+                  "moderate",
+                  "elevated"
                 ]
               },
               {
@@ -2125,6 +2364,17 @@
             ],
             "title": "Level Label"
           },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          },
           "factors": {
             "items": {
               "$ref": "#/components/schemas/PredictionFactor"
@@ -2132,13 +2382,19 @@
             "type": "array",
             "title": "Factors",
             "default": []
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
           }
         },
         "type": "object",
         "required": [
           "available",
           "status_label",
-          "reason"
+          "reason",
+          "what_it_does",
+          "disclaimer"
         ],
         "title": "PlayerPrediction",
         "description": "Salida del modelo para un jugador. Separada de la monitorización estadística."
@@ -2505,14 +2761,24 @@
           "contribution": {
             "type": "number",
             "title": "Contribution"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction"
           }
         },
         "type": "object",
         "required": [
           "label",
-          "contribution"
+          "contribution",
+          "direction"
         ],
-        "title": "PredictionFactor"
+        "title": "PredictionFactor",
+        "description": "Contribución real del modelo a ESTA predicción (SHAP / coeficiente × valor)."
       },
       "Questionnaire": {
         "properties": {
@@ -2733,6 +2999,39 @@
               }
             ],
             "title": "Alert Level"
+          },
+          "total_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Distance M"
+          },
+          "hsr_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hsr Distance M"
+          },
+          "max_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Speed Kmh"
           }
         },
         "type": "object",
@@ -3008,7 +3307,7 @@
             ],
             "title": "Team Mean"
           },
-          "team_usual": {
+          "team_mean_7d": {
             "anyOf": [
               {
                 "type": "number"
@@ -3017,15 +3316,22 @@
                 "type": "null"
               }
             ],
-            "title": "Team Usual"
+            "title": "Team Mean 7D"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
           },
           "n_reported": {
             "type": "integer",
             "title": "N Reported"
-          },
-          "below_usual": {
-            "type": "integer",
-            "title": "Below Usual"
           }
         },
         "type": "object",
@@ -3034,11 +3340,12 @@
           "label",
           "scale",
           "team_mean",
-          "team_usual",
-          "n_reported",
-          "below_usual"
+          "team_mean_7d",
+          "delta",
+          "n_reported"
         ],
-        "title": "TeamMetric"
+        "title": "TeamMetric",
+        "description": "Métrica de equipo: media de hoy frente a la media de los 7 días anteriores."
       },
       "TeamTrendPoint": {
         "properties": {

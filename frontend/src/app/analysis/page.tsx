@@ -24,7 +24,7 @@ import {
   Section,
   StatTile,
 } from "@/components/ui";
-import { ModelInsightsSection, PredictionPanel } from "@/features/model-insights";
+import { ModelInsightsSection, PredictionPanel, PredictionSummary } from "@/features/model-insights";
 import { PlayerPicker } from "@/features/player-picker";
 import { TimelineList } from "@/features/timeline";
 import { api, safely, type SeriesPeriod } from "@/lib/api";
@@ -52,6 +52,7 @@ const SCALE_DOMAIN: Record<string, [number, number] | undefined> = {
 };
 const ANCHORS = [
   ["destacadas", "Resumen"],
+  ["rendimiento", "GPS"],
   ["carga", "Carga"],
   ["bienestar", "Bienestar"],
   ["estado", "Estado"],
@@ -170,7 +171,27 @@ export default async function AnalysisPage({
         </nav>
       </section>
 
-      <h2 className="area-title">
+      {/* ---------- Dos sistemas, lado a lado ---------- */}
+      <section className="dual-status" aria-label="Seguimiento diario frente a predicción del modelo">
+        <article className="dual-card">
+          <span className="source-chip">Seguimiento diario · estadística individual</span>
+          <h3>¿Qué está ocurriendo ahora?</h3>
+          <div className="dual-value">
+            <FollowUpBadge level={data.attention_level} />
+            {data.active_alert && <span className="muted">{data.active_alert.title}</span>}
+          </div>
+          <p className="muted">Compara cada dato con el histórico reciente del propio jugador.</p>
+          <a className="text-link" href="#seguimiento">Ver seguimiento</a>
+        </article>
+        <article className="dual-card model">
+          <span className="source-chip model">Predicción del modelo · Machine Learning</span>
+          <h3>¿Qué estima el modelo a corto plazo?</h3>
+          {prediction.data ? <PredictionSummary prediction={prediction.data} /> : <ErrorState message={prediction.error} />}
+          <a className="text-link" href="#modelo">Ver predicción</a>
+        </article>
+      </section>
+
+      <h2 className="area-title" id="seguimiento">
         Seguimiento diario <span className="source-chip">Monitorización estadística</span>
       </h2>
 
@@ -297,8 +318,37 @@ export default async function AnalysisPage({
         )}
       </Section>
 
-      <Section id="rendimiento" title="Rendimiento físico">
-        <EmptyState title="Sin datos de tests físicos ni GPS en esta fuente" />
+      <Section
+        id="rendimiento"
+        title="Carga externa (GPS)"
+        help="Datos STATSports agregados por día: distancia (velocidad × tiempo a 10 Hz), alta velocidad ≥ 18 km/h, sprint ≥ 22,5 km/h, aceleraciones y deceleraciones > 2 m/s². Tests físicos (CMJ, fuerza): sin datos en esta fuente."
+        actions={periodPicker}
+      >
+        {!data.load.gps ? (
+          <EmptyState title="Sin registros GPS en este periodo" />
+        ) : (
+          <>
+            <div className="stat-row">
+              <StatTile label="Distancia 7 días" value={`${formatNumber((data.load.gps.distance_7d_sum ?? 0) / 1000, 1)} km`} note={`${formatNumber(data.load.gps.gps_days_7d, 0)} sesiones con GPS`} />
+              <StatTile label="Alta velocidad 7 días" value={`${formatNumber(data.load.gps.hsr_7d_sum, 0)} m`} />
+              <StatTile label="Sprint 7 días" value={`${formatNumber(data.load.gps.sprint_7d_sum, 0)} m`} />
+              <StatTile label="Acel. + decel. 7 días" value={formatNumber(data.load.gps.accdec_7d_sum, 0)} />
+              <StatTile label="Velocidad máx. 28 días" value={`${formatNumber(data.load.gps.max_speed_28d, 1)} km/h`} />
+            </div>
+            {points.some((point) => point.total_distance_m != null) && (
+              <div className="chart-grid two">
+                <figure>
+                  <figcaption>Distancia por día (m)</figcaption>
+                  <BarSeries points={points} dataKey="total_distance_m" name="Distancia" />
+                </figure>
+                <figure>
+                  <figcaption>Alta velocidad por día (m, ≥ 18 km/h)</figcaption>
+                  <BarSeries points={points} dataKey="hsr_distance_m" name="Alta velocidad" />
+                </figure>
+              </div>
+            )}
+          </>
+        )}
       </Section>
 
       <Section id="estado" title="Estado e incidencias">
@@ -365,10 +415,7 @@ export default async function AnalysisPage({
       <h2 className="area-title" id="modelo">
         Modelo <span className="source-chip model">Machine Learning</span>
       </h2>
-      <Section
-        title="Análisis predictivo"
-        help="Salida de un modelo entrenado con el histórico. Solo aparece si un modelo supera a las reglas simples en la validación. No es un diagnóstico."
-      >
+      <Section title="Predicción del modelo">
         {prediction.data ? <PredictionPanel prediction={prediction.data} /> : <ErrorState message={prediction.error} />}
       </Section>
       <Section title="Experimento de modelos">

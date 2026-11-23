@@ -56,8 +56,13 @@ def load_all(data_dir: Path, dsn: str, run_summary: dict) -> dict[str, int]:
     }
     # Columnas enteras que pandas guarda como decimales por tener nulos.
     frames["signals"]["streak"] = frames["signals"]["streak"].astype(int)
-    for column in ("observed_days", "session_days", "wellness_days"):
-        frames["players"][column] = frames["players"][column].astype(int)
+    for column in ("observed_days", "session_days", "wellness_days", "gps_days"):
+        if column in frames["players"]:
+            frames["players"][column] = frames["players"][column].astype(int)
+    outputs = frames["model_outputs"]
+    if len(outputs):
+        outputs["factors"] = [Jsonb(json.loads(item)) for item in outputs["factors"]]
+        outputs["percentile"] = outputs["percentile"].astype(int)
 
     # Equipos derivados de los datos (N equipos), no de una lista fija.
     teams = (

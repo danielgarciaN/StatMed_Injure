@@ -95,13 +95,13 @@ METRIC_LABELS = {
     "load_7d_sum": "Carga semanal",
 }
 METRIC_SCALES = {
-    "fatigue": "1-5 (5 = muy fresca)",
+    "fatigue": "1-5 (5 = muy fresco)",
     "mood": "1-5 (5 = muy buen ánimo)",
-    "readiness": "1-10 (10 = lista para entrenar)",
+    "readiness": "1-10 (10 = listo para entrenar)",
     "sleep_duration_h": "horas",
     "sleep_quality": "1-5 (5 = muy buena)",
     "soreness": "1-5 (5 = sin dolor)",
-    "stress": "1-5 (5 = relajada)",
+    "stress": "1-5 (5 = relajado)",
     "load_7d_sum": "UA (RPE x minutos)",
 }
 BODY_AREA_LABELS = {

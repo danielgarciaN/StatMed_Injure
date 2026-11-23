@@ -138,13 +138,27 @@ class DashboardCounts(BaseModel):
 
 
 class TeamMetric(BaseModel):
+    """Métrica de equipo: media de hoy frente a la media de los 7 días anteriores."""
+
     metric: str
     label: str
     scale: str
     team_mean: float | None
-    team_usual: float | None
+    team_mean_7d: float | None
+    delta: float | None
     n_reported: int
-    below_usual: int
+
+
+class ModelSnapshot(BaseModel):
+    """Resumen del MODELO para el equipo en la fecha (solo si hay modelo aprobado)."""
+
+    available: bool
+    horizon_days: int | None = None
+    model_version: str | None = None
+    players_scored: int = 0
+    elevated: int = 0
+    moderate: int = 0
+    low: int = 0
 
 
 class TeamTrendPoint(BaseModel):
@@ -170,6 +184,8 @@ class Dashboard(BaseModel):
     date: date
     window: Window
     counts: DashboardCounts
+    wellness_index: TeamMetric
+    model: ModelSnapshot
     attention_players: list[PlayerSummary]
     recent_alerts: list[Alert]
     wellness: list[TeamMetric]
@@ -189,6 +205,20 @@ class AlertList(BaseModel):
     alerts: list[Alert]
 
 
+class GpsSummary(BaseModel):
+    """Carga externa (GPS) de los últimos días. None si no hay cobertura GPS."""
+
+    distance_7d_sum: float | None
+    hsr_7d_sum: float | None
+    sprint_7d_sum: float | None
+    accdec_7d_sum: float | None
+    max_speed_28d: float | None
+    gps_days_7d: float | None
+    last_date: date | None
+    last_distance_m: float | None
+    last_max_speed_kmh: float | None
+
+
 class LoadSummary(BaseModel):
     daily_load: float | None
     load_7d: MetricReading
@@ -199,6 +229,7 @@ class LoadSummary(BaseModel):
     minutes_7d: float | None
     rpe_mean_7d: float | None
     days_since_last_session: float | None
+    gps: GpsSummary | None = None
 
 
 class PlayerInfo(BaseModel):
@@ -282,6 +313,9 @@ class SeriesPoint(BaseModel):
     illness_reported: bool
     team_match_day: bool
     alert_level: Literal["attention", "priority"] | None
+    total_distance_m: float | None = None
+    hsr_distance_m: float | None = None
+    max_speed_kmh: float | None = None
 
 
 class ReferenceBand(BaseModel):
@@ -335,8 +369,11 @@ class InjuryHistory(BaseModel):
 
 
 class PredictionFactor(BaseModel):
+    """Contribución real del modelo a ESTA predicción (SHAP / coeficiente × valor)."""
+
     label: str
     contribution: float
+    direction: Literal["up", "down"]
 
 
 class PlayerPrediction(BaseModel):
@@ -345,13 +382,17 @@ class PlayerPrediction(BaseModel):
     available: bool
     status_label: str
     reason: str | None
+    what_it_does: str
+    model_name: str | None = None
     model_version: str | None = None
     target: str | None = None
     horizon_days: int | None = None
     output_date: date | None = None
-    level: Literal["elevated", "usual"] | None = None
+    level: Literal["low", "moderate", "elevated"] | None = None
     level_label: str | None = None
+    percentile: int | None = None
     factors: list[PredictionFactor] = []
+    disclaimer: str
 
 
 class ModelCandidate(BaseModel):
@@ -389,6 +430,9 @@ class ModelInsights(BaseModel):
     top_share: float | None = None
     candidates: list[ModelCandidate] = []
     factors: list[ModelFactor] = []
+    horizons: list[dict] = []
+    best_model: str | None = None
+    registry_version: str | None = None
     cautions: list[str] = []
     created_at: str | None = None
 

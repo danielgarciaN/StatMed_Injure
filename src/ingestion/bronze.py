@@ -60,3 +60,37 @@ def ingest(source: Path, bronze_dir: Path) -> dict:
     ]
     (bronze_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
+
+
+def objective_manifest(zips: list[Path], bronze_dir: Path) -> list[dict]:
+    """Bronze de los datos objetivos: los zips (decenas de GB) se quedan en data/raw sin
+    copiar ni extraer; aquí se registra su huella (tamaño, nº de ficheros, MD5) para la
+    trazabilidad. El MD5 se calcula una sola vez y se reutiliza si el fichero no cambia.
+    """
+    path = bronze_dir / "objective_manifest.json"
+    previous = (
+        {item["file"]: item for item in json.loads(path.read_text())} if path.exists() else {}
+    )
+    entries = []
+    for zip_path in zips:
+        stat = zip_path.stat()
+        cached = previous.get(zip_path.name)
+        if cached and cached["bytes"] == stat.st_size and cached["mtime"] == int(stat.st_mtime):
+            entries.append(cached)
+            continue
+        with zipfile.ZipFile(zip_path) as archive:
+            members = [info for info in archive.infolist() if not info.is_dir()]
+        entries.append(
+            {
+                "file": zip_path.name,
+                "bytes": stat.st_size,
+                "mtime": int(stat.st_mtime),
+                "members": len(members),
+                "uncompressed_bytes": sum(info.file_size for info in members),
+                "md5": _hash(zip_path, "md5"),
+                "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
+                "doi": SOURCE["doi"],
+            }
+        )
+    path.write_text(json.dumps(entries, indent=2), encoding="utf-8")
+    return entries

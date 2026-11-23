@@ -160,4 +160,6 @@ def test_meta_documents_source_rules_and_limits(client):
     assert body["source"]["license"] == "CC BY 4.0"
     assert body["rules"]["version"]
     assert body["limitations"] and body["not_available"]
-    assert len(body["data_dictionary"]) == 30
+    from src.transformation.gold import PLAYER_DAYS_DICTIONARY
+
+    assert len(body["data_dictionary"]) == len(PLAYER_DAYS_DICTIONARY)

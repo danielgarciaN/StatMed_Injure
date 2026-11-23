@@ -8,6 +8,7 @@ en orden por fecha:
 | `20261116130000_initial_soccermon_schema.sql` | Tablas Gold, features, señales, alertas, ejecuciones; roles `statmed_api` (lectura) y `statmed_pipeline` (escritura); RLS |
 | `20261123180000_threshold_signals.sql` | Reglas v2: admite las señales `recent_complaint` y `readiness_low` |
 | `20261124100000_player_profile_alert_engine_ml.sql` | Reglas v3: ficha del jugador, registro de cuestionarios, categorías de señales/alertas, `alert_reviews`, `player_monitoring_profiles`, `model_outputs` |
+| `20261124200000_gps_and_model_outputs.sql` | Columnas GPS agregadas en `player_days`/`player_features`, `players.gps_days`; `model_outputs` con percentil, nivel bajo/moderado/elevado y fecha de inferencia |
 
 ## Cómo aplicar y cargar
 

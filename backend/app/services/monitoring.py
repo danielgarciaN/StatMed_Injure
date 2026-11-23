@@ -298,7 +298,10 @@ class MonitoringService:
             last_week = [
                 row for row in rows if row["date"] > day - timedelta(days=self.no_data_days)
             ]
-            has_activity = any(row["has_session"] or row["wellness_reported"] for row in last_week)
+            has_activity = any(
+                row["has_session"] or row["wellness_reported"] or row.get("has_gps")
+                for row in last_week
+            )
             player_alerts = active_alerts.get(player["player_id"], [])
             if player_alerts:
                 top = max(
@@ -362,6 +365,58 @@ class MonitoringService:
         )
 
     # ------------------------------------------------------------------ dashboard
+    def _team_metric(
+        self, metric: str, today: list[Row], previous_week: list[Row]
+    ) -> schemas.TeamMetric:
+        """Media del equipo hoy frente a la media de los 7 días anteriores.
+
+        ``wellness_index`` = media de los ítems 1-5 (fatiga, ánimo, sueño, dolor, estrés)
+        de cada jugador que respondió, y luego media del equipo.
+        """
+
+        def value(row: Row) -> float | None:
+            if metric != "wellness_index":
+                return row.get(metric)
+            return _mean([row.get(item) for item in vocabulary.WELLNESS_SCORE_ITEMS])
+
+        today_values = [value(row) for row in today if value(row) is not None]
+        week_values = [value(row) for row in previous_week if value(row) is not None]
+        mean_today, mean_week = _mean(today_values), _mean(week_values)
+        info = (
+            {"label": "Bienestar medio", "scale": "1-5 (5 = mejor)"}
+            if metric == "wellness_index"
+            else self._metric_info(metric)
+        )
+        return schemas.TeamMetric(
+            metric=metric,
+            label=info["label"],
+            scale=info["scale"],
+            team_mean=mean_today,
+            team_mean_7d=mean_week,
+            delta=mean_today - mean_week
+            if mean_today is not None and mean_week is not None
+            else None,
+            n_reported=len(today_values),
+        )
+
+    def _model_snapshot(self, team_id: str, day: date) -> schemas.ModelSnapshot:
+        """Resumen del modelo. Solo con modelo aprobado y salidas reales en esa fecha."""
+        if not self.model_status.get("available"):
+            return schemas.ModelSnapshot(available=False)
+        outputs = self.repository.team_model_outputs(team_id, day)
+        if not outputs:
+            return schemas.ModelSnapshot(available=False)
+        levels = [row["level"] for row in outputs]
+        return schemas.ModelSnapshot(
+            available=True,
+            horizon_days=outputs[0]["horizon_days"],
+            model_version=outputs[0]["model_version"],
+            players_scored=len(outputs),
+            elevated=levels.count("elevated"),
+            moderate=levels.count("moderate"),
+            low=levels.count("low"),
+        )
+
     def dashboard(self, team_id: str, day: date | None) -> schemas.Dashboard:
         team = self.team(team_id)
         day = self._resolve_date(team, day)
@@ -376,27 +431,12 @@ class MonitoringService:
             with_complaint=sum(item.condition.startswith("complaint") for item in summaries),
             reported_today=sum(row["wellness_reported"] for row in today_rows),
         )
-        wellness = []
-        for metric in vocabulary.WELLNESS_METRICS:
-            info = self._metric_info(metric)
-            reported = [row for row in today_rows if row.get(metric) is not None]
-            wellness.append(
-                schemas.TeamMetric(
-                    metric=metric,
-                    label=info["label"],
-                    scale=info["scale"],
-                    team_mean=_mean([row[metric] for row in reported]),
-                    team_usual=_mean([row.get(f"{metric}_usual") for row in reported]),
-                    n_reported=len(reported),
-                    below_usual=sum(
-                        1
-                        for row in reported
-                        if row.get(f"{metric}_usual") is not None
-                        and row[metric]
-                        < row[f"{metric}_usual"] - self.range_k * row[f"{metric}_usual_std"]
-                    ),
-                )
-            )
+        previous_week = [row for row in daily if day - timedelta(days=7) <= row["date"] < day]
+        wellness = [
+            self._team_metric(metric, today_rows, previous_week)
+            for metric in vocabulary.WELLNESS_METRICS
+        ]
+        wellness_index = self._team_metric("wellness_index", today_rows, previous_week)
         by_date: dict[date, list[Row]] = defaultdict(list)
         for row in daily:
             by_date[row["date"]].append(row)
@@ -422,6 +462,8 @@ class MonitoringService:
             team=team,
             date=day,
             window=self._window(),
+            wellness_index=wellness_index,
+            model=self._model_snapshot(team.team_id, day),
             counts=counts,
             attention_players=[
                 item for item in summaries if item.attention_level in ("priority", "attention")
@@ -487,6 +529,26 @@ class MonitoringService:
         )
 
     @staticmethod
+    def _gps_summary(rows: list[Row]) -> schemas.GpsSummary | None:
+        """Carga externa reciente. None si el jugador no tiene cobertura GPS."""
+        latest = rows[-1] if rows else {}
+        if latest.get("distance_7d_sum") is None:
+            return None
+        sessions = [row for row in rows if row.get("has_gps")]
+        last = sessions[-1] if sessions else {}
+        return schemas.GpsSummary(
+            distance_7d_sum=latest.get("distance_7d_sum"),
+            hsr_7d_sum=latest.get("hsr_7d_sum"),
+            sprint_7d_sum=latest.get("sprint_7d_sum"),
+            accdec_7d_sum=latest.get("accdec_7d_sum"),
+            max_speed_28d=latest.get("max_speed_28d"),
+            gps_days_7d=latest.get("gps_days_7d"),
+            last_date=last.get("date"),
+            last_distance_m=last.get("total_distance_m"),
+            last_max_speed_kmh=last.get("max_speed_kmh"),
+        )
+
+    @staticmethod
     def _age(birth: date | None, day: date) -> int | None:
         if not birth:
             return None
@@ -521,7 +583,10 @@ class MonitoringService:
             None,
         )
         last_week = [row for row in rows if row["date"] > day - timedelta(days=self.no_data_days)]
-        has_activity = any(row["has_session"] or row["wellness_reported"] for row in last_week)
+        has_activity = any(
+            row["has_session"] or row["wellness_reported"] or row.get("has_gps")
+            for row in last_week
+        )
         attention = active[0].level if active else ("normal" if has_activity else "no_data")
         condition = self._condition(today, rows)
         latest = rows[-1] if rows else {}
@@ -533,7 +598,11 @@ class MonitoringService:
             if since_session is not None
             else None
         )
-        updates = [row["date"] for row in rows if row["has_session"] or row["wellness_reported"]]
+        updates = [
+            row["date"]
+            for row in rows
+            if row["has_session"] or row["wellness_reported"] or row.get("has_gps")
+        ]
         identity = self._identity(player)
         shirt = player.get("shirt_number")
         return schemas.PlayerProfile(
@@ -577,6 +646,7 @@ class MonitoringService:
                 minutes_7d=latest.get("minutes_7d"),
                 rpe_mean_7d=latest.get("rpe_mean_7d"),
                 days_since_last_session=latest.get("days_since_last_session"),
+                gps=self._gps_summary(rows),
             ),
             questionnaire=self._questionnaire(latest or None),
             monitoring_profile=self._monitoring_profile(player_id),
@@ -635,6 +705,9 @@ class MonitoringService:
                 illness_reported=row["illness_reported"],
                 team_match_day=row["team_match_day"],
                 alert_level=levels.get(row["date"]),
+                total_distance_m=row.get("total_distance_m"),
+                hsr_distance_m=row.get("hsr_distance_m"),
+                max_speed_kmh=row.get("max_speed_kmh"),
             )
             for row in rows
         ]
@@ -775,20 +848,29 @@ class MonitoringService:
 
     # ------------------------------------------------------------- modelo y meta
     def prediction(self, player_id: str, day: date | None) -> schemas.PlayerPrediction:
-        """Salida del modelo para el jugador. Nunca se inventa: o hay fila o no hay predicción."""
+        """Salida del modelo para el jugador en la fecha. Nunca se inventa ni se reutiliza
+        una salida antigua: o hay predicción de ese día o no se muestra."""
         _, team = self._player(player_id)
         day = self._resolve_date(team, day)
-        output = self.repository.model_output(player_id, day)
-        if output is None:
+        status = self.model_status
+        common = {
+            "what_it_does": vocabulary.PREDICTION_WHAT_IT_DOES,
+            "disclaimer": vocabulary.PREDICTION_DISCLAIMER,
+            "model_name": vocabulary.MODEL_LABELS.get(status.get("model", ""), status.get("model")),
+            "model_version": status.get("version"),
+            "target": status.get("target"),
+            "horizon_days": status.get("horizon_days"),
+        }
+        output = self.repository.model_output(player_id, day) if status.get("available") else None
+        if output is None or output["date"] != day:
             reason = (
-                "no_output"
-                if self.model_status.get("available")
-                else self.model_status.get("reason") or "no_experiment"
+                "no_output" if status.get("available") else status.get("reason") or "no_experiment"
             )
             return schemas.PlayerPrediction(
                 available=False,
-                status_label="No disponible todavía",
+                status_label="No disponible",
                 reason=vocabulary.PREDICTION_REASONS.get(reason, reason),
+                **common,
             )
         factors = output.get("factors") or []
         if isinstance(factors, str):
@@ -797,13 +879,19 @@ class MonitoringService:
             available=True,
             status_label="Disponible",
             reason=None,
-            model_version=output["model_version"],
-            target=output["target"],
-            horizon_days=output["horizon_days"],
+            **{**common, "model_version": output["model_version"]},
             output_date=output["date"],
             level=output["level"],
             level_label=vocabulary.PREDICTION_LEVEL_LABELS.get(output["level"]),
-            factors=[schemas.PredictionFactor(**item) for item in factors],
+            percentile=int(output["percentile"]) if output.get("percentile") is not None else None,
+            factors=[
+                schemas.PredictionFactor(
+                    label=item["label"],
+                    contribution=item["contribution"],
+                    direction="up" if item["contribution"] > 0 else "down",
+                )
+                for item in factors
+            ],
         )
 
     @staticmethod
@@ -868,7 +956,29 @@ class MonitoringService:
             for item in summary["explainability"]["logistic_coefficients"][:6]
         ]
         dataset = summary["primary"]["dataset"]
+        horizons = []
+        blocks = {summary["horizon_days"]: (dataset, temporal["metrics"])}
+        for key, block in summary.get("other_horizons", {}).items():
+            blocks[int(key[1:])] = (block["dataset"], block["rolling_origin"])
+        for horizon, (data, metrics) in sorted(blocks.items()):
+            baselines = {n: v["pr_auc"] for n, v in metrics.items() if n.startswith("baseline")}
+            models = {n: v["pr_auc"] for n, v in metrics.items() if not n.startswith("baseline")}
+            best_b, best_m = max(baselines, key=baselines.get), max(models, key=models.get)
+            horizons.append(
+                {
+                    "horizon_days": horizon,
+                    "positives": data["positives"],
+                    "prevalence": data["prevalence"],
+                    "best_baseline": vocabulary.MODEL_LABELS.get(best_b, best_b),
+                    "best_baseline_pr_auc": baselines[best_b],
+                    "best_model": vocabulary.MODEL_LABELS.get(best_m, best_m),
+                    "best_model_pr_auc": models[best_m],
+                }
+            )
         return schemas.ModelInsights(
+            horizons=horizons,
+            best_model=summary.get("best_model"),
+            registry_version=(summary.get("registry") or {}).get("version"),
             available=True,
             shown_in_product=shown,
             headline=headline,

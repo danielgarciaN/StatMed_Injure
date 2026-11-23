@@ -110,6 +110,13 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
     reported = days["wellness_reported"].astype(float)
     out["wellness_missing_7d"] = 1 - _rolling(reported, keys, ACUTE_DAYS, ACUTE_DAYS, "mean")
     out["wellness_reports_28d"] = _rolling(reported, keys, CHRONIC_DAYS, 1, "sum")
+    # Registros completados / esperados en los últimos 7 días (esperados = días que lleva
+    # en el sistema, máximo 7). Es lo que el staff lee como "6 de 7 días".
+    out["questionnaire_completed_7d"] = _rolling(reported, keys, ACUTE_DAYS, 1, "sum")
+    out["questionnaire_expected_7d"] = np.minimum(out["days_observed"], ACUTE_DAYS).astype(float)
+    out["questionnaire_completion_rate_7d"] = (
+        out["questionnaire_completed_7d"] / out["questionnaire_expected_7d"]
+    )
 
     # ---- Historial de lesiones (solo lo ocurrido ANTES de hoy) -----------------------
     onset = days["injury_onset"].astype(int)
@@ -146,7 +153,13 @@ FEATURE_GROUPS = {
         for variable in WELLNESS_VARS
         for suffix in ("usual", "usual_std", "z", "7d_mean")
     ],
-    "adherencia": ["wellness_missing_7d", "wellness_reports_28d"],
+    "adherencia": [
+        "wellness_missing_7d",
+        "wellness_reports_28d",
+        "questionnaire_completed_7d",
+        "questionnaire_expected_7d",
+        "questionnaire_completion_rate_7d",
+    ],
     "historial": ["past_injury_count", "days_since_last_injury", "injury_days_28d"],
 }
 FEATURE_COLUMNS = [name for group in FEATURE_GROUPS.values() for name in group]

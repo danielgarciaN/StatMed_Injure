@@ -3,11 +3,12 @@
 **Monitorización preventiva y apoyo a la decisión para el staff de un equipo de fútbol.**
 Trabajo Final de Máster (Data Science / IA) · Daniel García Nilo.
 
-> ¿Cómo está la plantilla hoy? ¿Quién requiere revisión? ¿Qué ha cambiado en esta jugadora
-> respecto a lo que es habitual *en ella*? ¿Qué explica una alerta?
+> ¿Cómo está la plantilla hoy? ¿Quién requiere revisión? ¿Qué ha cambiado en este jugador
+> respecto a lo que es habitual *en él*? ¿Qué explica una alerta?
 
 No predice lesiones ni diagnostica: ayuda a fisioterapeutas y preparadores físicos a
-**interpretar conjuntamente** carga y bienestar comparando a cada jugadora con su propio histórico.
+**interpretar conjuntamente** carga y bienestar comparando a cada jugador con su propio histórico.
+La interfaz usa masculino genérico; los datos de SoccerMon proceden de futbolistas femeninas.
 
 ![Dashboard](docs/entregas/img/00_dashboard_pantalla.png)
 
@@ -125,7 +126,11 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 | [Features, señales y alertas](docs/methodology/features_y_senales.md) | Cómo se calcula lo "habitual" y cuándo se alerta (con ejemplo numérico) |
 | [Modelado](docs/models/modelado.md) | Target, anti-leakage, validación, resultados y decisión |
 | [Umbrales de fisio](docs/methodology/umbrales_fisio.md) | Qué números justifican revisar a una jugadora, contrastados con los datos |
-| [Producto](docs/product/producto.md) | Pantallas, vocabulario, estados vacíos |
+| [Producto](docs/product/producto.md) | Pantallas, perfil del jugador, alertas, vocabulario |
+| [Benchmark profesional](docs/product/competitive-benchmark.md) | VALD, Kitman, Smartabase, Catapult, Teamworks: qué aplicar y qué no |
+| [Auditoría de textos](docs/product/auditoria-textos.md) | Qué texto viene de datos y qué se eliminó |
+| [Linaje de métricas](docs/data/metric-lineage.md) | De la pantalla a la columna de origen |
+| [ML: objetivo y arquitectura](docs/models/ml_pipeline.md) | Monitorización vs modelo, flujo hasta `model_outputs` |
 | [Arquitectura](docs/architecture/arquitectura.md) · [Despliegue](docs/architecture/despliegue.md) | Diagramas, base de datos, infraestructura |
 | [Decisiones](docs/decisions.md) | Registro de decisiones y alternativas descartadas |
 | [Auditoría inicial](docs/audit.md) | Estado del repo antes de este trabajo |

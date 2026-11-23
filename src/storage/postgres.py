@@ -13,7 +13,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from src.transformation.gold import data_dictionary
-from src.utils.config import ROOT, TEAM_NAMES
+from src.utils.config import ROOT
 
 MODEL_SUMMARY = ROOT / "models" / "results" / "summary.json"
 
@@ -26,6 +26,7 @@ SOURCES = {
     "injury_episodes": ("gold", "injury_episodes"),
     "signals": ("monitoring", "signals"),
     "alerts": ("monitoring", "alerts"),
+    "model_outputs": ("models", "model_outputs"),
 }
 RELOADED = ["teams", *SOURCES, "data_dictionary", "model_runs"]
 
@@ -58,7 +59,12 @@ def load_all(data_dir: Path, dsn: str, run_summary: dict) -> dict[str, int]:
     for column in ("observed_days", "session_days", "wellness_days"):
         frames["players"][column] = frames["players"][column].astype(int)
 
-    teams = pd.DataFrame({"team_id": list(TEAM_NAMES), "name": list(TEAM_NAMES.values())})
+    # Equipos derivados de los datos (N equipos), no de una lista fija.
+    teams = (
+        frames["players"][["team_id", "team_name"]]
+        .drop_duplicates("team_id")
+        .rename(columns={"team_name": "name"})
+    )
     dictionary = data_dictionary().rename(columns={"column": "column_name"})
     dictionary.insert(0, "table_name", "player_days")
 

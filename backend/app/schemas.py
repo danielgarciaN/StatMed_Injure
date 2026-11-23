@@ -13,11 +13,14 @@ AttentionLevel = Literal["priority", "attention", "normal", "no_data"]
 Condition = Literal["complaint_major", "complaint_minor", "illness", "no_issues"]
 ReadingStatus = Literal["within", "below", "above", "no_reference", "no_data"]
 Trend = Literal["up", "down", "stable"]
+AlertCategory = Literal["load", "wellness", "complaint", "illness"]
+AlertStatus = Literal["pending", "reviewed", "dismissed"]
 
 
 class Team(BaseModel):
     team_id: str
     name: str
+    organization: str | None = None
     players: int
     first_date: date
     last_date: date
@@ -62,17 +65,34 @@ class Signal(BaseModel):
     streak: int
     since_date: date
     explanation: str
+    category: AlertCategory
+    category_label: str
+    direction: Literal["up", "down"] | None
+
+
+class Questionnaire(BaseModel):
+    """Registro de cuestionarios: completados / esperados en los últimos 7 días."""
+
+    completed: int
+    expected: int
 
 
 class Alert(BaseModel):
+    """Salida del motor de alertas: 1 alerta por jugador y día que agrupa N señales."""
+
     alert_id: str
     player_id: str
     player_code: str
     player_name: str
+    photo_url: str | None
+    position_label: str | None
     date: date
     level: Literal["attention", "priority"]
+    categories: list[AlertCategory]
+    category_labels: list[str]
+    status: AlertStatus
+    status_label: str
     title: str
-    explanation: str
     context: str
     n_signals: int
     signals: list[Signal]
@@ -85,6 +105,9 @@ class PlayerSummary(BaseModel):
     player_id: str
     player_code: str
     player_name: str
+    photo_url: str | None
+    position: str | None
+    position_label: str | None
     attention_level: AttentionLevel
     condition: Condition
     condition_label: str
@@ -99,8 +122,9 @@ class PlayerSummary(BaseModel):
     wellness_score_usual: float | None
     active_alerts: int
     alert_title: str | None
+    alert_categories: list[str]
     last_report_date: date | None
-    reports_last_7d: int
+    questionnaire: Questionnaire | None
 
 
 class DashboardCounts(BaseModel):
@@ -133,9 +157,18 @@ class TeamTrendPoint(BaseModel):
     match_day: bool
 
 
+class Window(BaseModel):
+    """Ventanas de las reglas (para que la UI no escriba números fijos)."""
+
+    alert_active_days: int
+    no_data_days: int
+    reference_window_days: int
+
+
 class Dashboard(BaseModel):
     team: Team
     date: date
+    window: Window
     counts: DashboardCounts
     attention_players: list[PlayerSummary]
     recent_alerts: list[Alert]
@@ -169,6 +202,8 @@ class LoadSummary(BaseModel):
 
 
 class PlayerInfo(BaseModel):
+    """Ficha del jugador. Los atributos opcionales son None si la fuente no los tiene."""
+
     player_id: str
     player_code: str
     player_name: str
@@ -177,8 +212,33 @@ class PlayerInfo(BaseModel):
     first_date: date
     last_date: date
     observed_days: int
-    wellness_adherence: float
     past_episodes: int
+    photo_url: str | None
+    shirt_number: int | None
+    position: str | None
+    position_label: str | None
+    age: int | None
+    height_cm: float | None
+    weight_kg: float | None
+    dominant_foot_label: str | None
+    last_session_date: date | None
+    last_update_date: date | None
+
+
+class MetricRef(BaseModel):
+    metric: str
+    label: str
+
+
+class MonitoringProfile(BaseModel):
+    """Perfil de seguimiento: qué se destaca y con qué referencia (configurable por jugador)."""
+
+    source: Literal["default", "staff"]
+    priority_metrics: list[MetricRef]
+    reference_window_days: int
+    custom_limits: dict
+    tests: list[str]
+    rtp_phase: str | None
 
 
 class PlayerProfile(BaseModel):
@@ -193,6 +253,8 @@ class PlayerProfile(BaseModel):
     active_alert: Alert | None
     wellness: list[MetricReading]
     load: LoadSummary
+    questionnaire: Questionnaire | None
+    monitoring_profile: MonitoringProfile
 
 
 class RangePoint(BaseModel):
@@ -270,6 +332,26 @@ class InjuryHistory(BaseModel):
     date: date
     episodes: list[InjuryEpisode]
     note: str
+
+
+class PredictionFactor(BaseModel):
+    label: str
+    contribution: float
+
+
+class PlayerPrediction(BaseModel):
+    """Salida del modelo para un jugador. Separada de la monitorización estadística."""
+
+    available: bool
+    status_label: str
+    reason: str | None
+    model_version: str | None = None
+    target: str | None = None
+    horizon_days: int | None = None
+    output_date: date | None = None
+    level: Literal["elevated", "usual"] | None = None
+    level_label: str | None = None
+    factors: list[PredictionFactor] = []
 
 
 class ModelCandidate(BaseModel):

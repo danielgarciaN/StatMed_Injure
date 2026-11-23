@@ -5,9 +5,9 @@ Sirven para ordenar a quién conviene revisar; no predicen lesiones. Si se cambi
 valor, hay que subir ``RULES_VERSION`` (se guarda con cada señal y alerta).
 """
 
-from src.utils.config import VALID_RANGES
+from src.utils.config import EPISODE_GAP_DAYS, VALID_RANGES
 
-RULES_VERSION = "2026.11-v2"
+RULES_VERSION = "2026.11-v3"
 
 # "Rango habitual" que se enseña en pantalla: valor habitual ± RANGE_K desviaciones
 # personales (calculadas con sus 28 días anteriores).
@@ -36,6 +36,42 @@ READINESS_LOW = 5
 # Solo con evidencia débil: acompaña a otras señales pero no genera una alerta por sí sola
 # (sola, subiría las alertas del 12,8 % al 20,3 % de los jugadora-días).
 SIGNALS_THAT_NEED_COMPANY = {"readiness_low"}
+
+# ---- Motor de alertas -------------------------------------------------------------
+# Cada señal pertenece a una categoría; una alerta (1 por jugador y día) agrupa sus
+# señales y se titula por categorías ("Carga + Bienestar").
+SIGNAL_CATEGORY = {
+    "load_above_usual": "load",
+    "wellness_below_usual": "wellness",
+    "readiness_low": "wellness",
+    "complaint_reported": "complaint",
+    "recent_complaint": "complaint",
+    "illness_reported": "illness",
+}
+CATEGORY_LABELS = {
+    "load": "Carga",
+    "wellness": "Bienestar",
+    "complaint": "Molestias",
+    "illness": "Enfermedad",
+}
+CATEGORY_ORDER = ["complaint", "load", "wellness", "illness"]
+# Estados de revisión de una alerta (se guardan aparte, en alert_reviews). Toda alerta
+# nace "pendiente"; el staff la marca como revisada o descartada.
+ALERT_STATUSES = {"pending": "Pendiente", "reviewed": "Revisada", "dismissed": "Descartada"}
+
+# ---- Perfil de seguimiento por jugador (configuración por defecto) -----------------
+# El staff podrá sobrescribirlo por jugador (tabla player_monitoring_profiles). Hoy no
+# hay perfiles guardados: todos usan este. No es una regla médica: solo decide qué
+# métricas se destacan y con qué ventana se calcula la referencia individual.
+DEFAULT_MONITORING_PROFILE = {
+    "priority_metrics": ["load_7d_sum", "readiness", "fatigue", "soreness", "sleep_quality"],
+    "reference_window_days": 28,
+    "custom_limits": {},
+    "tests": [],
+    "rtp_phase": None,
+}
+# Temporada: SoccerMon (Noruega) juega por año natural.
+SEASON_START_MONTH = 1
 
 # Una alerta sube a prioridad si coinciden al menos estas señales el mismo día.
 MULTI_SIGNAL_PRIORITY = 3
@@ -117,6 +153,9 @@ def product_catalog() -> dict:
             "recent_complaint_days": RECENT_COMPLAINT_DAYS,
             "follow_up_days": FOLLOW_UP_DAYS,
             "readiness_low": READINESS_LOW,
+            "season_start_month": SEASON_START_MONTH,
+            "episode_gap_days": EPISODE_GAP_DAYS,
+            "reference_window_days": DEFAULT_MONITORING_PROFILE["reference_window_days"],
             "no_data_days": NO_DATA_DAYS,
         },
         "metrics": {
@@ -130,6 +169,9 @@ def product_catalog() -> dict:
             }
             for name, label in METRIC_LABELS.items()
         },
+        "categories": CATEGORY_LABELS,
+        "alert_statuses": ALERT_STATUSES,
+        "default_monitoring_profile": DEFAULT_MONITORING_PROFILE,
         "body_areas": BODY_AREA_LABELS,
         "severities": SEVERITY_LABELS,
         "symptoms": SYMPTOM_LABELS,

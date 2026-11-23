@@ -1,6 +1,6 @@
 "use client";
 /**
- * Gráficos. Reglas: un solo eje Y por gráfico, valores de la jugadora en azul de marca,
+ * Gráficos. Reglas: un solo eje Y por gráfico, valores del jugador en azul de marca,
  * lo "habitual" como banda gris neutra, leyenda siempre que hay 2+ series y tooltip.
  * Los colores semánticos (ámbar/rojo) se reservan para estados, no para series.
  */

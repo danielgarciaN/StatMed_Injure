@@ -4,7 +4,7 @@
     python -m pipeline.run --sample       # muestra versionada en data/samples/
     python -m pipeline.run --load         # además carga el resultado en Supabase
 
-Pasos: bronze -> silver -> gold -> features -> signals/alerts -> (load).
+Pasos: bronze -> silver -> gold -> features -> signals/alerts -> model_outputs -> (load).
 Cada capa se guarda en ``data/<capa>/`` como Parquet. El paso de modelado es
 independiente (``python -m src.models.train``) porque es un experimento, no producto.
 """
@@ -21,10 +21,20 @@ from src.alerts.build import build_alerts, explain_signals
 from src.cleaning.silver import build_silver
 from src.features.monitoring_features import build_features, team_reference_bands
 from src.ingestion.bronze import ingest
+from src.ingestion.player_attributes import attach_player_attributes
+from src.models.inference import build_model_outputs, model_status
 from src.monitoring.config import RULES_VERSION, product_catalog
 from src.monitoring.signals import build_signals
 from src.transformation.gold import build_gold, data_dictionary
-from src.utils.config import DATA_DIR, RAW_ZIP, SAMPLE_DIR, SOURCE, layer_dir
+from src.utils.config import (
+    DATA_DIR,
+    ORGANIZATION,
+    RAW_ZIP,
+    REFERENCE_DIR,
+    SAMPLE_DIR,
+    SOURCE,
+    layer_dir,
+)
 
 PIPELINE_VERSION = "1.0.0"
 
@@ -55,6 +65,10 @@ def run(source: Path, data_dir: Path = DATA_DIR) -> dict:
     )
 
     gold = build_gold(silver)
+    # Ficha del jugador (foto, posición...): solo si el club aporta el fichero de referencia.
+    gold["players"] = attach_player_attributes(
+        gold["players"], REFERENCE_DIR / "player_attributes.csv"
+    )
     gold_dir = layer_dir("gold", data_dir)
     summary["gold"] = _save(gold, gold_dir)
     data_dictionary().to_csv(gold_dir / "data_dictionary.csv", index=False)
@@ -67,7 +81,17 @@ def run(source: Path, data_dir: Path = DATA_DIR) -> dict:
         {"player_features": features, "signals": signals, "alerts": alerts}, monitoring_dir
     )
 
-    summary["catalog"] = {**product_catalog(), "team_references": team_reference_bands(features)}
+    # Modelo: salidas solo si un modelo aprobado existe; si no, tabla vacía con su esquema.
+    status = model_status()
+    outputs = build_model_outputs(features, status)
+    summary["models"] = _save({"model_outputs": outputs}, layer_dir("models", data_dir))
+
+    summary["catalog"] = {
+        **product_catalog(),
+        "team_references": team_reference_bands(features),
+        "organization": ORGANIZATION,
+        "model_status": status,
+    }
     summary["source_info"] = {**SOURCE, "bronze_manifest_ingested_at": manifest["ingested_at"]}
     summary["finished_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     (data_dir / "pipeline_run.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

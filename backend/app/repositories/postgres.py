@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from psycopg import errors
 from psycopg_pool import ConnectionPool
 
 from app.repositories.base import Row
@@ -17,6 +18,13 @@ class PostgresRepository:
     def _query(self, sql: str, params: dict | None = None) -> list[Row]:
         with self.pool.connection() as connection:
             return connection.execute(sql, params or {}).fetchall()
+
+    def _optional_query(self, sql: str, params: dict) -> list[Row]:
+        """Tablas añadidas en la migración v3: si aún no existen, se tratan como vacías."""
+        try:
+            return self._query(sql, params)
+        except errors.UndefinedTable:
+            return []
 
     @staticmethod
     def _scope(team_id: str | None, player_id: str | None, alias: str = "") -> str:
@@ -131,6 +139,32 @@ class PostgresRepository:
             """,
             {"player_id": player_id, "date_from": date_from, "date_to": date_to},
         )
+
+    def alert_reviews(self, alert_ids: list[str]) -> dict[str, Row]:
+        if not alert_ids:
+            return {}
+        rows = self._optional_query(
+            "select * from public.alert_reviews where alert_id = any(%(ids)s)", {"ids": alert_ids}
+        )
+        return {row["alert_id"]: row for row in rows}
+
+    def monitoring_profile(self, player_id: str) -> Row | None:
+        rows = self._optional_query(
+            "select * from public.player_monitoring_profiles where player_id = %(player_id)s",
+            {"player_id": player_id},
+        )
+        return rows[0] if rows else None
+
+    def model_output(self, player_id: str, day: date) -> Row | None:
+        rows = self._optional_query(
+            """
+            select * from public.model_outputs
+            where player_id = %(player_id)s and date <= %(day)s
+            order by date desc limit 1
+            """,
+            {"player_id": player_id, "day": day},
+        )
+        return rows[0] if rows else None
 
     def pipeline_run(self) -> Row | None:
         rows = self._query("select summary from public.pipeline_runs order by run_id desc limit 1")

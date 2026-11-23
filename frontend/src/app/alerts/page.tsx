@@ -1,5 +1,7 @@
-/** Alertas — "¿Qué cambios relevantes se han detectado y por qué?" */
-import { AlertCard, EmptyState, ErrorState, PageTitle, Section, StatTile } from "@/components/ui";
+/** Alertas — "¿Qué cambios relevantes se han detectado y por qué?" (resumen -> detalle) */
+import { AlertList } from "@/components/alerts";
+import { InfoTip } from "@/components/player";
+import { EmptyState, ErrorState, PageTitle, Section, StatTile } from "@/components/ui";
 import { api, safely } from "@/lib/api";
 import { formatDay } from "@/lib/format";
 import { getSession } from "@/lib/session";
@@ -19,60 +21,38 @@ export default async function AlertsPage() {
   const byDate = new Map<string, Alert[]>();
   for (const alert of data.alerts) byDate.set(alert.date, [...(byDate.get(alert.date) ?? []), alert]);
   const priority = data.alerts.filter((alert) => alert.level === "priority").length;
+  const pending = data.alerts.filter((alert) => alert.status === "pending").length;
   const rules = meta.data?.rules as Record<string, number | string> | undefined;
+  const help = rules
+    ? `Las alertas las genera el sistema, no vienen del dataset. Cada dato se compara con las ` +
+      `últimas ${rules.reference_window_days} jornadas del propio jugador. Revisar: un dato sale ` +
+      `${rules.attention_k} veces su variación habitual. Prioridad: ${rules.priority_k} veces, ` +
+      `${rules.streak_for_priority} registros seguidos, ${rules.multi_signal_priority}+ cambios a la vez, ` +
+      `molestia importante o molestia en los últimos ${rules.recent_complaint_days} días. ` +
+      `Reglas ${rules.version}: criterios de producto, no clínicos.`
+    : undefined;
 
   return (
     <>
       <PageTitle
         title="Alertas"
-        question={`¿Qué cambios relevantes se han detectado en ${data.team.name} y por qué?`}
-      />
+        question={`Cambios detectados en ${data.team.name} hasta el ${formatDay(data.date)}`}
+      >
+        {help && <InfoTip text={help} />}
+      </PageTitle>
       <div className="stat-row narrow">
-        <StatTile label={`Alertas en ${DAYS} días`} value={data.alerts.length} note={`hasta el ${formatDay(data.date)}`} />
+        <StatTile label={`Alertas en ${DAYS} días`} value={data.alerts.length} />
         <StatTile label="Prioridad" value={priority} tone="priority" />
-        <StatTile label="Atención" value={data.alerts.length - priority} tone="attention" />
+        <StatTile label="Revisar" value={data.alerts.length - priority} tone="attention" />
+        <StatTile label="Pendientes" value={pending} />
       </div>
 
-      <details className="rules-note">
-        <summary>Cómo se generan estas alertas</summary>
-        <p>
-          Una alerta no es una lesión ni una predicción: indica que un dato de la jugadora se ha
-          salido de lo que es habitual <em>para ella</em>. Lo habitual se calcula con sus 28 días
-          anteriores (mínimo 10 respuestas); sin ese histórico no se genera alerta.
-        </p>
-        {rules && (
-          <ul>
-            <li>
-              <strong>Atención:</strong> un indicador de bienestar cae más de {rules.attention_k}{" "}
-              veces su variación personal por debajo de lo habitual, o la carga semanal lo supera
-              en la misma medida.
-            </li>
-            <li>
-              <strong>Prioridad:</strong> la caída supera {rules.priority_k} veces su variación,
-              se repite en {rules.streak_for_priority} respuestas seguidas, coinciden{" "}
-              {rules.multi_signal_priority} o más señales el mismo día, o la jugadora reporta
-              una molestia importante.
-            </li>
-            <li>
-              Reglas versión {rules.version}: son criterios de producto ajustables, pendientes de
-              validar con el fisioterapeuta; no son umbrales clínicos.
-            </li>
-          </ul>
-        )}
-      </details>
-
       {data.alerts.length === 0 ? (
-        <EmptyState title="Sin alertas en este periodo">
-          No se han detectado cambios relevantes en los últimos {DAYS} días.
-        </EmptyState>
+        <EmptyState title={`Sin alertas en los últimos ${DAYS} días`} />
       ) : (
         [...byDate.entries()].map(([date, items]) => (
-          <Section key={date} title={formatDay(date)} description={`${items.length} alertas`}>
-            <div className="alert-grid">
-              {items.map((alert) => (
-                <AlertCard key={alert.alert_id} alert={alert} />
-              ))}
-            </div>
+          <Section key={date} title={formatDay(date)} description={`${items.length} ${items.length === 1 ? "alerta" : "alertas"}`}>
+            <AlertList alerts={items} />
           </Section>
         ))
       )}

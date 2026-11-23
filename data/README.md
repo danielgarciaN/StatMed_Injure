@@ -24,3 +24,16 @@ La muestra se regenera con `python scripts/make_sample.py`.
 
 Atribución: Midoglu, C. et al. *SoccerMon: A Large-Scale Multivariate Soccer Athlete Health,
 Performance, and Position Monitoring Dataset.* Scientific Data 11, 553 (2024). CC BY 4.0.
+
+## Ficheros de referencia del club (opcionales)
+
+SoccerMon no trae ficha del jugador ni configuración del staff. En un club real se aportarían
+en `data/reference/` (fuera de Git). Si no existen, la aplicación muestra "sin dato" y usa el
+perfil por defecto; **nunca se inventan valores**. Plantillas en `data/samples/reference/`.
+
+| Fichero | Qué contiene | Lo usa |
+|---|---|---|
+| `player_attributes.csv` | Nombre, dorsal, posición (POR, DFC, LD, LI, MCD, MC, MP, EXT, DC), fecha de nacimiento, altura, peso, pierna (`right`/`left`/`both`), URL de foto | Pipeline → tabla `players` |
+| `monitoring_profiles.json` | Perfil de seguimiento por jugador: métricas destacadas, ventana de referencia, límites, tests, fase de RTP | API en modo ficheros (en Supabase: `player_monitoring_profiles`) |
+| `alert_reviews.csv` | Estado de revisión de alertas (`alert_id,status,reviewed_at,reviewed_by,note`) | API en modo ficheros (en Supabase: `alert_reviews`) |
+

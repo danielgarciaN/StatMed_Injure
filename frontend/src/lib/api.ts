@@ -6,11 +6,13 @@
 import "server-only";
 import { mockGet, USE_MOCKS } from "@/mocks";
 import type {
+  Alert,
   AlertList,
   Dashboard,
   InjuryHistory,
   Meta,
   ModelInsights,
+  PlayerPrediction,
   PlayerProfile,
   PlayerSeries,
   Squad,
@@ -77,11 +79,14 @@ export const api = {
     get<AlertList>(`/teams/${team}/alerts`, { date, days }),
   player: (id: string, date?: string) =>
     get<PlayerProfile>(`/players/${encodeURIComponent(id)}`, { date }),
-  series: (id: string, date?: string, days = 120) =>
+  alert: (id: string) => get<Alert>(`/alerts/${encodeURIComponent(id)}`),
+  series: (id: string, date?: string, period: SeriesPeriod = "3m") =>
     get<PlayerSeries>(`/players/${encodeURIComponent(id)}/series`, {
       date,
-      days,
+      period,
     }),
+  prediction: (id: string, date?: string) =>
+    get<PlayerPrediction>(`/players/${encodeURIComponent(id)}/prediction`, { date }),
   timeline: (id: string, date?: string, days = 60) =>
     get<Timeline>(`/players/${encodeURIComponent(id)}/timeline`, {
       date,
@@ -92,6 +97,8 @@ export const api = {
   modelInsights: () => get<ModelInsights>("/model-insights"),
   meta: () => get<Meta>("/meta"),
 };
+
+export type SeriesPeriod = "7d" | "28d" | "3m" | "season";
 
 export type Result<T> = { data: T; error?: undefined } | { data?: undefined; error: string };
 

@@ -50,16 +50,35 @@ export function formatDelta(
   return `${value > 0 ? "+" : "−"}${text}`;
 }
 
+/** Nivel de SEGUIMIENTO (qué revisar), distinto del ESTADO físico del jugador. */
 export const ATTENTION_LABELS: Record<AttentionLevel, string> = {
   priority: "Prioridad",
-  attention: "Atención",
+  attention: "Revisar",
   normal: "Normal",
   no_data: "Sin datos recientes",
 };
 
 /** Decimales con los que se enseña cada métrica. */
 export function metricDecimals(metric: string): number {
-  return metric === "load_7d_sum" ? 0 : 1;
+  return metric === "load_7d_sum" || metric === "days_since_last_injury" ? 0 : 1;
+}
+
+/** Unidad corta que acompaña a un valor de señal o métrica. */
+export function metricUnit(metric: string): string {
+  if (metric === "load_7d_sum") return " UA";
+  if (metric === "sleep_duration_h") return " h";
+  if (metric === "days_since_last_injury") return " días";
+  return "";
+}
+
+/** Iniciales de un nombre visible ("Jugador A07" -> "A07"; "Pedro Gil" -> "PG"). */
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words[0] === "Jugador" && words[1]) return words[1].slice(0, 3);
+  return words
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
 /**

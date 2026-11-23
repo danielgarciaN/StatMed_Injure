@@ -98,3 +98,12 @@ def test_one_feature_row_per_player_day(tables):
     features, days = tables["player_features"], tables["player_days"]
     assert len(features) == len(days)
     assert not features.duplicated(["player_id", "date"]).any()
+
+
+def test_questionnaire_completed_of_expected():
+    """'6 de 7 días': completados en la ventana; esperados = días en el sistema (máx. 7)."""
+    reported = [True, True, False, True, True, True, True, True, False]
+    features = build_features(make_days({"wellness_reported": reported}))
+    assert features["questionnaire_expected_7d"].tolist() == [1, 2, 3, 4, 5, 6, 7, 7, 7]
+    assert features["questionnaire_completed_7d"].tolist() == [1, 2, 2, 3, 4, 5, 6, 6, 5]
+    assert (features["questionnaire_completed_7d"] <= features["questionnaire_expected_7d"]).all()

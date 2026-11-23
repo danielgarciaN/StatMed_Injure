@@ -1,4 +1,4 @@
-/** Plantilla — "¿Qué jugadora necesita revisión?" */
+/** Plantilla — "¿Qué jugador necesita revisión?" */
 import { ErrorState, PageTitle } from "@/components/ui";
 import { SquadTable } from "@/features/squad-table";
 import { api, safely } from "@/lib/api";
@@ -15,12 +15,8 @@ export default async function PlayersPage() {
     <>
       <PageTitle
         title="Plantilla"
-        question={`¿Qué jugadora de ${data.team.name} necesita revisión el ${formatDay(data.date)}?`}
+        question={`${data.team.name} · ${formatDay(data.date)} · ${data.players.length} jugadores`}
       />
-      <p className="page-note">
-        Cada valor se compara con lo habitual de esa jugadora (sus 4 semanas anteriores), no con
-        el resto del equipo. En bienestar, un valor más alto es mejor.
-      </p>
       <SquadTable players={data.players} />
     </>
   );

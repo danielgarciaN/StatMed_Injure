@@ -50,7 +50,7 @@ export interface paths {
         };
         /**
          * Squad
-         * @description ¿Qué jugadora necesita revisión?
+         * @description ¿Qué jugador necesita revisión?
          */
         get: operations["squad_api_v1_teams__team_id__squad_get"];
         put?: never;
@@ -81,6 +81,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/alerts/{alert_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Alert
+         * @description Detalle de una alerta: sus señales con valor actual, habitual, cambio y desde cuándo.
+         */
+        get: operations["alert_api_v1_alerts__alert_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/players/{player_id}": {
         parameters: {
             query?: never;
@@ -90,7 +110,7 @@ export interface paths {
         };
         /**
          * Player
-         * @description ¿Qué le pasa a esta jugadora?
+         * @description ¿Qué le pasa a este jugador?
          */
         get: operations["player_api_v1_players__player_id__get"];
         put?: never;
@@ -113,6 +133,26 @@ export interface paths {
          * @description Evolución diaria de carga y bienestar con su rango habitual.
          */
         get: operations["series_api_v1_players__player_id__series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/players/{player_id}/prediction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prediction
+         * @description Salida del modelo de ML (separada de la monitorización). Hoy: no disponible.
+         */
+        get: operations["prediction_api_v1_players__player_id__prediction_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -227,7 +267,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** Alert */
+        /**
+         * Alert
+         * @description Salida del motor de alertas: 1 alerta por jugador y día que agrupa N señales.
+         */
         Alert: {
             /** Alert Id */
             alert_id: string;
@@ -237,6 +280,10 @@ export interface components {
             player_code: string;
             /** Player Name */
             player_name: string;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Position Label */
+            position_label: string | null;
             /**
              * Date
              * Format: date
@@ -247,10 +294,19 @@ export interface components {
              * @enum {string}
              */
             level: "attention" | "priority";
+            /** Categories */
+            categories: ("load" | "wellness" | "complaint" | "illness")[];
+            /** Category Labels */
+            category_labels: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "reviewed" | "dismissed";
+            /** Status Label */
+            status_label: string;
             /** Title */
             title: string;
-            /** Explanation */
-            explanation: string;
             /** Context */
             context: string;
             /** N Signals */
@@ -281,6 +337,7 @@ export interface components {
              * Format: date
              */
             date: string;
+            window: components["schemas"]["Window"];
             counts: components["schemas"]["DashboardCounts"];
             /** Attention Players */
             attention_players: components["schemas"]["PlayerSummary"][];
@@ -454,6 +511,13 @@ export interface components {
              */
             status: "within" | "below" | "above" | "no_reference" | "no_data";
         };
+        /** MetricRef */
+        MetricRef: {
+            /** Metric */
+            metric: string;
+            /** Label */
+            label: string;
+        };
         /** ModelCandidate */
         ModelCandidate: {
             /** Name */
@@ -535,7 +599,33 @@ export interface components {
             /** Created At */
             created_at?: string | null;
         };
-        /** PlayerInfo */
+        /**
+         * MonitoringProfile
+         * @description Perfil de seguimiento: qué se destaca y con qué referencia (configurable por jugador).
+         */
+        MonitoringProfile: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "default" | "staff";
+            /** Priority Metrics */
+            priority_metrics: components["schemas"]["MetricRef"][];
+            /** Reference Window Days */
+            reference_window_days: number;
+            /** Custom Limits */
+            custom_limits: {
+                [key: string]: unknown;
+            };
+            /** Tests */
+            tests: string[];
+            /** Rtp Phase */
+            rtp_phase: string | null;
+        };
+        /**
+         * PlayerInfo
+         * @description Ficha del jugador. Los atributos opcionales son None si la fuente no los tiene.
+         */
         PlayerInfo: {
             /** Player Id */
             player_id: string;
@@ -559,10 +649,57 @@ export interface components {
             last_date: string;
             /** Observed Days */
             observed_days: number;
-            /** Wellness Adherence */
-            wellness_adherence: number;
             /** Past Episodes */
             past_episodes: number;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Shirt Number */
+            shirt_number: number | null;
+            /** Position */
+            position: string | null;
+            /** Position Label */
+            position_label: string | null;
+            /** Age */
+            age: number | null;
+            /** Height Cm */
+            height_cm: number | null;
+            /** Weight Kg */
+            weight_kg: number | null;
+            /** Dominant Foot Label */
+            dominant_foot_label: string | null;
+            /** Last Session Date */
+            last_session_date: string | null;
+            /** Last Update Date */
+            last_update_date: string | null;
+        };
+        /**
+         * PlayerPrediction
+         * @description Salida del modelo para un jugador. Separada de la monitorización estadística.
+         */
+        PlayerPrediction: {
+            /** Available */
+            available: boolean;
+            /** Status Label */
+            status_label: string;
+            /** Reason */
+            reason: string | null;
+            /** Model Version */
+            model_version?: string | null;
+            /** Target */
+            target?: string | null;
+            /** Horizon Days */
+            horizon_days?: number | null;
+            /** Output Date */
+            output_date?: string | null;
+            /** Level */
+            level?: ("elevated" | "usual") | null;
+            /** Level Label */
+            level_label?: string | null;
+            /**
+             * Factors
+             * @default []
+             */
+            factors: components["schemas"]["PredictionFactor"][];
         };
         /** PlayerProfile */
         PlayerProfile: {
@@ -594,6 +731,8 @@ export interface components {
             /** Wellness */
             wellness: components["schemas"]["MetricReading"][];
             load: components["schemas"]["LoadSummary"];
+            questionnaire: components["schemas"]["Questionnaire"] | null;
+            monitoring_profile: components["schemas"]["MonitoringProfile"];
         };
         /** PlayerSeries */
         PlayerSeries: {
@@ -624,6 +763,12 @@ export interface components {
             player_code: string;
             /** Player Name */
             player_name: string;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Position */
+            position: string | null;
+            /** Position Label */
+            position_label: string | null;
             /**
              * Attention Level
              * @enum {string}
@@ -653,10 +798,28 @@ export interface components {
             active_alerts: number;
             /** Alert Title */
             alert_title: string | null;
+            /** Alert Categories */
+            alert_categories: string[];
             /** Last Report Date */
             last_report_date: string | null;
-            /** Reports Last 7D */
-            reports_last_7d: number;
+            questionnaire: components["schemas"]["Questionnaire"] | null;
+        };
+        /** PredictionFactor */
+        PredictionFactor: {
+            /** Label */
+            label: string;
+            /** Contribution */
+            contribution: number;
+        };
+        /**
+         * Questionnaire
+         * @description Registro de cuestionarios: completados / esperados en los últimos 7 días.
+         */
+        Questionnaire: {
+            /** Completed */
+            completed: number;
+            /** Expected */
+            expected: number;
         };
         /** RangePoint */
         RangePoint: {
@@ -755,6 +918,15 @@ export interface components {
             since_date: string;
             /** Explanation */
             explanation: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "load" | "wellness" | "complaint" | "illness";
+            /** Category Label */
+            category_label: string;
+            /** Direction */
+            direction: ("up" | "down") | null;
         };
         /** Squad */
         Squad: {
@@ -773,6 +945,8 @@ export interface components {
             team_id: string;
             /** Name */
             name: string;
+            /** Organization */
+            organization?: string | null;
             /** Players */
             players: number;
             /**
@@ -879,6 +1053,18 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * Window
+         * @description Ventanas de las reglas (para que la UI no escriba números fijos).
+         */
+        Window: {
+            /** Alert Active Days */
+            alert_active_days: number;
+            /** No Data Days */
+            no_data_days: number;
+            /** Reference Window Days */
+            reference_window_days: number;
         };
     };
     responses: never;
@@ -1014,6 +1200,37 @@ export interface operations {
             };
         };
     };
+    alert_api_v1_alerts__alert_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alert"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     player_api_v1_players__player_id__get: {
         parameters: {
             query?: {
@@ -1054,6 +1271,8 @@ export interface operations {
                 /** @description Fecha de consulta (ISO). Por defecto, el último día con datos. */
                 date?: string | null;
                 days?: number;
+                /** @description Periodo: 7d, 28d, 3m o temporada (tiene prioridad sobre days) */
+                period?: ("7d" | "28d" | "3m" | "season") | null;
             };
             header?: never;
             path: {
@@ -1070,6 +1289,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlayerSeries"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prediction_api_v1_players__player_id__prediction_get: {
+        parameters: {
+            query?: {
+                /** @description Fecha de consulta (ISO). Por defecto, el último día con datos. */
+                date?: string | null;
+            };
+            header?: never;
+            path: {
+                player_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerPrediction"];
                 };
             };
             /** @description Validation Error */

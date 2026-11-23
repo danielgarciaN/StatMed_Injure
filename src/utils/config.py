@@ -26,7 +26,12 @@ SOURCE = {
     "zip_md5": "a3e86aeca611f77c9331a535eae00bf7",
 }
 
+# Nombres conocidos; un equipo nuevo se llama "Equipo <id>" sin tocar código.
 TEAM_NAMES = {"A": "Equipo A", "B": "Equipo B"}
+# Organización a la que pertenecen los equipos (Organización -> Equipo -> Jugador).
+ORGANIZATION = {"id": "soccermon", "name": "SoccerMon (dataset abierto)"}
+# Ficheros de referencia que aportaría el club (opcionales, fuera de Git).
+REFERENCE_DIR = DATA_DIR / "reference"
 
 # --- Variables --------------------------------------------------------------
 # Nombre en Silver/Gold -> fichero de origen en wellness/.

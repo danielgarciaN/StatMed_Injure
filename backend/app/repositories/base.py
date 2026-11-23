@@ -57,4 +57,16 @@ class Repository(Protocol):
 
     def model_run(self) -> Row | None: ...
 
+    def alert_reviews(self, alert_ids: list[str]) -> dict[str, Row]:
+        """Estado de revisión guardado por el staff (sin fila = pendiente)."""
+        ...
+
+    def monitoring_profile(self, player_id: str) -> Row | None:
+        """Perfil de seguimiento configurado por el staff (None = perfil por defecto)."""
+        ...
+
+    def model_output(self, player_id: str, day: date) -> Row | None:
+        """Última salida del modelo aprobado para el jugador hasta ``day`` (None = no hay)."""
+        ...
+
     def data_dictionary(self) -> list[Row]: ...

@@ -23,3 +23,7 @@ export type TeamMetric = Schemas["TeamMetric"];
 export type TeamTrendPoint = Schemas["TeamTrendPoint"];
 export type AttentionLevel = PlayerSummary["attention_level"];
 export type Condition = PlayerSummary["condition"];
+export type PlayerPrediction = Schemas["PlayerPrediction"];
+export type MonitoringProfile = Schemas["MonitoringProfile"];
+export type Questionnaire = Schemas["Questionnaire"];
+export type PlayerInfo = Schemas["PlayerInfo"];

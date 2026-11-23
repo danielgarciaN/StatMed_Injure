@@ -11,7 +11,8 @@ import {
   readingSummary,
   readingTone,
 } from "@/lib/format";
-import type { Alert, AttentionLevel, MetricReading } from "@/types";
+import type { AttentionLevel, MetricReading } from "@/types";
+import { InfoTip } from "@/components/player";
 
 export function PageTitle({
   title,
@@ -33,22 +34,36 @@ export function PageTitle({
   );
 }
 
+/**
+ * Sección. `description` solo para datos (p. ej. "21 de 25 respondieron"); la metodología
+ * va en `help` (icono de información), no ocupando espacio fijo.
+ */
 export function Section({
   title,
   description,
+  help,
+  actions,
   children,
   id,
 }: {
   title: string;
   description?: string;
+  help?: string;
+  actions?: ReactNode;
   children: ReactNode;
   id?: string;
 }) {
   return (
     <section className="section" id={id} aria-labelledby={id ? `${id}-title` : undefined}>
       <div className="section-head">
-        <h2 id={id ? `${id}-title` : undefined}>{title}</h2>
-        {description && <p>{description}</p>}
+        <div>
+          <h2 id={id ? `${id}-title` : undefined}>
+            {title}
+            {help && <InfoTip text={help} />}
+          </h2>
+          {description && <p>{description}</p>}
+        </div>
+        {actions}
       </div>
       {children}
     </section>
@@ -139,45 +154,6 @@ export function ReadingCard({ reading, today }: { reading: MetricReading; today:
       {stale && reading.value_date && (
         <p className="reading-note">Última respuesta: {formatDay(reading.value_date, false)}</p>
       )}
-    </article>
-  );
-}
-
-/** Alerta completa: qué se detectó, desde cuándo, valor actual y habitual, contexto. */
-export function AlertCard({ alert, showPlayer = true }: { alert: Alert; showPlayer?: boolean }) {
-  return (
-    <article className={`alert-card level-${alert.level}`}>
-      <header>
-        <AttentionBadge level={alert.level} />
-        <span className="alert-date">{formatDay(alert.date)}</span>
-        {showPlayer && (
-          <a className="alert-player" href={`/analysis?player=${encodeURIComponent(alert.player_id)}`}>
-            {alert.player_name}
-          </a>
-        )}
-      </header>
-      <h3>{alert.title}</h3>
-      <ul className="signal-list">
-        {alert.signals.map((signal) => (
-          <li key={`${signal.signal_type}-${signal.metric}`}>
-            <span className={`signal-mark level-${signal.level}`} aria-hidden />
-            <div>
-              <p>{signal.explanation}</p>
-              {signal.value !== null && signal.value !== undefined && signal.usual !== null && (
-                <p className="signal-facts">
-                  Actual <strong>{formatNumber(signal.value, metricDecimals(signal.metric))}</strong>
-                  {" · "}Habitual{" "}
-                  <strong>{formatNumber(signal.usual, metricDecimals(signal.metric))}</strong>
-                  {" · "}Cambio{" "}
-                  <strong>{formatDelta(signal.delta, metricDecimals(signal.metric))}</strong>
-                  {" · "}Desde <strong>{formatDay(signal.since_date, false)}</strong>
-                </p>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-      {alert.context && <p className="alert-context">{alert.context}</p>}
     </article>
   );
 }

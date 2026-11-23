@@ -1,5 +1,5 @@
 "use client";
-/** Cronología de la jugadora, con filtro por tipo de evento. */
+/** Cronología del jugador, con filtro por tipo de evento. */
 import { useState } from "react";
 import { Bell, Dumbbell, HeartPulse, ShieldAlert, Thermometer, Trophy } from "lucide-react";
 import { EmptyState } from "@/components/ui";

@@ -1,10 +1,15 @@
 """Lógica de producto: convierte filas del repositorio en las respuestas de la API.
 
 No calcula estadística nueva: las métricas derivadas, señales y alertas ya vienen del
-pipeline. Aquí solo se decide QUÉ enseñar para una fecha: estado de cada jugadora,
+pipeline. Aquí solo se decide QUÉ enseñar para una fecha: estado de cada jugador,
 lecturas "actual vs habitual", listas ordenadas y línea temporal.
+
+Dos sistemas separados, también en la API:
+  - Monitorización estadística (señales y alertas): compara al jugador consigo mismo.
+  - Modelo de ML (predicción): solo si un modelo aprobado ha escrito ``model_outputs``.
 """
 
+import json
 from collections import defaultdict
 from datetime import date, timedelta
 from statistics import fmean
@@ -18,7 +23,7 @@ ATTENTION_ORDER = {"priority": 0, "attention": 1, "no_data": 2, "normal": 3}
 
 
 class NotFound(Exception):
-    """Equipo o jugadora inexistente."""
+    """Equipo, jugador o alerta inexistente."""
 
 
 def _mean(values: list[float | None]) -> float | None:
@@ -37,6 +42,11 @@ class MonitoringService:
         self.body_areas: dict = catalog.get("body_areas", {})
         self.severities: dict = catalog.get("severities", {})
         self.symptoms: dict = catalog.get("symptoms", {})
+        self.categories: dict = catalog.get("categories", {})
+        self.statuses: dict = catalog.get("alert_statuses", {})
+        self.default_profile: dict = catalog.get("default_monitoring_profile", {})
+        self.organization: dict = catalog.get("organization", {})
+        self.model_status: dict = catalog.get("model_status", {})
         self.active_days: int = self.rules.get("alert_active_days", 3)
         self.no_data_days: int = self.rules.get("no_data_days", 7)
         self.range_k: float = self.rules.get("range_k", 1.0)
@@ -49,6 +59,7 @@ class MonitoringService:
             self._teams = [
                 schemas.Team(
                     **team,
+                    organization=self.organization.get("name"),
                     default_date=self.repository.default_date(team["team_id"]) or team["last_date"],
                 )
                 for team in self.repository.teams()
@@ -65,6 +76,28 @@ class MonitoringService:
         if day is None:
             return team.default_date
         return min(max(day, team.first_date), team.last_date)
+
+    # --------------------------------------------------------------- identidad
+    @staticmethod
+    def _identity(player: Row) -> dict:
+        """Nombre, foto y posición del jugador (None si la fuente no los tiene)."""
+        position = player.get("position")
+        return {
+            "player_name": vocabulary.player_name(
+                player["player_code"], player.get("display_name")
+            ),
+            "photo_url": player.get("photo_url"),
+            "position_label": vocabulary.POSITION_LABELS.get(position) if position else None,
+        }
+
+    @staticmethod
+    def _questionnaire(row: Row | None) -> schemas.Questionnaire | None:
+        if not row or row.get("questionnaire_expected_7d") is None:
+            return None
+        return schemas.Questionnaire(
+            completed=int(row.get("questionnaire_completed_7d") or 0),
+            expected=int(row["questionnaire_expected_7d"]),
+        )
 
     # ------------------------------------------------------------- vocabulario
     def _areas(self, text: str | None) -> list[str]:
@@ -151,28 +184,34 @@ class MonitoringService:
 
     # -------------------------------------------------------------------- alertas
     def _alerts(
-        self, alerts: list[Row], signals: list[Row], codes: dict[str, str]
+        self, alerts: list[Row], signals: list[Row], players: dict[str, Row]
     ) -> list[schemas.Alert]:
         by_key: dict[tuple, list[Row]] = defaultdict(list)
         for signal in signals:
             by_key[(signal["player_id"], signal["date"])].append(signal)
+        reviews = self.repository.alert_reviews([alert["alert_id"] for alert in alerts])
         result = []
         for alert in alerts:
             items = sorted(
                 by_key.get((alert["player_id"], alert["date"]), []),
                 key=lambda item: -LEVEL_RANK[item["level"]],
             )
-            code = codes.get(alert["player_id"], "")
+            player = players[alert["player_id"]]
+            categories = [item for item in (alert.get("categories") or "").split(";") if item]
+            status = (reviews.get(alert["alert_id"]) or {}).get("status", "pending")
             result.append(
                 schemas.Alert(
                     alert_id=alert["alert_id"],
                     player_id=alert["player_id"],
-                    player_code=code,
-                    player_name=vocabulary.player_name(code),
+                    player_code=player["player_code"],
+                    **self._identity(player),
                     date=alert["date"],
                     level=alert["level"],
+                    categories=categories,
+                    category_labels=[self.categories.get(item, item) for item in categories],
+                    status=status,
+                    status_label=self.statuses.get(status, status),
                     title=alert["title"],
-                    explanation=alert["explanation"],
                     context=alert["context"],
                     n_signals=alert["n_signals"],
                     rules_version=alert["rules_version"],
@@ -190,6 +229,9 @@ class MonitoringService:
                             streak=item["streak"],
                             since_date=item["since_date"],
                             explanation=item["explanation"],
+                            category=item["category"],
+                            category_label=self.categories.get(item["category"], ""),
+                            direction=item.get("direction"),
                         )
                         for item in items
                     ],
@@ -225,18 +267,15 @@ class MonitoringService:
 
     def _summaries(
         self, team: schemas.Team, day: date
-    ) -> tuple[list[schemas.PlayerSummary], list[Row], list[Row], dict[str, str]]:
-        """Estado de cada jugadora de la plantilla en ``day`` (y filas usadas)."""
+    ) -> tuple[list[schemas.PlayerSummary], list[Row], list[Row], dict[str, Row]]:
+        """Estado de cada jugador de la plantilla en ``day`` (y filas usadas)."""
         window_start = day - timedelta(days=27)
         players = [
             player
             for player in self.repository.players(team.team_id)
             if player["first_date"] <= day <= player["last_date"]
         ]
-        codes = {
-            player["player_id"]: player["player_code"]
-            for player in self.repository.players(team.team_id)
-        }
+        roster = {player["player_id"]: player for player in self.repository.players(team.team_id)}
         daily = self.repository.daily(window_start, day, team_id=team.team_id)
         alerts = self.repository.alerts(window_start, day, team_id=team.team_id)
         episodes = {
@@ -266,8 +305,14 @@ class MonitoringService:
                     player_alerts, key=lambda alert: (LEVEL_RANK[alert["level"]], alert["date"])
                 )
                 attention, title = top["level"], top["title"]
+                alert_categories = [
+                    self.categories.get(item, item)
+                    for item in (top.get("categories") or "").split(";")
+                    if item
+                ]
             else:
                 attention, title = ("normal" if has_activity else "no_data"), None
+                alert_categories = []
             condition = self._condition(today, rows)
             episode = episodes.get(today["injury_episode_id"]) if today else None
             reported = [row["date"] for row in rows if row["wellness_reported"]]
@@ -282,7 +327,8 @@ class MonitoringService:
                 schemas.PlayerSummary(
                     player_id=player["player_id"],
                     player_code=player["player_code"],
-                    player_name=vocabulary.player_name(player["player_code"]),
+                    **self._identity(player),
+                    position=player.get("position"),
                     attention_level=attention,
                     condition=condition,
                     condition_label=vocabulary.CONDITION_LABELS[condition],
@@ -294,8 +340,9 @@ class MonitoringService:
                     wellness_score_usual=_mean([item.usual for item in score_items]),
                     active_alerts=len(player_alerts),
                     alert_title=title,
+                    alert_categories=alert_categories,
                     last_report_date=max(reported) if reported else None,
-                    reports_last_7d=sum(1 for row in last_week if row["wellness_reported"]),
+                    questionnaire=self._questionnaire(today),
                 )
             )
         summaries.sort(
@@ -305,13 +352,20 @@ class MonitoringService:
                 item.player_code,
             )
         )
-        return summaries, daily, alerts, codes
+        return summaries, daily, alerts, roster
+
+    def _window(self) -> schemas.Window:
+        return schemas.Window(
+            alert_active_days=self.active_days,
+            no_data_days=self.no_data_days,
+            reference_window_days=self.rules.get("reference_window_days", 28),
+        )
 
     # ------------------------------------------------------------------ dashboard
     def dashboard(self, team_id: str, day: date | None) -> schemas.Dashboard:
         team = self.team(team_id)
         day = self._resolve_date(team, day)
-        summaries, daily, alerts, codes = self._summaries(team, day)
+        summaries, daily, alerts, roster = self._summaries(team, day)
         today_rows = [row for row in daily if row["date"] == day]
         counts = schemas.DashboardCounts(
             squad=len(summaries),
@@ -367,11 +421,12 @@ class MonitoringService:
         return schemas.Dashboard(
             team=team,
             date=day,
+            window=self._window(),
             counts=counts,
             attention_players=[
                 item for item in summaries if item.attention_level in ("priority", "attention")
             ],
-            recent_alerts=self._alerts(recent, signals, codes),
+            recent_alerts=self._alerts(recent, signals, roster),
             wellness=wellness,
             trend=trend,
         )
@@ -392,18 +447,51 @@ class MonitoringService:
         if level:
             alerts = [alert for alert in alerts if alert["level"] == level]
         signals = self.repository.signals(start, day, team_id=team.team_id)
-        codes = {
-            player["player_id"]: player["player_code"]
-            for player in self.repository.players(team.team_id)
-        }
+        roster = {player["player_id"]: player for player in self.repository.players(team.team_id)}
         ordered = sorted(
-            self._alerts(alerts, signals, codes),
+            self._alerts(alerts, signals, roster),
             key=lambda alert: (alert.date, LEVEL_RANK[alert.level], alert.n_signals),
             reverse=True,
         )
         return schemas.AlertList(team=team, date=day, days=days, alerts=ordered)
 
-    # -------------------------------------------------------------------- jugadora
+    def alert(self, alert_id: str) -> schemas.Alert:
+        """Detalle de una alerta (id = <código jugador>-<AAAAMMDD>)."""
+        code, _, stamp = alert_id.rpartition("-")
+        player = next(
+            (row for row in self.repository.players() if row["player_code"] == code), None
+        )
+        if player is None or len(stamp) != 8 or not stamp.isdigit():
+            raise NotFound(alert_id)
+        day = date(int(stamp[:4]), int(stamp[4:6]), int(stamp[6:]))
+        rows = self.repository.alerts(day, day, player_id=player["player_id"])
+        if not rows:
+            raise NotFound(alert_id)
+        signals = self.repository.signals(day, day, player_id=player["player_id"])
+        return self._alerts(rows, signals, {player["player_id"]: player})[0]
+
+    # -------------------------------------------------------------------- jugador
+    def _monitoring_profile(self, player_id: str) -> schemas.MonitoringProfile:
+        stored = self.repository.monitoring_profile(player_id)
+        profile = {**self.default_profile, **(stored or {})}
+        return schemas.MonitoringProfile(
+            source="staff" if stored else "default",
+            priority_metrics=[
+                schemas.MetricRef(metric=metric, label=self._metric_info(metric)["label"])
+                for metric in profile.get("priority_metrics", [])
+            ],
+            reference_window_days=profile.get("reference_window_days", 28),
+            custom_limits=profile.get("custom_limits") or {},
+            tests=list(profile.get("tests") or []),
+            rtp_phase=profile.get("rtp_phase"),
+        )
+
+    @staticmethod
+    def _age(birth: date | None, day: date) -> int | None:
+        if not birth:
+            return None
+        return day.year - birth.year - ((day.month, day.day) < (birth.month, birth.day))
+
     def _player(self, player_id: str) -> tuple[Row, schemas.Team]:
         player = self.repository.player(player_id)
         if player is None:
@@ -418,9 +506,8 @@ class MonitoringService:
         active_from = day - timedelta(days=self.active_days - 1)
         alerts = self.repository.alerts(active_from, day, player_id=player_id)
         signals = self.repository.signals(active_from, day, player_id=player_id)
-        codes = {player_id: player["player_code"]}
         active = sorted(
-            self._alerts(alerts, signals, codes),
+            self._alerts(alerts, signals, {player_id: player}),
             key=lambda alert: (LEVEL_RANK[alert.level], alert.date),
             reverse=True,
         )
@@ -438,18 +525,38 @@ class MonitoringService:
         attention = active[0].level if active else ("normal" if has_activity else "no_data")
         condition = self._condition(today, rows)
         latest = rows[-1] if rows else {}
+        since_session = latest.get("days_since_last_session")
+        last_session = (
+            latest["date"]
+            if latest.get("has_session")
+            else latest["date"] - timedelta(days=int(since_session))
+            if since_session is not None
+            else None
+        )
+        updates = [row["date"] for row in rows if row["has_session"] or row["wellness_reported"]]
+        identity = self._identity(player)
+        shirt = player.get("shirt_number")
         return schemas.PlayerProfile(
             player=schemas.PlayerInfo(
                 player_id=player_id,
                 player_code=player["player_code"],
-                player_name=vocabulary.player_name(player["player_code"]),
+                player_name=identity["player_name"],
                 team_id=team.team_id,
                 team_name=team.name,
                 first_date=player["first_date"],
                 last_date=player["last_date"],
                 observed_days=player["observed_days"],
-                wellness_adherence=player["wellness_adherence"],
                 past_episodes=sum(1 for episode in episodes if episode["start_date"] <= day),
+                photo_url=identity["photo_url"],
+                shirt_number=int(shirt) if shirt is not None else None,
+                position=player.get("position"),
+                position_label=identity["position_label"],
+                age=self._age(player.get("birth_date"), day),
+                height_cm=player.get("height_cm"),
+                weight_kg=player.get("weight_kg"),
+                dominant_foot_label=vocabulary.FOOT_LABELS.get(player.get("dominant_foot") or ""),
+                last_session_date=last_session,
+                last_update_date=max(updates) if updates else None,
             ),
             date=day,
             in_observed_period=player["first_date"] <= day <= player["last_date"],
@@ -471,6 +578,8 @@ class MonitoringService:
                 rpe_mean_7d=latest.get("rpe_mean_7d"),
                 days_since_last_session=latest.get("days_since_last_session"),
             ),
+            questionnaire=self._questionnaire(latest or None),
+            monitoring_profile=self._monitoring_profile(player_id),
         )
 
     def _range(self, row: Row, metric: str, prefix: str) -> schemas.RangePoint:
@@ -485,10 +594,20 @@ class MonitoringService:
                 high = min(high, info["max"])
         return schemas.RangePoint(value=row.get(metric), usual=usual, low=low, high=high)
 
-    def series(self, player_id: str, day: date | None, days: int) -> schemas.PlayerSeries:
+    PERIOD_DAYS = {"7d": 7, "28d": 28, "3m": 91}
+
+    def series(
+        self, player_id: str, day: date | None, days: int, period: str | None = None
+    ) -> schemas.PlayerSeries:
         _, team = self._player(player_id)
         day = self._resolve_date(team, day)
-        start = day - timedelta(days=days - 1)
+        if period == "season":
+            # Temporada = desde el inicio de temporada del año de la fecha consultada.
+            month = self.rules.get("season_start_month", 1)
+            year = day.year if day.month >= month else day.year - 1
+            start = date(year, month, 1)
+        else:
+            start = day - timedelta(days=self.PERIOD_DAYS.get(period or "", days) - 1)
         rows = self.repository.daily(start, day, player_id=player_id)
         levels = {
             alert["date"]: alert["level"]
@@ -539,7 +658,7 @@ class MonitoringService:
                 detail = "Día de partido del equipo."
                 if row["match_reported"]:
                     detail = (
-                        f"Valoración de la jugadora · equipo {row['team_performance']:.0f}/10 · "
+                        f"Valoración del jugador · equipo {row['team_performance']:.0f}/10 · "
                         f"ataque {row['offensive_performance']:.0f}/10 · "
                         f"defensa {row['defensive_performance']:.0f}/10."
                     )
@@ -572,7 +691,10 @@ class MonitoringService:
                         date=row["date"],
                         kind="episode_start",
                         title="Inicio de episodio de molestias",
-                        detail="Primer reporte tras al menos 7 días sin molestias.",
+                        detail=(
+                            "Primer reporte tras más de "
+                            f"{self.rules.get('episode_gap_days', 7)} días sin molestias."
+                        ),
                         tone="priority",
                     )
                 )
@@ -605,7 +727,7 @@ class MonitoringService:
                 schemas.TimelineEvent(
                     date=alert["date"],
                     kind="alert",
-                    title=alert["title"],
+                    title=f"Alerta · {alert['title']}",
                     detail=alert["explanation"],
                     tone=alert["level"],
                 )
@@ -645,12 +767,58 @@ class MonitoringService:
             date=day,
             episodes=episodes,
             note=(
-                "Episodios construidos agrupando reportes de dolor de la jugadora separados "
-                "por 7 días o menos. No son diagnósticos médicos; el final es el último reporte."
+                "Episodios: reportes de dolor separados por "
+                f"{self.rules.get('episode_gap_days', 7)} días o menos. "
+                "No son diagnósticos; el final es el último reporte."
             ),
         )
 
     # ------------------------------------------------------------- modelo y meta
+    def prediction(self, player_id: str, day: date | None) -> schemas.PlayerPrediction:
+        """Salida del modelo para el jugador. Nunca se inventa: o hay fila o no hay predicción."""
+        _, team = self._player(player_id)
+        day = self._resolve_date(team, day)
+        output = self.repository.model_output(player_id, day)
+        if output is None:
+            reason = (
+                "no_output"
+                if self.model_status.get("available")
+                else self.model_status.get("reason") or "no_experiment"
+            )
+            return schemas.PlayerPrediction(
+                available=False,
+                status_label="No disponible todavía",
+                reason=vocabulary.PREDICTION_REASONS.get(reason, reason),
+            )
+        factors = output.get("factors") or []
+        if isinstance(factors, str):
+            factors = json.loads(factors)
+        return schemas.PlayerPrediction(
+            available=True,
+            status_label="Disponible",
+            reason=None,
+            model_version=output["model_version"],
+            target=output["target"],
+            horizon_days=output["horizon_days"],
+            output_date=output["date"],
+            level=output["level"],
+            level_label=vocabulary.PREDICTION_LEVEL_LABELS.get(output["level"]),
+            factors=[schemas.PredictionFactor(**item) for item in factors],
+        )
+
+    @staticmethod
+    def _model_cautions(dataset: dict | None) -> list[str]:
+        cautions = ["Es un experimento evaluado, no un diagnóstico ni una probabilidad de lesión."]
+        if dataset:
+            cautions.append(
+                f"Muestra pequeña: {dataset['positives']} jugador-días positivos en "
+                f"{dataset['players_with_positives']} jugadores."
+            )
+        cautions.append(
+            "El objetivo son molestias autorreportadas, condicionadas por quién responde."
+        )
+        return cautions
+
     def model_insights(self) -> schemas.ModelInsights:
         summary = self.repository.model_run()
         if not summary:
@@ -659,7 +827,7 @@ class MonitoringService:
                 shown_in_product=False,
                 headline="Todavía no hay un experimento de modelo cargado",
                 conclusion="La aplicación se apoya en la monitorización individual.",
-                cautions=vocabulary.MODEL_CAUTIONS,
+                cautions=self._model_cautions(None),
             )
         temporal = summary["primary"]["rolling_origin"]
         by_player = summary["primary"]["leave_one_player_out"]
@@ -690,7 +858,7 @@ class MonitoringService:
         else:
             headline = "El modelo no supera de forma fiable a las reglas simples"
             conclusion = (
-                f"Con solo {summary['primary']['dataset']['positives']} jugadora-días positivos, "
+                f"Con solo {summary['primary']['dataset']['positives']} jugador-días positivos, "
                 "ningún modelo mejora de forma consistente al mejor baseline "
                 f"({best_baseline.lower()}) en las dos validaciones. Por eso la aplicación no "
                 "muestra puntuaciones de modelo y se apoya en la monitorización individual."
@@ -716,9 +884,21 @@ class MonitoringService:
             top_share=summary["top_share"],
             candidates=candidates,
             factors=factors,
-            cautions=vocabulary.MODEL_CAUTIONS,
+            cautions=self._model_cautions(dataset),
             created_at=summary["created_at"],
         )
+
+    def _limitations(self) -> list[str]:
+        """Limitaciones con cifras calculadas sobre los datos cargados."""
+        players = self.repository.players()
+        with_episodes = {episode["player_id"] for episode in self.repository.episodes()}
+        return [
+            "Las molestias son autorreportadas (dolor leve o importante por zona); "
+            "no son diagnósticos médicos.",
+            f"Solo {len(with_episodes)} de {len(players)} jugadores reportaron alguna molestia.",
+            "Sin cuestionario no hay señal de bienestar.",
+            "Las reglas de señales y alertas son heurísticas de producto, no umbrales clínicos.",
+        ]
 
     def meta(self) -> schemas.Meta:
         run = self.run
@@ -732,7 +912,7 @@ class MonitoringService:
             rules=self.rules,
             metrics=self.metrics,
             not_available=vocabulary.NOT_AVAILABLE,
-            limitations=vocabulary.LIMITATIONS,
+            limitations=self._limitations(),
             data_dictionary=[
                 schemas.DictionaryEntry(**entry) for entry in self.repository.data_dictionary()
             ],

@@ -1,6 +1,6 @@
 # STATUS
 
-Última actualización: 23-nov-2026 · Rama: `feat/soccermon-pipeline`
+Última actualización: 24-nov-2026 · Rama: `feat/soccermon-pipeline`
 
 ## Hecho
 
@@ -18,12 +18,14 @@
 | 14 · Supabase + FastAPI | Hecho | `supabase/migrations`, `backend/` |
 | 15 · Frontend conectado a datos reales | Hecho (tipografía Inter + Source Serif 4) | `frontend/` |
 | 17 · Documentación y entregas 02/03/04 | Hecho | [docs/entregas/](docs/entregas/) |
+| Iteración perfil + alertas + ML (reglas v3) | Hecho | Perfil con avatar y ficha, alertas resumen→detalle, perfil de seguimiento, área de modelo, benchmark, linaje |
 
 ## Pendiente
 
 - **16 · Validación con el fisioterapeuta** (sesión sin explicar el diseño).
-- **Supabase está pausado.** Al reactivarlo: aplicar `supabase/migrations/20261123180000_threshold_signals.sql`
-  y recargar con `python -m pipeline.run --load` (la app desplegada sigue con las reglas v1 hasta entonces).
+- **Supabase está pausado.** Al reactivarlo: aplicar las migraciones `20261123180000_threshold_signals.sql` y
+  `20261124100000_player_profile_alert_engine_ml.sql` y recargar con `python -m pipeline.run --load`.
+- UI de edición del perfil de seguimiento y de revisión de alertas (tablas y API de lectura listas).
 - Opcional: GPS agregado por sesión.
 
 ## Acciones de Daniel

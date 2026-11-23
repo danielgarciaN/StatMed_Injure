@@ -44,7 +44,12 @@ class MetricReading(BaseModel):
 
 class Signal(BaseModel):
     signal_type: Literal[
-        "wellness_below_usual", "load_above_usual", "complaint_reported", "illness_reported"
+        "wellness_below_usual",
+        "load_above_usual",
+        "complaint_reported",
+        "illness_reported",
+        "recent_complaint",
+        "readiness_low",
     ]
     metric: str
     label: str
@@ -217,11 +222,19 @@ class SeriesPoint(BaseModel):
     alert_level: Literal["attention", "priority"] | None
 
 
+class ReferenceBand(BaseModel):
+    """Zonas de referencia del equipo (contexto, no umbral de riesgo)."""
+
+    p75: float
+    p90: float
+
+
 class PlayerSeries(BaseModel):
     player_id: str
     date_from: date
     date_to: date
     points: list[SeriesPoint]
+    load_7d_team_reference: ReferenceBand | None = None
 
 
 class TimelineEvent(BaseModel):

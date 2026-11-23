@@ -150,9 +150,9 @@ bootstrap de jugadoras. Documento completo: [umbrales_fisio.md](../methodology/u
 - **Indicio:** disposición ≤ 5/10 (RR 3,0 [0,9–7,3]), monotonía > 2 y strain alto (RR ≈ 1,8).
 - **No se sostiene aquí:** ACWR > 1,5 (RR 1,0), subida semanal > 15 % (0,9), carga alta del equipo (1,0).
 
-Propuesta resultante: **rojo** = molestia en los últimos 14 días; **ámbar** = 15–60 días,
-disposición ≤ 5, bienestar por debajo de lo habitual, monotonía > 2; la **carga** como zonas
-de referencia (P75/P90 del equipo) en las gráficas, no como alerta de riesgo.
+Propuesta resultante, ya **integrada en la app (reglas v2)**: **rojo** = molestia en los
+últimos 14 días; 15–60 días "en seguimiento"; disposición ≤ 5 como señal acompañante; la
+**carga** como zonas de referencia (P75/P90 del equipo) en las gráficas, no como alerta de riesgo.
 
 ## 10. Limitaciones y qué haría falta
 

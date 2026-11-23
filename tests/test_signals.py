@@ -80,8 +80,30 @@ def test_alert_level_and_text(tables):
     counts = signals.groupby(["player_id", "date"]).size()
     merged = alerts.set_index(["player_id", "date"])
     assert (merged["n_signals"] == counts.loc[merged.index]).all()
-    many = merged[merged["n_signals"] >= config.MULTI_SIGNAL_PRIORITY]
+    main = signals[~signals["signal_type"].isin(config.SIGNALS_THAT_NEED_COMPANY)]
+    main_counts = main.groupby(["player_id", "date"]).size().reindex(merged.index, fill_value=0)
+    many = merged[main_counts >= config.MULTI_SIGNAL_PRIORITY]
     assert (many["level"] == "priority").all()
+
+
+def test_recent_complaint_window(tables):
+    """Molestia reciente: 1-14 días tras una molestia, fuera del episodio, siempre prioridad."""
+    signals, days = tables["signals"], tables["player_days"]
+    recent = signals[signals["signal_type"] == "recent_complaint"]
+    assert recent["value"].between(1, config.RECENT_COMPLAINT_DAYS).all()
+    assert (recent["level"] == "priority").all()
+    merged = recent.merge(days, on=["player_id", "date"])
+    assert not merged["in_injury_episode"].any()
+
+
+def test_readiness_low_never_alerts_alone(tables):
+    signals, alerts = tables["signals"], tables["alerts"]
+    kinds = signals.groupby(["player_id", "date"])["signal_type"].agg(set)
+    alone = kinds[kinds.map(lambda k: k <= config.SIGNALS_THAT_NEED_COMPANY)].index
+    keys = set(zip(alerts["player_id"], alerts["date"], strict=True))
+    assert not any(key in keys for key in alone)
+    low = signals[signals["signal_type"] == "readiness_low"]
+    assert (low["value"] <= config.READINESS_LOW).all()
 
 
 def test_reported_complaint_always_generates_alert(tables):

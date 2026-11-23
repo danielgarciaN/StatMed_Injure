@@ -12,6 +12,7 @@ import {
   Legend,
   Line,
   ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -124,6 +125,7 @@ export function RangeChart({
   height = 220,
   dots = true,
   episodes,
+  references = [],
 }: {
   data: RangeDatum[];
   name: string;
@@ -132,6 +134,8 @@ export function RangeChart({
   height?: number;
   dots?: boolean;
   episodes?: SeriesPoint[];
+  /** Líneas horizontales de referencia del equipo (contexto, no umbral de riesgo). */
+  references?: { value: number; label: string }[];
 }) {
   return (
     <Frame height={height}>
@@ -149,6 +153,17 @@ export function RangeChart({
         <Tooltip content={<ChartTooltip decimals={decimals} />} />
         <Legend iconType="plainline" wrapperStyle={{ fontSize: 13 }} />
         {episodes && Episodes({ points: episodes })}
+        {references.map((ref) => (
+          <ReferenceLine
+            key={ref.label}
+            y={ref.value}
+            stroke={INK}
+            strokeDasharray="5 4"
+            strokeOpacity={0.7}
+            ifOverflow="extendDomain"
+            label={{ value: ref.label, position: "insideTopRight", fontSize: 11, fill: INK }}
+          />
+        ))}
         <Area
           dataKey="band"
           name="Rango habitual"
@@ -261,9 +276,22 @@ export function TeamTrend({
   );
 }
 
-export function WeeklyLoadChart({ points }: { points: SeriesPoint[] }) {
+export function WeeklyLoadChart({
+  points,
+  teamReference,
+}: {
+  points: SeriesPoint[];
+  teamReference?: { p75: number; p90: number } | null;
+}) {
+  const references = teamReference
+    ? [
+        { value: teamReference.p75, label: `Zona alta del equipo · ${formatNumber(teamReference.p75, 0)}` },
+        { value: teamReference.p90, label: `Muy alta del equipo · ${formatNumber(teamReference.p90, 0)}` },
+      ]
+    : [];
   return (
     <RangeChart
+      references={references}
       data={weeklyLoadData(points)}
       name="Carga semanal (7 días)"
       decimals={0}

@@ -149,8 +149,11 @@ export default async function AnalysisPage({
               <LoadChart points={points} />
             </figure>
             <figure>
-              <figcaption>Carga semanal frente a su rango habitual (UA)</figcaption>
-              <WeeklyLoadChart points={points} />
+              <figcaption>
+                Carga semanal frente a su rango habitual (UA). Líneas discontinuas: zonas alta y muy
+                alta de su equipo (referencia para planificar, no indican riesgo de lesión).
+              </figcaption>
+              <WeeklyLoadChart points={points} teamReference={series.data?.load_7d_team_reference} />
             </figure>
             <div className="chart-grid two">
               <figure>

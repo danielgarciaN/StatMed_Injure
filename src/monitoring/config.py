@@ -7,7 +7,7 @@ valor, hay que subir ``RULES_VERSION`` (se guarda con cada señal y alerta).
 
 from src.utils.config import VALID_RANGES
 
-RULES_VERSION = "2026.11-v1"
+RULES_VERSION = "2026.11-v2"
 
 # "Rango habitual" que se enseña en pantalla: valor habitual ± RANGE_K desviaciones
 # personales (calculadas con sus 28 días anteriores).
@@ -25,6 +25,17 @@ STREAK_MAX_GAP_DAYS = 3
 # Carga semanal (suma 7 días) frente a sus semanas previas.
 LOAD_ATTENTION_K = 2.0
 LOAD_PRIORITY_K = 3.0
+
+# Semáforo derivado del análisis de umbrales (docs/methodology/umbrales_fisio.md):
+# el factor con más evidencia en SoccerMon es el tiempo desde la última molestia
+# (17-21 % de inicio de una nueva en 7 días si fue hace <= 14 días, frente a 0,2 %).
+RECENT_COMPLAINT_DAYS = 14  # 1..14 días desde la última molestia -> señal de prioridad
+FOLLOW_UP_DAYS = 60  # 15..60 días -> "en seguimiento" (contexto de la alerta, sin alerta)
+# Disposición para entrenar en valor absoluto (escala 1-10): indicio en los datos (RR 3,0).
+READINESS_LOW = 5
+# Solo con evidencia débil: acompaña a otras señales pero no genera una alerta por sí sola
+# (sola, subiría las alertas del 12,8 % al 20,3 % de los jugadora-días).
+SIGNALS_THAT_NEED_COMPANY = {"readiness_low"}
 
 # Una alerta sube a prioridad si coinciden al menos estas señales el mismo día.
 MULTI_SIGNAL_PRIORITY = 3
@@ -103,6 +114,9 @@ def product_catalog() -> dict:
             "load_priority_k": LOAD_PRIORITY_K,
             "multi_signal_priority": MULTI_SIGNAL_PRIORITY,
             "alert_active_days": ALERT_ACTIVE_DAYS,
+            "recent_complaint_days": RECENT_COMPLAINT_DAYS,
+            "follow_up_days": FOLLOW_UP_DAYS,
+            "readiness_low": READINESS_LOW,
             "no_data_days": NO_DATA_DAYS,
         },
         "metrics": {

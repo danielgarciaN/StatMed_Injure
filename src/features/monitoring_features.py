@@ -150,3 +150,23 @@ FEATURE_GROUPS = {
     "historial": ["past_injury_count", "days_since_last_injury", "injury_days_28d"],
 }
 FEATURE_COLUMNS = [name for group in FEATURE_GROUPS.values() for name in group]
+
+
+def team_reference_bands(features: pd.DataFrame) -> dict:
+    """Zonas de referencia de carga de cada equipo: P75 ("alta") y P90 ("muy alta").
+
+    Son contexto para planificar la carga, NO un umbral de riesgo: en SoccerMon la carga
+    alta no se asocia a más molestias (docs/methodology/umbrales_fisio.md). Se calculan
+    con toda la temporada observada del equipo, como haría un club con su histórico.
+    """
+    out: dict = {}
+    for team, group in features.groupby("team_id"):
+        out[str(team)] = {
+            metric: {
+                "p75": round(float(group[metric].quantile(0.75)), 2),
+                "p90": round(float(group[metric].quantile(0.90)), 2),
+            }
+            for metric in ("load_7d_sum", "acwr", "monotony_7d")
+            if group[metric].notna().any()
+        }
+    return out

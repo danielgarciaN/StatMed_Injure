@@ -139,13 +139,17 @@ preguntará por disponibilidad, molestias, RPE, bienestar, GPS, RTP y alertas. E
 de estados (*Disponible, Modificada, Parcial, No disponible, Lesionada, RTP*) está
 centralizado para poder cambiarlo en un solo sitio tras esa sesión.
 
-## 9. Próximos cambios de UX (derivados del análisis de umbrales)
+## 9. Semáforo de fisio en la interfaz (reglas v2)
 
-1. Señal visible de **"molestia reciente"**: rojo ≤ 14 días, ámbar 15–60 días. Es el factor
-   con más evidencia en los datos ([umbrales_fisio.md](../methodology/umbrales_fisio.md)).
-2. **Bandas "zona alta / muy alta para este equipo"** (P75/P90) en las gráficas de carga
-   semanal, ACWR y monotonía, como contexto y no como riesgo.
-3. **Disposición ≤ 5/10** como aviso ámbar explícito.
+Derivado del análisis de umbrales ([umbrales_fisio.md](../methodology/umbrales_fisio.md)):
+
+1. **"Molestia reciente"**: una molestia en los últimos 14 días genera una alerta de
+   **prioridad** con su explicación ("las 2 semanas posteriores a una molestia son las de más
+   riesgo de que aparezca otra"). De 15 a 60 días, la alerta lo indica como "En seguimiento".
+2. **Zonas del equipo en la carga semanal**: líneas discontinuas "Zona alta" (P75) y "Muy
+   alta" (P90), rotuladas como referencia para planificar, no como riesgo.
+3. **Disposición ≤ 5/10**: aparece en la explicación cuando acompaña a otra señal, pero no
+   crea una alerta por sí sola.
 
 **Ejecutar:** `cd frontend && npm run dev` con la API en marcha (ver [README](../../README.md)).
 Detalle de producto: [producto.md](../product/producto.md).

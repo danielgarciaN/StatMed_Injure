@@ -13,6 +13,8 @@
 | 8–9 · Features, señales y alertas | Hecho | [features_y_senales.md](docs/methodology/features_y_senales.md), `notebooks/02_features` |
 | 10–13 · Target, baselines, modelos, evaluación, explicabilidad | Hecho | [modelado.md](docs/models/modelado.md), `notebooks/03_models` |
 | Umbrales de fisio contrastados | Hecho | [umbrales_fisio.md](docs/methodology/umbrales_fisio.md) |
+| Semáforo de fisio en la app (reglas v2) | Hecho | señales `recent_complaint` / `readiness_low`, bandas P75/P90 |
+| Next.js 16.4.2 → 16.4.6 (seguridad) | Hecho | `npm audit`: 0 vulnerabilidades en producción |
 | 14 · Supabase + FastAPI | Hecho | `supabase/migrations`, `backend/` |
 | 15 · Frontend conectado a datos reales | Hecho (tipografía Inter + Source Serif 4) | `frontend/` |
 | 17 · Documentación y entregas 02/03/04 | Hecho | [docs/entregas/](docs/entregas/) |
@@ -20,8 +22,8 @@
 ## Pendiente
 
 - **16 · Validación con el fisioterapeuta** (sesión sin explicar el diseño).
-- Integrar en la app la señal "molestia reciente" (≤ 14 días rojo, 15–60 ámbar) y las bandas
-  P75/P90 de carga (propuesta en `umbrales_fisio.md`).
+- **Supabase está pausado.** Al reactivarlo: aplicar `supabase/migrations/20261123180000_threshold_signals.sql`
+  y recargar con `python -m pipeline.run --load` (la app desplegada sigue con las reglas v1 hasta entonces).
 - Opcional: GPS agregado por sesión.
 
 ## Acciones de Daniel
@@ -30,4 +32,4 @@
   desplegar desde aquí.
 - **Seguridad:** revocar el `SUPABASE_ACCESS_TOKEN` y las contraseñas de la cuenta antigua
   (`.env.old-account`, `.env.local.old-account`; no están en Git).
-- **Next.js:** `next build` avisa de una vulnerabilidad conocida en la versión 16.4.2; conviene actualizar.
+- **Supabase:** reactivar el proyecto `statmed-injury` desde el panel (está pausado por inactividad).

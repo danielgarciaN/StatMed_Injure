@@ -1756,6 +1756,16 @@
             },
             "type": "array",
             "title": "Points"
+          },
+          "load_7d_team_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1974,6 +1984,25 @@
         ],
         "title": "RangePoint"
       },
+      "ReferenceBand": {
+        "properties": {
+          "p75": {
+            "type": "number",
+            "title": "P75"
+          },
+          "p90": {
+            "type": "number",
+            "title": "P90"
+          }
+        },
+        "type": "object",
+        "required": [
+          "p75",
+          "p90"
+        ],
+        "title": "ReferenceBand",
+        "description": "Zonas de referencia del equipo (contexto, no umbral de riesgo)."
+      },
       "SeriesPoint": {
         "properties": {
           "date": {
@@ -2131,7 +2160,9 @@
               "wellness_below_usual",
               "load_above_usual",
               "complaint_reported",
-              "illness_reported"
+              "illness_reported",
+              "recent_complaint",
+              "readiness_low"
             ],
             "title": "Signal Type"
           },

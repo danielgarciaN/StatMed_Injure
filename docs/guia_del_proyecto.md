@@ -181,8 +181,16 @@ Para la carga es igual pero al revés (se vigila el exceso): carga de los últim
 frente a la de sus semanas anteriores.
 
 Las reglas están en un solo fichero (`src/monitoring/config.py`), con número de versión
-(`2026.11-v1`). **Son criterios de producto, no umbrales clínicos.** Se calibraron para que
-el volumen sea revisable: alerta en el 12,8 % de los jugadora-días (~3 al día en un equipo de 21).
+(`2026.11-v2`). **Son criterios de producto, no umbrales clínicos.** Se calibraron para que
+el volumen sea revisable: alerta en el 14,5 % de los jugadora-días (~3,7 al día en un equipo de 21).
+
+**Semáforo de fisio (v2)**, a partir del análisis de umbrales
+([umbrales_fisio.md](methodology/umbrales_fisio.md)): una molestia en los **últimos 14 días**
+genera una señal de **prioridad** (es el único factor con evidencia clara: 17–21 % de nueva
+molestia en 7 días frente al 0,2 %); de 15 a 60 días la alerta lo indica como "en
+seguimiento"; y la **disposición ≤ 5/10** se añade a otras señales, pero no alerta sola
+(sola subiría las alertas al 20 %). La gráfica de carga semanal muestra las zonas alta y muy
+alta del equipo (P75/P90) como referencia para planificar, no como riesgo.
 
 Importante para la defensa: comprobamos si las señales **anticipaban** molestias pasadas y
 **no**: 39 % de los episodios tuvo alguna señal en los 7 días previos, frente a un 46 % de
@@ -462,7 +470,8 @@ Por la distribución de huecos entre reportes: casi todos de 1–5 días y un va
 6–7. Con 3 días saldrían 63 episodios (partiendo molestias continuas) y con 14, 29.
 
 **¿Por qué 2 variaciones para alertar?**
-Es una heurística calibrada por carga de revisión (12,8 % de jugadora-días). Está versionada
+Es una heurística calibrada por carga de revisión (12,8 % de jugadora-días con las reglas v1;
+14,5 % con el semáforo de fisio de la v2). Está versionada
 y es lo primero que se validaría con el fisioterapeuta.
 
 **¿Cómo sabes que más alto es mejor en las escalas?**

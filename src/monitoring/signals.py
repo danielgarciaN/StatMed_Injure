@@ -11,6 +11,9 @@ wellness_below_usual  un indicador de bienestar peor que su rango habitual
 load_above_usual      carga semanal por encima de sus semanas previas
 complaint_reported    la jugadora reportó dolor/molestia ese día (dato directo)
 illness_reported      la jugadora reportó síntomas de enfermedad (dato directo)
+recent_complaint      reportó una molestia en los últimos 14 días (ventana de más riesgo
+                      de una nueva molestia en los datos; ver umbrales_fisio.md)
+readiness_low         disposición para entrenar <= 5 de 10 (valor absoluto)
 
 Sin referencia suficiente (menos de 10 reportes en los 28 días previos) no se genera
 señal estadística: no se alerta sobre quien no tiene histórico.
@@ -123,12 +126,42 @@ def _reported_signals(days: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([complaints, illness], ignore_index=True)
 
 
+def _threshold_signals(data: pd.DataFrame) -> pd.DataFrame:
+    """Señales del semáforo de fisio: molestia reciente y disposición baja."""
+    since = data["days_since_last_injury"]
+    # Fuera del episodio (mientras está abierto ya lo indica su estado y complaint_reported).
+    recent_mask = since.between(1, config.RECENT_COMPLAINT_DAYS) & ~data[
+        "in_injury_episode"
+    ].astype(bool)
+    recent = data.loc[recent_mask, ["player_id", "team_id", "date"]].copy()
+    recent["signal_type"] = "recent_complaint"
+    recent["metric"] = "days_since_last_injury"
+    recent["level"] = "priority"
+    recent["value"] = since[recent_mask]
+    recent["since_date"] = recent["date"] - pd.to_timedelta(recent["value"], unit="D")
+    recent["streak"] = recent["value"].astype(int)
+
+    low_mask = data["readiness"] <= config.READINESS_LOW
+    low = data.loc[low_mask, ["player_id", "team_id", "date"]].copy()
+    low["signal_type"] = "readiness_low"
+    low["metric"] = "readiness"
+    low["level"] = "attention"
+    low["value"] = data.loc[low_mask, "readiness"]
+    low["usual"] = data.loc[low_mask, "readiness_usual"]
+    return pd.concat([recent, low], ignore_index=True)
+
+
 def build_signals(player_days: pd.DataFrame, features: pd.DataFrame) -> pd.DataFrame:
     data = player_days.merge(
         features.drop(columns=["team_id"]), on=["player_id", "date"], validate="one_to_one"
     )
     signals = pd.concat(
-        [_wellness_signals(data), _load_signals(data), _reported_signals(player_days)],
+        [
+            _wellness_signals(data),
+            _load_signals(data),
+            _reported_signals(player_days),
+            _threshold_signals(data),
+        ],
         ignore_index=True,
     )
     signals["delta"] = signals["value"] - signals["usual"]

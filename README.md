@@ -54,8 +54,9 @@ Más diagramas (flujo de datos, ERD, alertas, ML, despliegue): [docs/architectur
 **Datos** — 25.533 jugadora-días en Gold; cuestionario respondido el 67 % de los días. Las
 162 filas de lesión del dataset son reportes diarios: agrupadas, **40 episodios** en 15 jugadoras.
 
-**Monitorización** — Alerta en el 12,8 % de los jugadora-días: unas 3 alertas diarias en un
+**Monitorización** — Alerta en el 14,5 % de los jugadora-días: unas 3,7 alertas diarias en un
 equipo de 21 jugadoras. Cada una explica qué cambió, desde cuándo y frente a qué valor habitual.
+Reglas v2: incluyen el semáforo de fisio (molestia en los últimos 14 días = prioridad).
 
 **Modelo** (¿empieza un episodio de molestias en 7 días?; 210 positivos de 23.572, 0,9 %):
 

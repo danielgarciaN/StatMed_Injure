@@ -611,6 +611,7 @@ export interface components {
             date_to: string;
             /** Points */
             points: components["schemas"]["SeriesPoint"][];
+            load_7d_team_reference?: components["schemas"]["ReferenceBand"] | null;
         };
         /**
          * PlayerSummary
@@ -668,6 +669,16 @@ export interface components {
             /** High */
             high: number | null;
         };
+        /**
+         * ReferenceBand
+         * @description Zonas de referencia del equipo (contexto, no umbral de riesgo).
+         */
+        ReferenceBand: {
+            /** P75 */
+            p75: number;
+            /** P90 */
+            p90: number;
+        };
         /** SeriesPoint */
         SeriesPoint: {
             /**
@@ -715,7 +726,7 @@ export interface components {
              * Signal Type
              * @enum {string}
              */
-            signal_type: "wellness_below_usual" | "load_above_usual" | "complaint_reported" | "illness_reported";
+            signal_type: "wellness_below_usual" | "load_above_usual" | "complaint_reported" | "illness_reported" | "recent_complaint" | "readiness_low";
             /** Metric */
             metric: string;
             /** Label */

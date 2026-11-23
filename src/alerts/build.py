@@ -65,6 +65,21 @@ def explain_signal(signal) -> str:
         return text
     if signal.signal_type == "illness_reported":
         return f"Síntomas de enfermedad reportados: {format_symptoms(signal.detail)}."
+    if signal.signal_type == "recent_complaint":
+        days = int(signal.value)
+        return (
+            f"Molestia reciente: la última fue hace {days} {'día' if days == 1 else 'días'} "
+            f"({since}). En estos datos, las 2 semanas posteriores a una molestia son las de "
+            "más riesgo de que aparezca otra: conviene revisarla antes de entrenar."
+        )
+    if signal.signal_type == "readiness_low":
+        text = (
+            f"Disposición para entrenar baja: {format_number(signal.value)} de 10 "
+            f"(umbral {config.READINESS_LOW})"
+        )
+        if pd.notna(signal.usual):
+            text += f"; su valor habitual es {format_number(signal.usual)}"
+        return text + "."
 
     label = config.METRIC_LABELS[signal.metric]
     if signal.signal_type == "load_above_usual":
@@ -109,6 +124,12 @@ def _title(signals: pd.DataFrame) -> str:
         parts.append("molestia reportada")
     if (signals["signal_type"] == "illness_reported").any():
         parts.append("síntomas de enfermedad")
+    if (signals["signal_type"] == "recent_complaint").any():
+        parts.append("molestia reciente")
+    if (signals["signal_type"] == "readiness_low").any() and not (
+        (wellness["metric"] == "readiness").any()
+    ):
+        parts.append("disposición baja")
     title = " · ".join(parts)
     return title[:1].upper() + title[1:]
 
@@ -123,8 +144,13 @@ def _context(row) -> str:
         parts.append(text + ".")
     if row.in_injury_episode and not row.injury_reported:
         parts.append("Tiene un episodio de molestias abierto.")
-    elif pd.notna(row.days_since_last_injury) and row.days_since_last_injury <= 28:
-        parts.append(f"Última molestia reportada hace {int(row.days_since_last_injury)} días.")
+    elif (
+        pd.notna(row.days_since_last_injury)
+        and config.RECENT_COMPLAINT_DAYS < row.days_since_last_injury <= config.FOLLOW_UP_DAYS
+    ):
+        parts.append(
+            f"En seguimiento: última molestia hace {int(row.days_since_last_injury)} días."
+        )
     if pd.notna(row.wellness_missing_7d):
         answered = round((1 - row.wellness_missing_7d) * 7)
         parts.append(f"Cuestionario respondido {answered} de los últimos 7 días.")
@@ -163,9 +189,13 @@ def build_alerts(
 
     rows = []
     for (player_id, date), group in signals.groupby(["player_id", "date"], sort=True):
+        if set(group["signal_type"]) <= config.SIGNALS_THAT_NEED_COMPANY:
+            continue
         group = group.sort_values("_rank", ascending=False)
         level = "priority" if group["_rank"].max() == 2 else "attention"
-        if len(group) >= config.MULTI_SIGNAL_PRIORITY:
+        # Las señales "acompañantes" no cuentan para la regla de varias señales a la vez.
+        main = ~group["signal_type"].isin(config.SIGNALS_THAT_NEED_COMPANY)
+        if main.sum() >= config.MULTI_SIGNAL_PRIORITY:
             level = "priority"
         rows.append(
             {

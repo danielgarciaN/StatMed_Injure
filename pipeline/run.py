@@ -19,7 +19,7 @@ import pandas as pd
 
 from src.alerts.build import build_alerts, explain_signals
 from src.cleaning.silver import build_silver
-from src.features.monitoring_features import build_features
+from src.features.monitoring_features import build_features, team_reference_bands
 from src.ingestion.bronze import ingest
 from src.monitoring.config import RULES_VERSION, product_catalog
 from src.monitoring.signals import build_signals
@@ -67,7 +67,7 @@ def run(source: Path, data_dir: Path = DATA_DIR) -> dict:
         {"player_features": features, "signals": signals, "alerts": alerts}, monitoring_dir
     )
 
-    summary["catalog"] = product_catalog()
+    summary["catalog"] = {**product_catalog(), "team_references": team_reference_bands(features)}
     summary["source_info"] = {**SOURCE, "bronze_manifest_ingested_at": manifest["ingested_at"]}
     summary["finished_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     (data_dir / "pipeline_run.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

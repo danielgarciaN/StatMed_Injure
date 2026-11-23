@@ -55,6 +55,8 @@ una predicción.
 | `load_above_usual` | Su carga semanal supera en más de **2** variaciones su carga semanal habitual | Atención. Prioridad si supera 3 |
 | `complaint_reported` | La jugadora reportó dolor ese día (dato directo) | Atención si leve; prioridad si importante |
 | `illness_reported` | Reportó síntomas de enfermedad (dato directo) | Atención |
+| `recent_complaint` | Reportó una molestia hace **1–14 días** (fuera del episodio abierto). Ver [umbrales_fisio.md](umbrales_fisio.md) | **Prioridad** |
+| `readiness_low` | Disposición para entrenar **≤ 5 de 10** (valor absoluto) | Atención, **solo acompañando a otra señal**: no genera alerta por sí sola |
 
 En bienestar solo se señala el cambio **a peor** (todas las escalas: más alto = mejor).
 
@@ -89,13 +91,17 @@ Jugadora del Equipo A, 16-jun-2020, indicador *estado de ánimo* (1–5, 5 = muy
 ## 5. Reglas configurables y versionadas
 
 Todos los umbrales están en [`src/monitoring/config.py`](../../src/monitoring/config.py) con
-`RULES_VERSION = "2026.11-v1"`, que se guarda en cada señal y alerta y la API publica en
+`RULES_VERSION = "2026.11-v2"`, que se guarda en cada señal y alerta y la API publica en
 `/api/v1/meta`. **Son heurísticas de producto, no umbrales clínicos validados.**
 
 Calibración (decisión A4): con umbral de 1,5 variaciones había alerta en el 25 % de los
-jugadora-días; con 2,0 queda en el **12,8 %**: de media 3,2 alertas al día en el Equipo A
+jugadora-días; con 2,0 queda en el **12,8 %** (reglas v1): de media 3,2 alertas al día en el Equipo A
 (plantilla media de 21) y 1,5 en el Equipo B. Se eligió 2,0 porque es una carga de revisión
 asumible. Es el parámetro que más conviene validar con el fisioterapeuta.
+
+Reglas v2 (decisión A5): se añade el semáforo de fisio. Con la molestia reciente las alertas
+pasan al **14,5 %** (3,7 al día en el Equipo A). Si la disposición ≤ 5 alertara sola subirían
+al 20,3 %; como su evidencia es solo un indicio, acompaña a otras señales sin crear alertas.
 
 ## 6. Lenguaje para el staff
 

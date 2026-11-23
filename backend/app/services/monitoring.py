@@ -202,6 +202,10 @@ class MonitoringService:
             return "Molestia reportada"
         if signal["signal_type"] == "illness_reported":
             return "Síntomas de enfermedad"
+        if signal["signal_type"] == "recent_complaint":
+            return "Molestia reciente"
+        if signal["signal_type"] == "readiness_low":
+            return "Disposición baja"
         return self._metric_info(signal["metric"])["label"]
 
     # --------------------------------------------------------------- estado diario
@@ -515,8 +519,14 @@ class MonitoringService:
             )
             for row in rows
         ]
+        references = self.run.get("catalog", {}).get("team_references", {})
+        band = references.get(team.team_id, {}).get("load_7d_sum")
         return schemas.PlayerSeries(
-            player_id=player_id, date_from=start, date_to=day, points=points
+            player_id=player_id,
+            date_from=start,
+            date_to=day,
+            points=points,
+            load_7d_team_reference=schemas.ReferenceBand(**band) if band else None,
         )
 
     def timeline(self, player_id: str, day: date | None, days: int) -> schemas.Timeline:

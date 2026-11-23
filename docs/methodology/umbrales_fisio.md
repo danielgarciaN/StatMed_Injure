@@ -145,7 +145,7 @@ umbrales se asocia a más molestias**. Sigue siendo útil para el preparador fí
 evitar picos, repartir la carga), pero mostrar "riesgo alto" por un ACWR de 1,6 sería
 afirmar algo que los datos no respaldan.
 
-## 5. Qué cambiaría en la aplicación
+## 5. Qué cambia en la aplicación (implementado en las reglas v2)
 
 1. **Nueva señal "molestia reciente" (rojo ≤ 14 días, ámbar 15–60 días)** en la ficha, la
    plantilla y el dashboard. Es el único cambio con evidencia clara y coincide con el
@@ -155,8 +155,12 @@ afirmar algo que los datos no respaldan.
 3. **Disposición ≤ 5/10** como aviso ámbar explícito, además de la comparación con su habitual.
 4. Mantener el texto: *"son referencias para revisar, no umbrales clínicos validados"*.
 
-Todo esto debe validarse con el fisioterapeuta del club antes de fijarlo
-(ver [producto.md](../product/producto.md)).
+**Estado:** implementado en `RULES_VERSION = "2026.11-v2"`. Los puntos 1 y 2 tal cual. El 3
+con un ajuste: la disposición ≤ 5 **acompaña** a otras señales pero no genera alerta sola,
+porque si alertara sola las alertas subirían del 14,5 % al 20,3 % de los jugadora-días con
+una evidencia que es solo un indicio. Los días 15–60 tras una molestia aparecen como
+"En seguimiento" en el contexto de la alerta. Todo debe validarse con el fisioterapeuta del
+club antes de fijarlo (ver [producto.md](../product/producto.md)).
 
 ## 6. Lo que falta para medir mejor
 

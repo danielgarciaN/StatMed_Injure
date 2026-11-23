@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-11-16T13:48:46+00:00",
+  "created_at": "2026-11-16T17:35:31+00:00",
   "target": "injury_onset_next_7",
   "horizon_days": 7,
   "features": [
@@ -195,7 +195,7 @@
           "prevalence": 0.00644911021674829,
           "pr_auc": 0.05089558060135669,
           "roc_auc": 0.8254789609455557,
-          "brier": 0.023325382566421082,
+          "brier": 0.023325382566421086,
           "precision_top": 0.030552861299709022,
           "recall_top": 0.47368421052631576,
           "f1_top": 0.057403189066059235,
@@ -904,14 +904,14 @@
         "direction": "baja la prioridad"
       },
       {
-        "feature": "acwr (sin dato)",
-        "label": "acwr (sin dato)",
+        "feature": "acwr_missing",
+        "label": "Relación carga reciente/habitual: sin dato",
         "coefficient": 1.537,
         "direction": "sube la prioridad"
       },
       {
-        "feature": "monotony_7d (sin dato)",
-        "label": "monotony_7d (sin dato)",
+        "feature": "monotony_7d_missing",
+        "label": "Monotonía de la carga: sin dato",
         "coefficient": -1.398,
         "direction": "baja la prioridad"
       },
@@ -922,8 +922,8 @@
         "direction": "sube la prioridad"
       },
       {
-        "feature": "days_since_last_injury (sin dato)",
-        "label": "days_since_last_injury (sin dato)",
+        "feature": "days_since_last_injury_missing",
+        "label": "Días desde la última molestia: sin dato",
         "coefficient": -1.01,
         "direction": "baja la prioridad"
       },
@@ -952,8 +952,8 @@
         "direction": "sube la prioridad"
       },
       {
-        "feature": "load_7d_z (sin dato)",
-        "label": "load_7d_z (sin dato)",
+        "feature": "load_7d_z_missing",
+        "label": "Carga semanal frente a lo habitual: sin dato",
         "coefficient": 0.561,
         "direction": "sube la prioridad"
       },

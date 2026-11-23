@@ -16,5 +16,7 @@ os.environ["DATA_SOURCE"] = "files"  # no hace falta base de datos para describi
 from app.main import create_app  # noqa: E402
 
 target = ROOT / "frontend" / "openapi.json"
-target.write_text(json.dumps(create_app().openapi(), indent=2, ensure_ascii=False), encoding="utf-8")
+target.write_text(
+    json.dumps(create_app().openapi(), indent=2, ensure_ascii=False), encoding="utf-8"
+)
 print(f"OpenAPI exportado a {target}")

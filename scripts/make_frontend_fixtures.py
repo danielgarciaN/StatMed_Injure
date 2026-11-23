@@ -16,11 +16,11 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "backend"))
 os.environ["DATA_SOURCE"] = "files"
 
-from fastapi.testclient import TestClient  # noqa: E402
-
 from app.core.config import Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.repositories.files import FilesRepository  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
 from pipeline.run import run  # noqa: E402
 from src.utils.config import SAMPLE_DIR  # noqa: E402
 

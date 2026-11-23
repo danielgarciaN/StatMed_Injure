@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Inter, Source_Serif_4 } from "next/font/google";
 import { Header, Sidebar } from "@/components/shell";
 import { ErrorState } from "@/components/ui";
 import { safely } from "@/lib/api";
@@ -7,12 +7,18 @@ import { getSession } from "@/lib/session";
 import { USE_MOCKS } from "@/mocks";
 import "./globals.css";
 
-const barlow = localFont({
-  src: [
-    { path: "./fonts/Barlow-Regular.ttf", weight: "400", style: "normal" },
-    { path: "./fonts/Barlow-SemiBold.ttf", weight: "600", style: "normal" },
-  ],
-  variable: "--font-barlow",
+// Interfaz: Inter (sans fina y legible, cifras tabulares). Títulos: Source Serif 4.
+// Mismo contraste serif + sans que la interfaz de Claude, con fuentes libres (OFL).
+const sans = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-sans",
+  display: "swap",
+});
+const serif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -27,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const session = await safely(getSession());
   return (
     <html lang="es">
-      <body className={barlow.variable}>
+      <body className={`${sans.variable} ${serif.variable}`}>
         <a className="skip-link" href="#content">
           Saltar al contenido
         </a>

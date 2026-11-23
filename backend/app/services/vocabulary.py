@@ -45,7 +45,7 @@ LIMITATIONS = [
     "Las molestias son autorreportadas por las jugadoras (dolor leve o importante por zona); "
     "no son diagnósticos médicos.",
     "Solo 15 de las 50 jugadoras reportaron alguna molestia y casi todas son del Equipo A.",
-    "El 54 % de los días no tiene cuestionario de bienestar: sin dato no hay señal.",
+    "Uno de cada tres jugadora-días no tiene cuestionario de bienestar: sin dato no hay señal.",
     "Las reglas de señales y alertas son heurísticas de producto, no umbrales clínicos validados.",
     "Datos de dos equipos femeninos noruegos (2020-2021): no se pueden generalizar sin más.",
 ]

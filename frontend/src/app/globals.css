@@ -30,9 +30,10 @@ body {
   margin: 0;
   background: var(--surface);
   color: var(--text);
-  font-family: var(--font-barlow), "Segoe UI", system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
+  font-family: var(--font-sans), "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
 a {
@@ -104,9 +105,10 @@ dd {
   gap: 12px;
   padding: 0 8px 30px;
   color: var(--white);
+  font-family: var(--font-serif), Georgia, serif;
   font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
   line-height: 1.1;
 }
 .brand small {
@@ -142,7 +144,7 @@ dd {
 .nav-link.active {
   background: var(--blue);
   color: var(--white);
-  font-weight: 600;
+  font-weight: 500;
 }
 .sidebar-note {
   margin-top: auto;
@@ -179,7 +181,7 @@ dd {
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.4px;
   text-transform: uppercase;
   color: var(--muted);
@@ -193,7 +195,7 @@ dd {
   border: 1px solid #c9d4e0;
   border-radius: 8px;
   background: var(--white);
-  font-weight: 600;
+  font-weight: 500;
   min-width: 170px;
 }
 .header-source {
@@ -207,7 +209,7 @@ dd {
   border: 0;
   background: none;
   color: var(--blue-dark);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -218,7 +220,7 @@ dd {
   background: var(--amber-soft);
   color: #6b4400;
   border-bottom: 1px solid #ecd9a6;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
 }
 .page {
@@ -249,9 +251,10 @@ dd {
   margin-bottom: 24px;
 }
 .page-title h1 {
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: -0.8px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
   line-height: 1.15;
   color: var(--navy);
 }
@@ -277,8 +280,10 @@ dd {
   margin-bottom: 18px;
 }
 .section-head h2 {
-  font-size: 21px;
-  font-weight: 600;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
   color: var(--navy);
 }
 .section-head p {
@@ -327,12 +332,13 @@ dd {
 }
 .stat-label {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 .stat-value {
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 400;
+  letter-spacing: -0.6px;
   line-height: 1.15;
   color: var(--navy);
   font-variant-numeric: tabular-nums;
@@ -364,7 +370,7 @@ dd {
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 .badge .dot {
@@ -416,7 +422,7 @@ dd {
   text-align: left;
   padding: 12px 16px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
@@ -446,7 +452,7 @@ dd {
   color: var(--muted);
 }
 .table tr.is-best td {
-  font-weight: 600;
+  font-weight: 500;
 }
 .tag {
   display: inline-block !important;
@@ -455,14 +461,14 @@ dd {
   border-radius: 999px;
   background: var(--blue-soft);
   color: var(--blue-dark) !important;
-  font-weight: 600;
+  font-weight: 500;
 }
 .scale {
   font-size: 13px;
   color: var(--muted);
 }
 .player-link {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--blue-dark);
 }
 .player-link:hover,
@@ -474,7 +480,7 @@ dd {
   display: inline-block;
   margin-top: 14px;
   color: var(--blue-dark);
-  font-weight: 600;
+  font-weight: 500;
 }
 .reading-cell {
   display: inline-flex;
@@ -482,7 +488,7 @@ dd {
   align-items: flex-end;
 }
 .reading-cell strong {
-  font-weight: 600;
+  font-weight: 500;
 }
 .reading-cell small {
   display: inline-flex !important;
@@ -498,10 +504,10 @@ dd {
 }
 .count-attention {
   color: var(--amber);
-  font-weight: 600;
+  font-weight: 500;
 }
 .condition {
-  font-weight: 600;
+  font-weight: 500;
 }
 .alert-summary {
   display: block;
@@ -562,7 +568,7 @@ dd {
 .segmented button[aria-pressed="true"] {
   background: var(--blue);
   color: var(--white);
-  font-weight: 600;
+  font-weight: 500;
 }
 .sort,
 .picker {
@@ -570,7 +576,7 @@ dd {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 .sort {
@@ -587,7 +593,7 @@ dd {
   border-radius: 8px;
   background: var(--blue);
   color: var(--white);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -614,7 +620,7 @@ dd {
   background: #fafcfe;
 }
 .attention-name {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--blue-dark);
 }
 .attention-title {
@@ -654,12 +660,12 @@ dd {
 }
 .alert-player {
   margin-left: auto;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--blue-dark);
 }
 .alert-card h3 {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   color: var(--navy);
 }
@@ -712,7 +718,7 @@ dd {
 }
 .rules-note summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--blue-dark);
 }
 .rules-note p,
@@ -735,8 +741,9 @@ dd {
   border-radius: 12px;
 }
 .player-header h2 {
-  font-size: 28px;
-  font-weight: 600;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
   letter-spacing: -0.5px;
   color: var(--navy);
 }
@@ -754,7 +761,7 @@ dd {
   border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 .condition-complaint_major {
@@ -778,7 +785,7 @@ dd {
   padding: 5px 12px;
   border-radius: 6px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--blue-dark);
 }
 .anchor-nav a:hover {
@@ -808,7 +815,7 @@ dd {
 }
 .reading-card h3 {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .reading-value {
   display: flex;
@@ -816,7 +823,7 @@ dd {
   gap: 10px;
   margin-top: 6px;
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   color: var(--navy);
   font-variant-numeric: tabular-nums;
@@ -827,7 +834,7 @@ dd {
 }
 .reading-status {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 .tone-attention .reading-status {
@@ -857,7 +864,7 @@ dd {
   color: var(--muted);
 }
 .severity {
-  font-weight: 600;
+  font-weight: 500;
 }
 .severity-major {
   color: var(--red);
@@ -876,7 +883,7 @@ figure:first-child {
 figcaption {
   margin-bottom: 8px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text);
 }
 .chart {

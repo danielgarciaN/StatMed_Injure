@@ -1,0 +1,172 @@
+"""Features de monitorización: métricas derivadas estables por jugadora-día.
+
+Regla de oro (anti-leakage): **la fila del día t solo usa datos de días <= t**.
+- Las ventanas de carga terminan en t (incluido): al cierre del día ya se conoce.
+- La referencia individual ("lo habitual") usa solo días ANTERIORES a t, para que el
+  valor de hoy no se compare consigo mismo.
+- Nada se calcula con el histórico completo de la jugadora.
+
+El Gold tiene una fila por día natural y jugadora dentro de su periodo observado, así
+que una ventana de N filas equivale a N días.
+"""
+
+import numpy as np
+import pandas as pd
+
+from src.utils.config import WELLNESS_VARS
+
+# --- Parámetros de las ventanas (documentados en docs/methodology/features.md) -----
+ACUTE_DAYS = 7
+CHRONIC_DAYS = 28
+CHRONIC_LONG_DAYS = 42
+BASELINE_DAYS = 28  # ventana de la referencia individual de bienestar
+BASELINE_MIN_REPORTS = 10  # con menos reportes no hay "referencia suficiente"
+RECENT_MIN_REPORTS = 3  # mínimo para la media de los últimos 7 días
+LOAD_BASELINE_DAYS = 84  # semanas previas con las que se compara la carga semanal
+LOAD_BASELINE_MIN_DAYS = 28
+# Suelo de la desviación personal: evita que una jugadora que siempre marca lo mismo
+# dispare cambios enormes por moverse un punto.
+STD_FLOOR = {
+    "fatigue": 0.5,
+    "mood": 0.5,
+    "sleep_quality": 0.5,
+    "soreness": 0.5,
+    "stress": 0.5,
+    "readiness": 1.0,
+    "sleep_duration_h": 0.75,
+}
+LOAD_STD_FLOOR_SHARE = 0.15  # suelo = 15 % de su carga semanal habitual
+
+
+def _rolling(series: pd.Series, keys: pd.Series, window: int, min_periods: int, how: str):
+    rolled = series.groupby(keys, sort=False).rolling(window, min_periods=min_periods)
+    result = getattr(rolled, how)()
+    return result.reset_index(level=0, drop=True)
+
+
+def _days_since(flag: pd.Series, dates: pd.Series, keys: pd.Series) -> pd.Series:
+    """Días desde la última fecha con flag verdadero estrictamente anterior a hoy."""
+    last = dates.where(flag).groupby(keys, sort=False).shift(1)
+    last = last.groupby(keys, sort=False).ffill()
+    return (dates - last).dt.days
+
+
+def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
+    days = player_days.sort_values(["player_id", "date"]).reset_index(drop=True)
+    keys = days["player_id"]
+    out = days[["player_id", "team_id", "date"]].copy()
+    out["days_observed"] = days.groupby("player_id", sort=False).cumcount() + 1
+
+    # ---- Carga (ventanas que terminan hoy) --------------------------------------
+    load = days["daily_load"]
+    out["load_7d_sum"] = _rolling(load, keys, ACUTE_DAYS, ACUTE_DAYS, "sum")
+    out["load_28d_sum"] = _rolling(load, keys, CHRONIC_DAYS, CHRONIC_DAYS, "sum")
+    out["atl_7d"] = _rolling(load, keys, ACUTE_DAYS, ACUTE_DAYS, "mean")
+    out["ctl_28d"] = _rolling(load, keys, CHRONIC_DAYS, CHRONIC_DAYS, "mean")
+    out["ctl_42d"] = _rolling(load, keys, CHRONIC_LONG_DAYS, CHRONIC_LONG_DAYS, "mean")
+    out["acwr"] = (out["atl_7d"] / out["ctl_28d"]).where(out["ctl_28d"] > 0)
+    # Desviación poblacional (ddof=0), igual que el dataset.
+    std_7d = (
+        load.groupby(keys, sort=False)
+        .rolling(ACUTE_DAYS, min_periods=ACUTE_DAYS)
+        .std(ddof=0)
+        .reset_index(level=0, drop=True)
+    )
+    out["monotony_7d"] = (out["atl_7d"] / std_7d).where(std_7d > 0)
+    out["strain_7d"] = out["load_7d_sum"] * out["monotony_7d"]
+    sessions = days["n_sessions"].astype(float)
+    out["sessions_7d"] = _rolling(sessions, keys, ACUTE_DAYS, ACUTE_DAYS, "sum")
+    out["minutes_7d"] = _rolling(days["session_minutes"], keys, ACUTE_DAYS, ACUTE_DAYS, "sum")
+    out["rpe_mean_7d"] = (out["load_7d_sum"] / out["minutes_7d"]).where(out["minutes_7d"] > 0)
+    has_session = days["has_session"].astype(bool)
+    since_session = _days_since(has_session, days["date"], keys)
+    out["days_since_last_session"] = since_session.where(~has_session, 0)
+
+    # Referencia individual de carga semanal: sus semanas previas (sin solaparse con
+    # la semana actual: se desplaza 7 días).
+    previous_weeks = out["load_7d_sum"].groupby(keys, sort=False).shift(ACUTE_DAYS)
+    out["load_7d_usual"] = _rolling(
+        previous_weeks, keys, LOAD_BASELINE_DAYS, LOAD_BASELINE_MIN_DAYS, "mean"
+    )
+    load_std = _rolling(previous_weeks, keys, LOAD_BASELINE_DAYS, LOAD_BASELINE_MIN_DAYS, "std")
+    out["load_7d_usual_std"] = np.maximum(load_std, LOAD_STD_FLOOR_SHARE * out["load_7d_usual"])
+    out["load_7d_z"] = (
+        (out["load_7d_sum"] - out["load_7d_usual"]) / out["load_7d_usual_std"]
+    ).where(out["load_7d_usual_std"] > 0)
+
+    # ---- Bienestar ---------------------------------------------------------------
+    for variable in WELLNESS_VARS:
+        value = days[variable]
+        previous = value.groupby(keys, sort=False).shift(1)  # excluye hoy
+        usual = _rolling(previous, keys, BASELINE_DAYS, BASELINE_MIN_REPORTS, "mean")
+        spread = _rolling(previous, keys, BASELINE_DAYS, BASELINE_MIN_REPORTS, "std")
+        spread = np.maximum(spread, STD_FLOOR[variable])
+        out[f"{variable}_usual"] = usual
+        out[f"{variable}_usual_std"] = spread
+        out[f"{variable}_z"] = (value - usual) / spread
+        out[f"{variable}_7d_mean"] = _rolling(value, keys, ACUTE_DAYS, RECENT_MIN_REPORTS, "mean")
+
+    # ---- Adherencia al cuestionario ------------------------------------------------
+    reported = days["wellness_reported"].astype(float)
+    out["wellness_missing_7d"] = 1 - _rolling(reported, keys, ACUTE_DAYS, ACUTE_DAYS, "mean")
+    out["wellness_reports_28d"] = _rolling(reported, keys, CHRONIC_DAYS, 1, "sum")
+
+    # ---- Historial de lesiones (solo lo ocurrido ANTES de hoy) -----------------------
+    onset = days["injury_onset"].astype(int)
+    out["past_injury_count"] = (
+        onset.groupby(keys, sort=False).cumsum() - onset
+    )  # episodios iniciados antes de hoy
+    in_episode = days["in_injury_episode"].astype(bool)
+    out["days_since_last_injury"] = _days_since(in_episode, days["date"], keys)
+    previous_episode_day = in_episode.astype(float).groupby(keys, sort=False).shift(1)
+    out["injury_days_28d"] = _rolling(previous_episode_day, keys, CHRONIC_DAYS, 1, "sum").fillna(0)
+    return out
+
+
+FEATURE_GROUPS = {
+    "carga": [
+        "load_7d_sum",
+        "load_28d_sum",
+        "atl_7d",
+        "ctl_28d",
+        "ctl_42d",
+        "acwr",
+        "monotony_7d",
+        "strain_7d",
+        "sessions_7d",
+        "minutes_7d",
+        "rpe_mean_7d",
+        "days_since_last_session",
+        "load_7d_usual",
+        "load_7d_usual_std",
+        "load_7d_z",
+    ],
+    "bienestar": [
+        f"{variable}_{suffix}"
+        for variable in WELLNESS_VARS
+        for suffix in ("usual", "usual_std", "z", "7d_mean")
+    ],
+    "adherencia": ["wellness_missing_7d", "wellness_reports_28d"],
+    "historial": ["past_injury_count", "days_since_last_injury", "injury_days_28d"],
+}
+FEATURE_COLUMNS = [name for group in FEATURE_GROUPS.values() for name in group]
+
+
+def team_reference_bands(features: pd.DataFrame) -> dict:
+    """Zonas de referencia de carga de cada equipo: P75 ("alta") y P90 ("muy alta").
+
+    Son contexto para planificar la carga, NO un umbral de riesgo: en SoccerMon la carga
+    alta no se asocia a más molestias (docs/methodology/umbrales_fisio.md). Se calculan
+    con toda la temporada observada del equipo, como haría un club con su histórico.
+    """
+    out: dict = {}
+    for team, group in features.groupby("team_id"):
+        out[str(team)] = {
+            metric: {
+                "p75": round(float(group[metric].quantile(0.75)), 2),
+                "p90": round(float(group[metric].quantile(0.90)), 2),
+            }
+            for metric in ("load_7d_sum", "acwr", "monotony_7d")
+            if group[metric].notna().any()
+        }
+    return out

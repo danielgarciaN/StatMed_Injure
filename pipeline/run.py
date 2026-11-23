@@ -1,0 +1,103 @@
+"""Orquestación del pipeline en un solo comando.
+
+    python -m pipeline.run                # zip real: data/raw/subjective.zip
+    python -m pipeline.run --sample       # muestra versionada en data/samples/
+    python -m pipeline.run --load         # además carga el resultado en Supabase
+
+Pasos: bronze -> silver -> gold -> features -> signals/alerts -> (load).
+Cada capa se guarda en ``data/<capa>/`` como Parquet. El paso de modelado es
+independiente (``python -m src.models.train``) porque es un experimento, no producto.
+"""
+
+import argparse
+import json
+import os
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pandas as pd
+
+from src.alerts.build import build_alerts, explain_signals
+from src.cleaning.silver import build_silver
+from src.features.monitoring_features import build_features, team_reference_bands
+from src.ingestion.bronze import ingest
+from src.monitoring.config import RULES_VERSION, product_catalog
+from src.monitoring.signals import build_signals
+from src.transformation.gold import build_gold, data_dictionary
+from src.utils.config import DATA_DIR, RAW_ZIP, SAMPLE_DIR, SOURCE, layer_dir
+
+PIPELINE_VERSION = "1.0.0"
+
+
+def _save(tables: dict[str, pd.DataFrame], folder: Path) -> dict[str, int]:
+    for name, frame in tables.items():
+        frame.to_parquet(folder / f"{name}.parquet", index=False)
+    return {name: len(frame) for name, frame in tables.items()}
+
+
+def run(source: Path, data_dir: Path = DATA_DIR) -> dict:
+    started = datetime.now(UTC)
+    summary: dict = {
+        "pipeline_version": PIPELINE_VERSION,
+        "rules_version": RULES_VERSION,
+        "started_at": started.isoformat(timespec="seconds"),
+        "source": source.name,
+    }
+
+    manifest = ingest(source, layer_dir("bronze", data_dir))
+    summary["bronze_files"] = len(manifest["files"])
+
+    silver, quality = build_silver(layer_dir("bronze", data_dir))
+    silver_dir = layer_dir("silver", data_dir)
+    summary["silver"] = _save(silver, silver_dir)
+    (silver_dir / "quality_report.json").write_text(
+        json.dumps(quality, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+    gold = build_gold(silver)
+    gold_dir = layer_dir("gold", data_dir)
+    summary["gold"] = _save(gold, gold_dir)
+    data_dictionary().to_csv(gold_dir / "data_dictionary.csv", index=False)
+
+    features = build_features(gold["player_days"])
+    signals = explain_signals(build_signals(gold["player_days"], features))
+    alerts = build_alerts(signals, gold["player_days"], features, gold["players"])
+    monitoring_dir = layer_dir("monitoring", data_dir)
+    summary["monitoring"] = _save(
+        {"player_features": features, "signals": signals, "alerts": alerts}, monitoring_dir
+    )
+
+    summary["catalog"] = {**product_catalog(), "team_references": team_reference_bands(features)}
+    summary["source_info"] = {**SOURCE, "bronze_manifest_ingested_at": manifest["ingested_at"]}
+    summary["finished_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    (data_dir / "pipeline_run.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Pipeline StatMed Injury (SoccerMon)")
+    parser.add_argument("--sample", action="store_true", help="Usa la muestra de data/samples")
+    parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
+    parser.add_argument("--load", action="store_true", help="Carga el resultado en Postgres")
+    args = parser.parse_args()
+
+    source = SAMPLE_DIR if args.sample else RAW_ZIP
+    if not source.exists():
+        parser.error(f"No existe {source}. Consulta data/README.md para obtener los datos.")
+    summary = run(source, args.data_dir)
+    if args.load:
+        from dotenv import load_dotenv
+
+        from src.storage.postgres import load_all
+        from src.utils.config import ROOT
+
+        load_dotenv(ROOT / ".env")
+        dsn = os.getenv("PIPELINE_DATABASE_URL") or os.getenv("DATABASE_URL")
+        if not dsn:
+            parser.error("Falta PIPELINE_DATABASE_URL (o DATABASE_URL) en .env")
+        summary["loaded"] = load_all(args.data_dir, dsn, summary)
+    print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()

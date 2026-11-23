@@ -1,0 +1,1146 @@
+{
+  "created_at": "2026-11-16T17:35:31+00:00",
+  "target": "injury_onset_next_7",
+  "horizon_days": 7,
+  "features": [
+    {
+      "name": "daily_load",
+      "label": "Carga del día"
+    },
+    {
+      "name": "load_7d_sum",
+      "label": "Carga semanal"
+    },
+    {
+      "name": "ctl_28d",
+      "label": "Carga media 4 semanas"
+    },
+    {
+      "name": "acwr",
+      "label": "Relación carga reciente/habitual"
+    },
+    {
+      "name": "monotony_7d",
+      "label": "Monotonía de la carga"
+    },
+    {
+      "name": "load_7d_z",
+      "label": "Carga semanal frente a lo habitual"
+    },
+    {
+      "name": "sessions_7d",
+      "label": "Sesiones en 7 días"
+    },
+    {
+      "name": "days_since_last_session",
+      "label": "Días desde la última sesión"
+    },
+    {
+      "name": "fatigue_7d_mean",
+      "label": "Fatiga (media 7 días)"
+    },
+    {
+      "name": "soreness_7d_mean",
+      "label": "Dolor muscular (media 7 días)"
+    },
+    {
+      "name": "readiness_7d_mean",
+      "label": "Disposición (media 7 días)"
+    },
+    {
+      "name": "sleep_quality_7d_mean",
+      "label": "Calidad del sueño (media 7 días)"
+    },
+    {
+      "name": "sleep_duration_h_7d_mean",
+      "label": "Horas de sueño (media 7 días)"
+    },
+    {
+      "name": "stress_7d_mean",
+      "label": "Estrés (media 7 días)"
+    },
+    {
+      "name": "mood_7d_mean",
+      "label": "Ánimo (media 7 días)"
+    },
+    {
+      "name": "fatigue_z",
+      "label": "Fatiga frente a lo habitual"
+    },
+    {
+      "name": "soreness_z",
+      "label": "Dolor muscular frente a lo habitual"
+    },
+    {
+      "name": "readiness_z",
+      "label": "Disposición frente a lo habitual"
+    },
+    {
+      "name": "wellness_missing_7d",
+      "label": "Cuestionarios sin responder (7 días)"
+    },
+    {
+      "name": "past_injury_count",
+      "label": "Episodios previos"
+    },
+    {
+      "name": "days_since_last_injury",
+      "label": "Días desde la última molestia"
+    },
+    {
+      "name": "injury_days_28d",
+      "label": "Días con molestia en 4 semanas"
+    }
+  ],
+  "candidates": [
+    "baseline_prevalencia",
+    "baseline_lesion_reciente",
+    "baseline_regla_monitorizacion",
+    "baseline_carga_acwr",
+    "regresion_logistica",
+    "random_forest",
+    "gradient_boosting"
+  ],
+  "schemes": {
+    "rolling_origin": "Temporal (origen móvil, 3 semestres)",
+    "leave_one_player_out": "Por jugadora (leave-one-player-out)"
+  },
+  "top_share": 0.1,
+  "primary": {
+    "dataset": {
+      "rows": 23572,
+      "positives": 210,
+      "prevalence": 0.008908874936365179,
+      "players": 50,
+      "players_with_positives": 10,
+      "positives_by_team": {
+        "A": 203,
+        "B": 7
+      },
+      "date_range": [
+        "2020-02-06",
+        "2021-12-24"
+      ]
+    },
+    "rolling_origin": {
+      "metrics": {
+        "baseline_prevalencia": {
+          "n": 20623,
+          "positives": 133,
+          "prevalence": 0.00644911021674829,
+          "pr_auc": 0.008702833101961786,
+          "roc_auc": 0.5888880326731911,
+          "brier": 0.006557954135703545,
+          "precision_top": 0.030552861299709022,
+          "recall_top": 0.47368421052631576,
+          "f1_top": 0.057403189066059235,
+          "lift_top": 4.737531267548114,
+          "cost_per_1000": 130.87329680453863
+        },
+        "baseline_lesion_reciente": {
+          "n": 20623,
+          "positives": 133,
+          "prevalence": 0.00644911021674829,
+          "pr_auc": 0.06214906221975829,
+          "roc_auc": 0.8556981766275131,
+          "brier": null,
+          "precision_top": 0.03394762366634336,
+          "recall_top": 0.5263157894736842,
+          "f1_top": 0.06378132118451026,
+          "lift_top": 5.263923630609016,
+          "cost_per_1000": 127.13960141589487
+        },
+        "baseline_regla_monitorizacion": {
+          "n": 20623,
+          "positives": 133,
+          "prevalence": 0.00644911021674829,
+          "pr_auc": 0.006452542075991966,
+          "roc_auc": 0.4761403875721514,
+          "brier": null,
+          "precision_top": 0.006789524733268671,
+          "recall_top": 0.10526315789473684,
+          "f1_top": 0.01275626423690205,
+          "lift_top": 1.052784726121803,
+          "cost_per_1000": 157.00916452504487
+        },
+        "baseline_carga_acwr": {
+          "n": 20623,
+          "positives": 133,
+          "prevalence": 0.00644911021674829,
+          "pr_auc": 0.005832962099521,
+          "roc_auc": 0.48587886260306695,
+          "brier": null,
+          "precision_top": 0.001454898157129001,
+          "recall_top": 0.022556390977443608,
+          "f1_top": 0.002733485193621868,
+          "lift_top": 0.22559672702610067,
+          "cost_per_1000": 162.87640013577075
+        },
+        "regresion_logistica": {
+          "n": 20623,
+          "positives": 133,
+          "prevalence": 0.00644911021674829,
+          "pr_auc": 0.06806724781585957,
+          "roc_auc": 0.8351445964838891,
+          "brier": 0.06111795699060754,
+          "precision_top": 0.03540252182347236,
+          "recall_top": 0.5488721804511278,
+          "f1_top": 0.06651480637813212,
+          "lift_top": 5.489520357635117,
+          "cost_per_1000": 125.53944624933327
+        },
+        "random_forest": {
+          "n": 20623,
+          "positives": 133,
+          "prevalence": 0.00644911021674829,
+          "pr_auc": 0.05089558060135669,
+          "roc_auc": 0.8254789609455557,
+          "brier": 0.023325382566421086,
+          "precision_top": 0.030552861299709022,
+          "recall_top": 0.47368421052631576,
+          "f1_top": 0.057403189066059235,
+          "lift_top": 4.737531267548114,
+          "cost_per_1000": 130.87329680453863
+        },
+        "gradient_boosting": {
+          "n": 20623,
+          "positives": 133,
+          "prevalence": 0.00644911021674829,
+          "pr_auc": 0.031184703409993755,
+          "roc_auc": 0.710755842754764,
+          "brier": 0.025400349826235142,
+          "precision_top": 0.02376333656644035,
+          "recall_top": 0.3684210526315789,
+          "f1_top": 0.04464692482915717,
+          "lift_top": 3.684746541426311,
+          "cost_per_1000": 138.3406875818261
+        }
+      },
+      "best_baseline": "baseline_lesion_reciente",
+      "per_fold": {
+        "test hasta 2020-12-31": {
+          "baseline_prevalencia": {
+            "n": 6655,
+            "positives": 70,
+            "pr_auc": 0.010518407212622089,
+            "roc_auc": 0.5
+          },
+          "baseline_lesion_reciente": {
+            "n": 6655,
+            "positives": 70,
+            "pr_auc": 0.1147390028782776,
+            "roc_auc": 0.8899869834038399
+          },
+          "baseline_regla_monitorizacion": {
+            "n": 6655,
+            "positives": 70,
+            "pr_auc": 0.009780097496618517,
+            "roc_auc": 0.4461394945221824
+          },
+          "baseline_carga_acwr": {
+            "n": 6655,
+            "positives": 70,
+            "pr_auc": 0.00951856121850548,
+            "roc_auc": 0.4674259681093394
+          },
+          "regresion_logistica": {
+            "n": 6655,
+            "positives": 70,
+            "pr_auc": 0.11967490498774175,
+            "roc_auc": 0.8930122572947174
+          },
+          "random_forest": {
+            "n": 6655,
+            "positives": 70,
+            "pr_auc": 0.07035620867912895,
+            "roc_auc": 0.8481115088404383
+          },
+          "gradient_boosting": {
+            "n": 6655,
+            "positives": 70,
+            "pr_auc": 0.05623548580787344,
+            "roc_auc": 0.7898980366634126
+          }
+        },
+        "test hasta 2021-06-30": {
+          "baseline_prevalencia": {
+            "n": 7383,
+            "positives": 28,
+            "pr_auc": 0.0037924962752268723,
+            "roc_auc": 0.5
+          },
+          "baseline_lesion_reciente": {
+            "n": 7383,
+            "positives": 28,
+            "pr_auc": 0.07383730520356384,
+            "roc_auc": 0.8796834029328932
+          },
+          "baseline_regla_monitorizacion": {
+            "n": 7383,
+            "positives": 28,
+            "pr_auc": 0.010859953458344201,
+            "roc_auc": 0.6056836942798873
+          },
+          "baseline_carga_acwr": {
+            "n": 7383,
+            "positives": 28,
+            "pr_auc": 0.002885459995351939,
+            "roc_auc": 0.3659900942021948
+          },
+          "regresion_logistica": {
+            "n": 7383,
+            "positives": 28,
+            "pr_auc": 0.08301704006431908,
+            "roc_auc": 0.7629697970282606
+          },
+          "random_forest": {
+            "n": 7383,
+            "positives": 28,
+            "pr_auc": 0.16354639480347943,
+            "roc_auc": 0.8485141303292222
+          },
+          "gradient_boosting": {
+            "n": 7383,
+            "positives": 28,
+            "pr_auc": 0.21683859428239366,
+            "roc_auc": 0.7689594056521316
+          }
+        },
+        "test hasta 2021-12-31": {
+          "baseline_prevalencia": {
+            "n": 6585,
+            "positives": 35,
+            "pr_auc": 0.005315110098709187,
+            "roc_auc": 0.5
+          },
+          "baseline_lesion_reciente": {
+            "n": 6585,
+            "positives": 35,
+            "pr_auc": 0.020690281377933967,
+            "roc_auc": 0.7933587786259542
+          },
+          "baseline_regla_monitorizacion": {
+            "n": 6585,
+            "positives": 35,
+            "pr_auc": 0.004950840839089919,
+            "roc_auc": 0.43525845147219194
+          },
+          "baseline_carga_acwr": {
+            "n": 6585,
+            "positives": 35,
+            "pr_auc": 0.006617513675204531,
+            "roc_auc": 0.6132519083969467
+          },
+          "regresion_logistica": {
+            "n": 6585,
+            "positives": 35,
+            "pr_auc": 0.013323645357093745,
+            "roc_auc": 0.7589443838604144
+          },
+          "random_forest": {
+            "n": 6585,
+            "positives": 35,
+            "pr_auc": 0.012525072694414174,
+            "roc_auc": 0.7279105779716467
+          },
+          "gradient_boosting": {
+            "n": 6585,
+            "positives": 35,
+            "pr_auc": 0.010111097105013822,
+            "roc_auc": 0.5918189749182116
+          }
+        }
+      },
+      "bootstrap": {
+        "baseline_prevalencia": {
+          "pr_auc_ci95": [
+            0.0022712444711064338,
+            0.022164625787223027
+          ],
+          "diff_vs_reference_ci95": [
+            -0.14025717801513773,
+            -0.006434001718799857
+          ],
+          "share_boot_better_than_reference": 0.002
+        },
+        "baseline_lesion_reciente": {
+          "pr_auc_ci95": [
+            0.009371166805914212,
+            0.1556141893482268
+          ],
+          "diff_vs_reference_ci95": [
+            0.0,
+            0.0
+          ],
+          "share_boot_better_than_reference": 0.0
+        },
+        "baseline_regla_monitorizacion": {
+          "pr_auc_ci95": [
+            0.0022033464796879032,
+            0.012564788682674221
+          ],
+          "diff_vs_reference_ci95": [
+            -0.1498558777241726,
+            -0.0031378545633474215
+          ],
+          "share_boot_better_than_reference": 0.006
+        },
+        "baseline_carga_acwr": {
+          "pr_auc_ci95": [
+            0.0018188088618616986,
+            0.011186235983634198
+          ],
+          "diff_vs_reference_ci95": [
+            -0.15015342405151444,
+            -0.006332476653880048
+          ],
+          "share_boot_better_than_reference": 0.0
+        },
+        "regresion_logistica": {
+          "pr_auc_ci95": [
+            0.0058595144602918755,
+            0.19785071285855862
+          ],
+          "diff_vs_reference_ci95": [
+            -0.013216310032885726,
+            0.062319101711566544
+          ],
+          "share_boot_better_than_reference": 0.786
+        },
+        "random_forest": {
+          "pr_auc_ci95": [
+            0.007206573134111848,
+            0.14182774571978302
+          ],
+          "diff_vs_reference_ci95": [
+            -0.038699290527083964,
+            0.0500004015589642
+          ],
+          "share_boot_better_than_reference": 0.278
+        },
+        "gradient_boosting": {
+          "pr_auc_ci95": [
+            0.006176018994555799,
+            0.106701706860421
+          ],
+          "diff_vs_reference_ci95": [
+            -0.10491734604790541,
+            0.037418739112105526
+          ],
+          "share_boot_better_than_reference": 0.242
+        }
+      }
+    },
+    "leave_one_player_out": {
+      "metrics": {
+        "baseline_prevalencia": {
+          "n": 23572,
+          "positives": 210,
+          "prevalence": 0.008908874936365179,
+          "pr_auc": 0.005300848205371686,
+          "roc_auc": 0.07084296435807436,
+          "brier": 0.00885071009027941,
+          "precision_top": 0.0,
+          "recall_top": 0.0,
+          "f1_top": 0.0,
+          "lift_top": 0.0,
+          "cost_per_1000": 189.08026472085524
+        },
+        "baseline_lesion_reciente": {
+          "n": 23572,
+          "positives": 210,
+          "prevalence": 0.008908874936365179,
+          "pr_auc": 0.10431279628782647,
+          "roc_auc": 0.8332510874395131,
+          "brier": null,
+          "precision_top": 0.05345778532032244,
+          "recall_top": 0.6,
+          "f1_top": 0.09816906895208413,
+          "lift_top": 6.0005091217649555,
+          "cost_per_1000": 130.28169014084506
+        },
+        "baseline_regla_monitorizacion": {
+          "n": 23572,
+          "positives": 210,
+          "prevalence": 0.008908874936365179,
+          "pr_auc": 0.009303831653552433,
+          "roc_auc": 0.4948462297340819,
+          "brier": null,
+          "precision_top": 0.013576580398812049,
+          "recall_top": 0.1523809523809524,
+          "f1_top": 0.024931827035449945,
+          "lift_top": 1.5239388245752268,
+          "cost_per_1000": 174.1472933989479
+        },
+        "baseline_carga_acwr": {
+          "n": 23572,
+          "positives": 210,
+          "prevalence": 0.008908874936365179,
+          "pr_auc": 0.009294196068868254,
+          "roc_auc": 0.49486059983448905,
+          "brier": null,
+          "precision_top": 0.00848536274925753,
+          "recall_top": 0.09523809523809523,
+          "f1_top": 0.015582391897156213,
+          "lift_top": 0.9524617653595168,
+          "cost_per_1000": 179.74715764466316
+        },
+        "regresion_logistica": {
+          "n": 23572,
+          "positives": 210,
+          "prevalence": 0.008908874936365179,
+          "pr_auc": 0.12938659880509246,
+          "roc_auc": 0.8610011781444021,
+          "brier": 0.10286439175677585,
+          "precision_top": 0.048366567670767927,
+          "recall_top": 0.5428571428571428,
+          "f1_top": 0.08881963381379042,
+          "lift_top": 5.429032062549246,
+          "cost_per_1000": 135.88155438656034
+        },
+        "random_forest": {
+          "n": 23572,
+          "positives": 210,
+          "prevalence": 0.008908874936365179,
+          "pr_auc": 0.06046931015677864,
+          "roc_auc": 0.8156389496985337,
+          "brier": 0.01862596533047887,
+          "precision_top": 0.044548154433602036,
+          "recall_top": 0.5,
+          "f1_top": 0.08180755746007012,
+          "lift_top": 5.000424268137463,
+          "cost_per_1000": 140.08145257084678
+        },
+        "gradient_boosting": {
+          "n": 23572,
+          "positives": 210,
+          "prevalence": 0.008908874936365179,
+          "pr_auc": 0.06072408658622635,
+          "roc_auc": 0.7197866091047325,
+          "brier": 0.03880910905141285,
+          "precision_top": 0.034789987271955876,
+          "recall_top": 0.3904761904761905,
+          "f1_top": 0.06388780677834048,
+          "lift_top": 3.9050932379740186,
+          "cost_per_1000": 150.81452570846767
+        }
+      },
+      "best_baseline": "baseline_lesion_reciente",
+      "bootstrap": {
+        "baseline_prevalencia": {
+          "pr_auc_ci95": [
+            0.00211416332615904,
+            0.010618873948364964
+          ],
+          "diff_vs_reference_ci95": [
+            -0.15094362174252662,
+            -0.03692826280211589
+          ],
+          "share_boot_better_than_reference": 0.0
+        },
+        "baseline_lesion_reciente": {
+          "pr_auc_ci95": [
+            0.04021227272188526,
+            0.15857937964379304
+          ],
+          "diff_vs_reference_ci95": [
+            0.0,
+            0.0
+          ],
+          "share_boot_better_than_reference": 0.0
+        },
+        "baseline_regla_monitorizacion": {
+          "pr_auc_ci95": [
+            0.003412553436131203,
+            0.01695271645555244
+          ],
+          "diff_vs_reference_ci95": [
+            -0.14699806201081073,
+            -0.032461245700979954
+          ],
+          "share_boot_better_than_reference": 0.0
+        },
+        "baseline_carga_acwr": {
+          "pr_auc_ci95": [
+            0.0029931424110692844,
+            0.021557026135167714
+          ],
+          "diff_vs_reference_ci95": [
+            -0.14663110322363598,
+            -0.03610967803086179
+          ],
+          "share_boot_better_than_reference": 0.0
+        },
+        "regresion_logistica": {
+          "pr_auc_ci95": [
+            0.03609701157265452,
+            0.2143056436729051
+          ],
+          "diff_vs_reference_ci95": [
+            -0.03556057098791614,
+            0.10760422696797367
+          ],
+          "share_boot_better_than_reference": 0.811
+        },
+        "random_forest": {
+          "pr_auc_ci95": [
+            0.023364356549279684,
+            0.11407983995388102
+          ],
+          "diff_vs_reference_ci95": [
+            -0.0746140600453441,
+            0.004944782233738152
+          ],
+          "share_boot_better_than_reference": 0.06
+        },
+        "gradient_boosting": {
+          "pr_auc_ci95": [
+            0.021914407821005503,
+            0.13387474795900903
+          ],
+          "diff_vs_reference_ci95": [
+            -0.09328313768798052,
+            0.038060183267019786
+          ],
+          "share_boot_better_than_reference": 0.149
+        }
+      }
+    }
+  },
+  "other_horizons": {
+    "k1": {
+      "dataset": {
+        "rows": 23872,
+        "positives": 30,
+        "prevalence": 0.0012567024128686327,
+        "players": 50,
+        "players_with_positives": 10,
+        "positives_by_team": {
+          "A": 29,
+          "B": 1
+        },
+        "date_range": [
+          "2020-02-06",
+          "2021-12-30"
+        ]
+      },
+      "rolling_origin": {
+        "baseline_prevalencia": {
+          "pr_auc": 0.0012396062637851115,
+          "roc_auc": 0.5922789896670493,
+          "recall_top": 0.47368421052631576
+        },
+        "baseline_lesion_reciente": {
+          "pr_auc": 0.008240760313500895,
+          "roc_auc": 0.852170070699136,
+          "recall_top": 0.5263157894736842
+        },
+        "baseline_regla_monitorizacion": {
+          "pr_auc": 0.0008708015770469148,
+          "roc_auc": 0.46695419662819504,
+          "recall_top": 0.05263157894736842
+        },
+        "baseline_carga_acwr": {
+          "pr_auc": 0.0010370039088057677,
+          "roc_auc": 0.507796291820251,
+          "recall_top": 0.05263157894736842
+        },
+        "regresion_logistica": {
+          "pr_auc": 0.013044552400063907,
+          "roc_auc": 0.6684089673092031,
+          "recall_top": 0.3157894736842105
+        },
+        "random_forest": {
+          "pr_auc": 0.0049719228923343645,
+          "roc_auc": 0.7516881684693939,
+          "recall_top": 0.2631578947368421
+        },
+        "gradient_boosting": {
+          "pr_auc": 0.0030144858467297483,
+          "roc_auc": 0.5272234475396298,
+          "recall_top": 0.21052631578947367
+        }
+      },
+      "leave_one_player_out": {
+        "baseline_prevalencia": {
+          "pr_auc": 0.0007476991801671314,
+          "roc_auc": 0.07398009115566369,
+          "recall_top": 0.0
+        },
+        "baseline_lesion_reciente": {
+          "pr_auc": 0.012528586252044482,
+          "roc_auc": 0.8285917009199453,
+          "recall_top": 0.6
+        },
+        "baseline_regla_monitorizacion": {
+          "pr_auc": 0.0011771194695293313,
+          "roc_auc": 0.4639648519419512,
+          "recall_top": 0.06666666666666667
+        },
+        "baseline_carga_acwr": {
+          "pr_auc": 0.0015110283495614052,
+          "roc_auc": 0.4760373850068506,
+          "recall_top": 0.06666666666666667
+        },
+        "regresion_logistica": {
+          "pr_auc": 0.01201745136988702,
+          "roc_auc": 0.7200570421944468,
+          "recall_top": 0.4666666666666667
+        },
+        "random_forest": {
+          "pr_auc": 0.006365776471525632,
+          "roc_auc": 0.703079299835025,
+          "recall_top": 0.23333333333333334
+        },
+        "gradient_boosting": {
+          "pr_auc": 0.0036625422771542314,
+          "roc_auc": 0.6504837401783967,
+          "recall_top": 0.3333333333333333
+        }
+      }
+    },
+    "k3": {
+      "dataset": {
+        "rows": 23772,
+        "positives": 90,
+        "prevalence": 0.003785966683493185,
+        "players": 50,
+        "players_with_positives": 10,
+        "positives_by_team": {
+          "A": 87,
+          "B": 3
+        },
+        "date_range": [
+          "2020-02-06",
+          "2021-12-28"
+        ]
+      },
+      "rolling_origin": {
+        "baseline_prevalencia": {
+          "pr_auc": 0.003722440908241153,
+          "roc_auc": 0.5911636936895837,
+          "recall_top": 0.47368421052631576
+        },
+        "baseline_lesion_reciente": {
+          "pr_auc": 0.02424022626982313,
+          "roc_auc": 0.8533348202442927,
+          "recall_top": 0.5263157894736842
+        },
+        "baseline_regla_monitorizacion": {
+          "pr_auc": 0.0026106595225161367,
+          "roc_auc": 0.44729661001197973,
+          "recall_top": 0.05263157894736842
+        },
+        "baseline_carga_acwr": {
+          "pr_auc": 0.002503560955334384,
+          "roc_auc": 0.48342347731024565,
+          "recall_top": 0.05263157894736842
+        },
+        "regresion_logistica": {
+          "pr_auc": 0.017651354936302037,
+          "roc_auc": 0.7490558960243718,
+          "recall_top": 0.47368421052631576
+        },
+        "random_forest": {
+          "pr_auc": 0.01928363260774002,
+          "roc_auc": 0.800000760352195,
+          "recall_top": 0.40350877192982454
+        },
+        "gradient_boosting": {
+          "pr_auc": 0.018959143041660912,
+          "roc_auc": 0.6598674283705991,
+          "recall_top": 0.3333333333333333
+        }
+      },
+      "leave_one_player_out": {
+        "baseline_prevalencia": {
+          "pr_auc": 0.0022525815031884068,
+          "roc_auc": 0.07294851223151197,
+          "recall_top": 0.0
+        },
+        "baseline_lesion_reciente": {
+          "pr_auc": 0.03819992052681364,
+          "roc_auc": 0.8301074890446566,
+          "recall_top": 0.6
+        },
+        "baseline_regla_monitorizacion": {
+          "pr_auc": 0.0036340411756778258,
+          "roc_auc": 0.4585791834398371,
+          "recall_top": 0.1
+        },
+        "baseline_carga_acwr": {
+          "pr_auc": 0.0035591027986949936,
+          "roc_auc": 0.45888860738113335,
+          "recall_top": 0.07777777777777778
+        },
+        "regresion_logistica": {
+          "pr_auc": 0.04176819694638409,
+          "roc_auc": 0.7992859086601168,
+          "recall_top": 0.4777777777777778
+        },
+        "random_forest": {
+          "pr_auc": 0.015615123604328724,
+          "roc_auc": 0.7554387298370071,
+          "recall_top": 0.3888888888888889
+        },
+        "gradient_boosting": {
+          "pr_auc": 0.053061207026076536,
+          "roc_auc": 0.6310127710685096,
+          "recall_top": 0.26666666666666666
+        }
+      }
+    }
+  },
+  "sensitivity": {
+    "bienestar_con_1_dia_de_retraso": {
+      "rolling_origin": {
+        "regresion_logistica": 0.0707,
+        "random_forest": 0.0552,
+        "gradient_boosting": 0.0365
+      },
+      "leave_one_player_out": {
+        "regresion_logistica": 0.1252,
+        "random_forest": 0.0688,
+        "gradient_boosting": 0.0809
+      }
+    },
+    "sin_historial_de_molestias": {
+      "rolling_origin": {
+        "regresion_logistica": 0.0224,
+        "random_forest": 0.0182,
+        "gradient_boosting": 0.0186
+      },
+      "leave_one_player_out": {
+        "regresion_logistica": 0.0416,
+        "random_forest": 0.0247,
+        "gradient_boosting": 0.0325
+      }
+    },
+    "solo_historial_de_molestias": {
+      "rolling_origin": {
+        "regresion_logistica": 0.0674,
+        "random_forest": 0.0491,
+        "gradient_boosting": 0.032
+      },
+      "leave_one_player_out": {
+        "regresion_logistica": 0.1385,
+        "random_forest": 0.0817,
+        "gradient_boosting": 0.0795
+      }
+    }
+  },
+  "error_analysis": {
+    "rolling_origin": {
+      "baseline_lesion_reciente": {
+        "onsets_evaluated": 18,
+        "onsets_with_previous_flag": 10,
+        "false_alarm_days": 1990,
+        "false_alarm_share_top3_players": 0.4452261306532663
+      },
+      "baseline_regla_monitorizacion": {
+        "onsets_evaluated": 18,
+        "onsets_with_previous_flag": 2,
+        "false_alarm_days": 1258,
+        "false_alarm_share_top3_players": 0.15659777424483307
+      },
+      "regresion_logistica": {
+        "onsets_evaluated": 18,
+        "onsets_with_previous_flag": 15,
+        "false_alarm_days": 1990,
+        "false_alarm_share_top3_players": 0.3251256281407035
+      },
+      "random_forest": {
+        "onsets_evaluated": 18,
+        "onsets_with_previous_flag": 11,
+        "false_alarm_days": 2000,
+        "false_alarm_share_top3_players": 0.34299999999999997
+      },
+      "gradient_boosting": {
+        "onsets_evaluated": 18,
+        "onsets_with_previous_flag": 10,
+        "false_alarm_days": 2011,
+        "false_alarm_share_top3_players": 0.28443560417702635
+      }
+    },
+    "leave_one_player_out": {
+      "baseline_lesion_reciente": {
+        "onsets_evaluated": 26,
+        "onsets_with_previous_flag": 16,
+        "false_alarm_days": 2217,
+        "false_alarm_share_top3_players": 0.37663509246729815
+      },
+      "baseline_regla_monitorizacion": {
+        "onsets_evaluated": 26,
+        "onsets_with_previous_flag": 5,
+        "false_alarm_days": 1459,
+        "false_alarm_share_top3_players": 0.15147361206305687
+      },
+      "regresion_logistica": {
+        "onsets_evaluated": 26,
+        "onsets_with_previous_flag": 21,
+        "false_alarm_days": 2244,
+        "false_alarm_share_top3_players": 0.3841354723707665
+      },
+      "random_forest": {
+        "onsets_evaluated": 26,
+        "onsets_with_previous_flag": 18,
+        "false_alarm_days": 2253,
+        "false_alarm_share_top3_players": 0.2609853528628495
+      },
+      "gradient_boosting": {
+        "onsets_evaluated": 26,
+        "onsets_with_previous_flag": 16,
+        "false_alarm_days": 2275,
+        "false_alarm_share_top3_players": 0.2918681318681319
+      }
+    }
+  },
+  "explainability": {
+    "logistic_coefficients": [
+      {
+        "feature": "days_since_last_session",
+        "label": "Días desde la última sesión",
+        "coefficient": -3.328,
+        "direction": "baja la prioridad"
+      },
+      {
+        "feature": "acwr_missing",
+        "label": "Relación carga reciente/habitual: sin dato",
+        "coefficient": 1.537,
+        "direction": "sube la prioridad"
+      },
+      {
+        "feature": "monotony_7d_missing",
+        "label": "Monotonía de la carga: sin dato",
+        "coefficient": -1.398,
+        "direction": "baja la prioridad"
+      },
+      {
+        "feature": "sleep_quality_7d_mean",
+        "label": "Calidad del sueño (media 7 días)",
+        "coefficient": 1.291,
+        "direction": "sube la prioridad"
+      },
+      {
+        "feature": "days_since_last_injury_missing",
+        "label": "Días desde la última molestia: sin dato",
+        "coefficient": -1.01,
+        "direction": "baja la prioridad"
+      },
+      {
+        "feature": "monotony_7d",
+        "label": "Monotonía de la carga",
+        "coefficient": 0.716,
+        "direction": "sube la prioridad"
+      },
+      {
+        "feature": "load_7d_sum",
+        "label": "Carga semanal",
+        "coefficient": -0.661,
+        "direction": "baja la prioridad"
+      },
+      {
+        "feature": "sessions_7d",
+        "label": "Sesiones en 7 días",
+        "coefficient": -0.654,
+        "direction": "baja la prioridad"
+      },
+      {
+        "feature": "wellness_missing_7d",
+        "label": "Cuestionarios sin responder (7 días)",
+        "coefficient": 0.599,
+        "direction": "sube la prioridad"
+      },
+      {
+        "feature": "load_7d_z_missing",
+        "label": "Carga semanal frente a lo habitual: sin dato",
+        "coefficient": 0.561,
+        "direction": "sube la prioridad"
+      },
+      {
+        "feature": "ctl_28d",
+        "label": "Carga media 4 semanas",
+        "coefficient": -0.544,
+        "direction": "baja la prioridad"
+      },
+      {
+        "feature": "fatigue_7d_mean",
+        "label": "Fatiga (media 7 días)",
+        "coefficient": -0.509,
+        "direction": "baja la prioridad"
+      }
+    ],
+    "permutation_random_forest": [
+      {
+        "feature": "sleep_quality_7d_mean",
+        "label": "Calidad del sueño (media 7 días)",
+        "pr_auc_drop": 0.0023
+      },
+      {
+        "feature": "past_injury_count",
+        "label": "Episodios previos",
+        "pr_auc_drop": 0.0022
+      },
+      {
+        "feature": "days_since_last_session",
+        "label": "Días desde la última sesión",
+        "pr_auc_drop": 0.0021
+      },
+      {
+        "feature": "ctl_28d",
+        "label": "Carga media 4 semanas",
+        "pr_auc_drop": 0.0016
+      },
+      {
+        "feature": "acwr",
+        "label": "Relación carga reciente/habitual",
+        "pr_auc_drop": 0.0016
+      },
+      {
+        "feature": "load_7d_z",
+        "label": "Carga semanal frente a lo habitual",
+        "pr_auc_drop": 0.0012
+      },
+      {
+        "feature": "readiness_7d_mean",
+        "label": "Disposición (media 7 días)",
+        "pr_auc_drop": 0.0007
+      },
+      {
+        "feature": "fatigue_z",
+        "label": "Fatiga frente a lo habitual",
+        "pr_auc_drop": 0.0005
+      },
+      {
+        "feature": "wellness_missing_7d",
+        "label": "Cuestionarios sin responder (7 días)",
+        "pr_auc_drop": 0.0004
+      },
+      {
+        "feature": "sleep_duration_h_7d_mean",
+        "label": "Horas de sueño (media 7 días)",
+        "pr_auc_drop": 0.0003
+      }
+    ]
+  },
+  "selection_weights": {
+    "rendimiento": 0.4,
+    "explicabilidad": 0.3,
+    "coste_prediccion": 0.15,
+    "coste_reentrenamiento": 0.15
+  },
+  "selection_matrix": {
+    "baseline_prevalencia": {
+      "rendimiento": 1,
+      "explicabilidad": 4,
+      "coste_prediccion": 4,
+      "coste_reentrenamiento": 4,
+      "pr_auc_media": 0.007,
+      "total": 2.8
+    },
+    "baseline_lesion_reciente": {
+      "rendimiento": 3,
+      "explicabilidad": 4,
+      "coste_prediccion": 4,
+      "coste_reentrenamiento": 4,
+      "pr_auc_media": 0.0832,
+      "total": 3.6
+    },
+    "baseline_regla_monitorizacion": {
+      "rendimiento": 2,
+      "explicabilidad": 4,
+      "coste_prediccion": 4,
+      "coste_reentrenamiento": 4,
+      "pr_auc_media": 0.0079,
+      "total": 3.2
+    },
+    "baseline_carga_acwr": {
+      "rendimiento": 1,
+      "explicabilidad": 4,
+      "coste_prediccion": 4,
+      "coste_reentrenamiento": 4,
+      "pr_auc_media": 0.0076,
+      "total": 2.8
+    },
+    "regresion_logistica": {
+      "rendimiento": 4,
+      "explicabilidad": 3,
+      "coste_prediccion": 4,
+      "coste_reentrenamiento": 3,
+      "pr_auc_media": 0.0987,
+      "total": 3.55
+    },
+    "random_forest": {
+      "rendimiento": 3,
+      "explicabilidad": 2,
+      "coste_prediccion": 2,
+      "coste_reentrenamiento": 2,
+      "pr_auc_media": 0.0557,
+      "total": 2.4
+    },
+    "gradient_boosting": {
+      "rendimiento": 2,
+      "explicabilidad": 2,
+      "coste_prediccion": 3,
+      "coste_reentrenamiento": 2,
+      "pr_auc_media": 0.046,
+      "total": 2.15
+    }
+  },
+  "selected": "baseline_lesion_reciente",
+  "quality_gate": {
+    "verdicts": {
+      "regresion_logistica": {
+        "rolling_origin": {
+          "pr_auc": 0.06806724781585957,
+          "best_baseline": "baseline_lesion_reciente",
+          "best_baseline_pr_auc": 0.06214906221975829,
+          "diff_ci95_low": -0.013216310032885726,
+          "beats_baseline": false
+        },
+        "leave_one_player_out": {
+          "pr_auc": 0.12938659880509246,
+          "best_baseline": "baseline_lesion_reciente",
+          "best_baseline_pr_auc": 0.10431279628782647,
+          "diff_ci95_low": -0.03556057098791614,
+          "beats_baseline": false
+        }
+      },
+      "random_forest": {
+        "rolling_origin": {
+          "pr_auc": 0.05089558060135669,
+          "best_baseline": "baseline_lesion_reciente",
+          "best_baseline_pr_auc": 0.06214906221975829,
+          "diff_ci95_low": -0.038699290527083964,
+          "beats_baseline": false
+        },
+        "leave_one_player_out": {
+          "pr_auc": 0.06046931015677864,
+          "best_baseline": "baseline_lesion_reciente",
+          "best_baseline_pr_auc": 0.10431279628782647,
+          "diff_ci95_low": -0.0746140600453441,
+          "beats_baseline": false
+        }
+      },
+      "gradient_boosting": {
+        "rolling_origin": {
+          "pr_auc": 0.031184703409993755,
+          "best_baseline": "baseline_lesion_reciente",
+          "best_baseline_pr_auc": 0.06214906221975829,
+          "diff_ci95_low": -0.10491734604790541,
+          "beats_baseline": false
+        },
+        "leave_one_player_out": {
+          "pr_auc": 0.06072408658622635,
+          "best_baseline": "baseline_lesion_reciente",
+          "best_baseline_pr_auc": 0.10431279628782647,
+          "diff_ci95_low": -0.09328313768798052,
+          "beats_baseline": false
+        }
+      }
+    },
+    "models_passing": [],
+    "shown_in_product": false
+  },
+  "shown_in_product": false
+}

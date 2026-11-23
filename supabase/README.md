@@ -1,0 +1,19 @@
+# Supabase
+
+Proyecto: `statmed-injury` (región París). Esquema versionado en [`migrations/`](migrations/),
+en orden por fecha:
+
+| Migración | Qué hace |
+|---|---|
+| `20261116130000_initial_soccermon_schema.sql` | Tablas Gold, features, señales, alertas, ejecuciones; roles `statmed_api` (lectura) y `statmed_pipeline` (escritura); RLS |
+| `20261123180000_threshold_signals.sql` | Reglas v2: admite las señales `recent_complaint` y `readiness_low` |
+
+## Cómo aplicar y cargar
+
+1. Aplicar las migraciones pendientes (SQL editor de Supabase, `supabase db push` o el conector MCP).
+2. Cargar los datos del pipeline: `python -m pipeline.run --load` (usa `PIPELINE_DATABASE_URL`
+   de `.env`). La carga es idempotente: vacía y rellena las tablas derivadas; `pipeline_runs`
+   y `model_runs` guardan el historial.
+
+Si el proyecto está pausado (plan gratuito tras días sin uso), reactívalo desde el panel de
+Supabase antes de aplicar o cargar.

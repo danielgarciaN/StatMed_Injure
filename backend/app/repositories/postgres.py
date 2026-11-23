@@ -1,104 +1,144 @@
-from datetime import date, timedelta
-from typing import Any
+"""Repositorio Postgres (Supabase). SQL parametrizado; nunca se interpola texto del usuario."""
 
-from psycopg import Connection, sql
+from datetime import date
+
 from psycopg_pool import ConnectionPool
 
-from app.repositories.base import DATE_FIELDS, RESOURCES
+from app.repositories.base import Row
+
+# Mínimo de cuestionarios respondidos para considerar que un día "tiene datos".
+MIN_REPORTS_FOR_DEFAULT_DATE = 10
 
 
 class PostgresRepository:
-    def __init__(self, pool: ConnectionPool[Connection[dict[str, Any]]]):
+    def __init__(self, pool: ConnectionPool):
         self.pool = pool
 
-    def rows(
+    def _query(self, sql: str, params: dict | None = None) -> list[Row]:
+        with self.pool.connection() as connection:
+            return connection.execute(sql, params or {}).fetchall()
+
+    @staticmethod
+    def _scope(team_id: str | None, player_id: str | None, alias: str = "") -> str:
+        prefix = f"{alias}." if alias else ""
+        clauses = []
+        if team_id is not None:
+            clauses.append(f"{prefix}team_id = %(team_id)s")
+        if player_id is not None:
+            clauses.append(f"{prefix}player_id = %(player_id)s")
+        return "".join(f" and {clause}" for clause in clauses)
+
+    def teams(self) -> list[Row]:
+        return self._query(
+            """
+            select t.team_id, t.name, count(p.player_id) as players,
+                   min(p.first_date) as first_date, max(p.last_date) as last_date
+            from public.teams t join public.players p using (team_id)
+            group by t.team_id, t.name order by t.team_id
+            """
+        )
+
+    def players(self, team_id: str | None = None) -> list[Row]:
+        return self._query(
+            "select * from public.players where true"
+            + self._scope(team_id, None)
+            + " order by player_code",
+            {"team_id": team_id},
+        )
+
+    def player(self, player_id: str) -> Row | None:
+        rows = self._query(
+            "select * from public.players where player_id = %(player_id)s",
+            {"player_id": player_id},
+        )
+        return rows[0] if rows else None
+
+    def default_date(self, team_id: str) -> date | None:
+        rows = self._query(
+            """
+            select max(date) as date from (
+              select date from public.player_days where team_id = %(team_id)s
+              group by date having count(*) filter (where wellness_reported) >= %(minimum)s
+            ) days
+            """,
+            {"team_id": team_id, "minimum": MIN_REPORTS_FOR_DEFAULT_DATE},
+        )
+        return rows[0]["date"] if rows else None
+
+    def daily(
         self,
-        resource: str,
-        *,
+        date_from: date,
+        date_to: date,
+        team_id: str | None = None,
         player_id: str | None = None,
-        date_from: date | None = None,
-        date_to: date | None = None,
-        status: str | None = None,
-        limit: int = 100,
-        offset: int = 0,
-    ) -> list[dict[str, Any]]:
-        if resource not in RESOURCES:
-            raise ValueError("Unknown resource")
-        metrics = resource == "player_session_metrics"
-        field = DATE_FIELDS.get(resource)
-        query = sql.SQL("select t.*{extra} from public.{table} t {join} where true").format(
-            extra=sql.SQL(", s.date" if metrics else ""),
-            table=sql.Identifier(resource),
-            join=sql.SQL("join public.sessions s on s.id=t.session_id" if metrics else ""),
+    ) -> list[Row]:
+        return self._query(
+            """
+            select d.*, f.*
+            from public.player_days d
+            join public.player_features f using (player_id, date)
+            where d.date between %(date_from)s and %(date_to)s
+            """
+            + self._scope(team_id, player_id, "d")
+            + " order by d.player_id, d.date",
+            {
+                "date_from": date_from,
+                "date_to": date_to,
+                "team_id": team_id,
+                "player_id": player_id,
+            },
         )
-        params: list[Any] = []
-        if player_id:
-            query += sql.SQL(" and t.player_id = %s")
-            params.append(player_id)
-        date_column = sql.Identifier("s" if metrics else "t", field or "id")
-        if field and date_from:
-            query += sql.SQL(" and {} >= %s").format(date_column)
-            params.append(date_from)
-        if field and date_to:
-            # Half-open UTC day boundary also includes evening alerts.
-            query += sql.SQL(" and {} < %s").format(date_column)
-            params.append(date_to + timedelta(days=1))
-        if status:
-            query += sql.SQL(" and t.status = %s")
-            params.append(status)
-        order = (
-            date_column
-            if field
-            else sql.Identifier("t", "external_id" if resource == "players" else "id")
-        )
-        query += sql.SQL(" order by {} {}, t.id {} limit %s offset %s").format(
-            order, sql.SQL("desc" if field else "asc"), sql.SQL("desc" if field else "asc")
-        )
-        params.extend([limit, offset])
-        with self.pool.connection() as conn:
-            return list(conn.execute(query, params).fetchall())
 
-    def player(self, player_id: str) -> dict[str, Any] | None:
-        with self.pool.connection() as conn:
-            return conn.execute("select * from public.players where id=%s", (player_id,)).fetchone()
+    def _dated(
+        self, table: str, date_from: date, date_to: date, team_id: str | None, player_id: str | None
+    ) -> list[Row]:
+        return self._query(
+            f"select * from public.{table} where date between %(date_from)s and %(date_to)s"
+            + self._scope(team_id, player_id)
+            + " order by date desc, player_id",
+            {
+                "date_from": date_from,
+                "date_to": date_to,
+                "team_id": team_id,
+                "player_id": player_id,
+            },
+        )
 
-    def overview_rows(self, as_of: date) -> dict[str, list[dict[str, Any]]]:
-        # Fixed number of queries; no per-player N+1 requests or truncated histories.
-        with self.pool.connection() as conn:
-            result = {
-                "players": list(
-                    conn.execute(
-                        "select * from public.players where active order by external_id"
-                    ).fetchall()
-                ),
-                "data_sources": list(
-                    conn.execute("select * from public.data_sources order by name").fetchall()
-                ),
-            }
-            for table in ("wellness", "availability"):
-                result[table] = list(
-                    conn.execute(
-                        sql.SQL(
-                            "select distinct on (player_id) * from public.{} "
-                            "where date <= %s order by player_id, date desc, id desc"
-                        ).format(sql.Identifier(table)),
-                        (as_of,),
-                    ).fetchall()
-                )
-            result["player_session_metrics"] = list(
-                conn.execute(
-                    "select distinct on (m.player_id) m.*, s.date "
-                    "from public.player_session_metrics m "
-                    "join public.sessions s on s.id=m.session_id where s.date <= %s "
-                    "order by m.player_id, s.date desc, m.id desc",
-                    (as_of,),
-                ).fetchall()
-            )
-            result["alerts"] = list(
-                conn.execute(
-                    "select * from public.alerts where status='pending' and occurred_at < %s "
-                    "order by occurred_at desc, id desc",
-                    (as_of + timedelta(days=1),),
-                ).fetchall()
-            )
-        return result
+    def alerts(self, date_from, date_to, team_id=None, player_id=None) -> list[Row]:
+        return self._dated("alerts", date_from, date_to, team_id, player_id)
+
+    def signals(self, date_from, date_to, team_id=None, player_id=None) -> list[Row]:
+        return self._dated("signals", date_from, date_to, team_id, player_id)
+
+    def episodes(self, team_id: str | None = None, player_id: str | None = None) -> list[Row]:
+        return self._query(
+            """
+            select e.*, p.team_id from public.injury_episodes e
+            join public.players p using (player_id) where true
+            """
+            + self._scope(team_id, None, "p")
+            + self._scope(None, player_id, "e")
+            + " order by e.start_date desc",
+            {"team_id": team_id, "player_id": player_id},
+        )
+
+    def sessions(self, player_id: str, date_from: date, date_to: date) -> list[Row]:
+        return self._query(
+            """
+            select * from public.training_sessions
+            where player_id = %(player_id)s and date between %(date_from)s and %(date_to)s
+            order by date, session_number
+            """,
+            {"player_id": player_id, "date_from": date_from, "date_to": date_to},
+        )
+
+    def pipeline_run(self) -> Row | None:
+        rows = self._query("select summary from public.pipeline_runs order by run_id desc limit 1")
+        return rows[0]["summary"] if rows else None
+
+    def model_run(self) -> Row | None:
+        rows = self._query("select summary from public.model_runs order by run_id desc limit 1")
+        return rows[0]["summary"] if rows else None
+
+    def data_dictionary(self) -> list[Row]:
+        return self._query("select * from public.data_dictionary order by table_name")

@@ -1,0 +1,844 @@
+{
+  "created_at": "2026-11-23T18:57:56+00:00",
+  "outcome": "inicio de episodio de molestias en los próximos 7 días",
+  "rows": 23572,
+  "positives": 210,
+  "players": 50,
+  "base_rate": 0.008908874936365179,
+  "bootstrap": {
+    "unit": "jugadora",
+    "n": 2000,
+    "seed": 7
+  },
+  "rules": [
+    {
+      "key": "acwr_high",
+      "group": "Carga",
+      "label": "Pico de carga: ACWR > 1,5",
+      "threshold": "ACWR 7:28 > 1,5",
+      "rationale": "Zona de 'pico' de Gabbett (2016); muy criticada (Impellizzeri 2020), se prueba igual",
+      "days_flagged": 2155,
+      "share_flagged": 0.09142202613269981,
+      "onsets_flagged": 20,
+      "rate_flagged": 0.009280742459396751,
+      "rate_not_flagged": 0.008871457253583601,
+      "rr": 1.0461350592257908,
+      "rr_ci95": [
+        0.0,
+        2.201437702672122
+      ],
+      "players_flagged_with_onset": 3
+    },
+    {
+      "key": "acwr_low",
+      "group": "Carga",
+      "label": "Infracarga: ACWR < 0,8",
+      "threshold": "ACWR 7:28 < 0,8",
+      "rationale": "Parte baja de la 'zona óptima' 0,8-1,3 de Gabbett",
+      "days_flagged": 5883,
+      "share_flagged": 0.24957576786017308,
+      "onsets_flagged": 58,
+      "rate_flagged": 0.009858915519292877,
+      "rate_not_flagged": 0.008592910848549946,
+      "rr": 1.1473312935577087,
+      "rr_ci95": [
+        0.6771307879856346,
+        1.959269643853776
+      ],
+      "players_flagged_with_onset": 7
+    },
+    {
+      "key": "week_jump",
+      "group": "Carga",
+      "label": "Subida semanal > 15 %",
+      "threshold": "carga 7 d > 1,15 x semana anterior",
+      "rationale": "Regla práctica del 10-15 % semanal (Piggott 2009; Gabbett 2016)",
+      "days_flagged": 6502,
+      "share_flagged": 0.275835737315459,
+      "onsets_flagged": 54,
+      "rate_flagged": 0.008305136880959704,
+      "rate_not_flagged": 0.009138840070298769,
+      "rr": 0.9087736317819369,
+      "rr_ci95": [
+        0.5595761956617399,
+        1.5054574983409281
+      ],
+      "players_flagged_with_onset": 8
+    },
+    {
+      "key": "monotony_high",
+      "group": "Carga",
+      "label": "Monotonía > 2,0",
+      "threshold": "media / desviación de 7 d > 2,0",
+      "rationale": "Umbral de Foster (1998) asociado a enfermedad y sobreentrenamiento",
+      "days_flagged": 1545,
+      "share_flagged": 0.0655438656032581,
+      "onsets_flagged": 23,
+      "rate_flagged": 0.01488673139158576,
+      "rate_not_flagged": 0.008489580968811005,
+      "rr": 1.7535295848259866,
+      "rr_ci95": [
+        0.47186186162067895,
+        3.6232859732852587
+      ],
+      "players_flagged_with_onset": 5
+    },
+    {
+      "key": "strain_p90",
+      "group": "Carga",
+      "label": "Strain en el 10 % más alto del equipo",
+      "threshold": "strain 7 d > P90 equipo",
+      "rationale": "Foster (1998): carga semanal x monotonía",
+      "days_flagged": 1938,
+      "share_flagged": 0.08221618869845579,
+      "onsets_flagged": 30,
+      "rate_flagged": 0.015479876160990712,
+      "rate_not_flagged": 0.008320236664509569,
+      "rr": 1.8605091159270724,
+      "rr_ci95": [
+        0.4629004584349394,
+        4.364709113130526
+      ],
+      "players_flagged_with_onset": 5
+    },
+    {
+      "key": "load_p90",
+      "group": "Carga",
+      "label": "Carga semanal en el 10 % más alto del equipo",
+      "threshold": "carga 7 d > P90 de su equipo",
+      "rationale": "Referencia de grupo (percentil), no universal",
+      "days_flagged": 2343,
+      "share_flagged": 0.09939759036144578,
+      "onsets_flagged": 20,
+      "rate_flagged": 0.008536064874093044,
+      "rate_not_flagged": 0.008950021197418626,
+      "rr": 0.9537480063795855,
+      "rr_ci95": [
+        0.07308438186992046,
+        2.1635102626516463
+      ],
+      "players_flagged_with_onset": 4
+    },
+    {
+      "key": "load_personal",
+      "group": "Carga",
+      "label": "Carga semanal > habitual + 2 variaciones",
+      "threshold": "z carga semanal > 2",
+      "rationale": "Regla individual que ya usa la app",
+      "days_flagged": 1119,
+      "share_flagged": 0.047471576446631594,
+      "onsets_flagged": 8,
+      "rate_flagged": 0.0071492403932082215,
+      "rate_not_flagged": 0.008996570614171825,
+      "rr": 0.7946628443005158,
+      "rr_ci95": [
+        0.0,
+        1.7481764171123026
+      ],
+      "players_flagged_with_onset": 2
+    },
+    {
+      "key": "no_rest_7",
+      "group": "Descanso",
+      "label": "Sin día de descanso en 7 días",
+      "threshold": "7 días seguidos con sesión",
+      "rationale": "Práctica habitual: al menos 1 día libre por microciclo",
+      "days_flagged": 2327,
+      "share_flagged": 0.09871881893772272,
+      "onsets_flagged": 24,
+      "rate_flagged": 0.010313708637730984,
+      "rate_not_flagged": 0.00875500117674747,
+      "rr": 1.1780362366053483,
+      "rr_ci95": [
+        0.27922272912789503,
+        2.5991911133637604
+      ],
+      "players_flagged_with_onset": 6
+    },
+    {
+      "key": "sessions_6",
+      "group": "Descanso",
+      "label": ">= 6 sesiones en 7 días",
+      "threshold": "sesiones 7 d >= 6",
+      "rationale": "Densidad de exposición alta",
+      "days_flagged": 9946,
+      "share_flagged": 0.42194128627184796,
+      "onsets_flagged": 78,
+      "rate_flagged": 0.007842348682887593,
+      "rate_not_flagged": 0.009687362395420519,
+      "rr": 0.8095442663108057,
+      "rr_ci95": [
+        0.3045053440705587,
+        1.9862252907448779
+      ],
+      "players_flagged_with_onset": 9
+    },
+    {
+      "key": "long_session",
+      "group": "Exposición",
+      "label": "Sesión > 120 min en la semana",
+      "threshold": "duración máx. 7 d > 120",
+      "rationale": "Duración por encima de un partido + calentamiento",
+      "days_flagged": 425,
+      "share_flagged": 0.018029865942643816,
+      "onsets_flagged": 0,
+      "rate_flagged": 0.0,
+      "rate_not_flagged": 0.009072449993519678,
+      "rr": 0.0,
+      "rr_ci95": [
+        0.0,
+        0.0
+      ],
+      "players_flagged_with_onset": 0
+    },
+    {
+      "key": "hard_sessions_3",
+      "group": "Intensidad",
+      "label": ">= 3 sesiones muy duras (RPE >= 8) en 7 días",
+      "threshold": "nº sesiones RPE >= 8 en 7 d >= 3",
+      "rationale": "Acumulación de alta intensidad sin recuperación",
+      "days_flagged": 1181,
+      "share_flagged": 0.050101815713558456,
+      "onsets_flagged": 6,
+      "rate_flagged": 0.005080440304826418,
+      "rate_not_flagged": 0.009110803447813854,
+      "rr": 0.557628131692982,
+      "rr_ci95": [
+        0.0,
+        1.848066730268781
+      ],
+      "players_flagged_with_onset": 1
+    },
+    {
+      "key": "return_after_break",
+      "group": "Exposición",
+      "label": "Vuelta tras >= 10 días sin entrenar",
+      "threshold": "1ª semana tras pausa >= 10 d",
+      "rationale": "Reincorporación: re-exposición brusca a la carga",
+      "days_flagged": 979,
+      "share_flagged": 0.04153232648905481,
+      "onsets_flagged": 12,
+      "rate_flagged": 0.012257405515832482,
+      "rate_not_flagged": 0.00876377639091754,
+      "rr": 1.3986442566626427,
+      "rr_ci95": [
+        0.0,
+        3.8380894990137797
+      ],
+      "players_flagged_with_onset": 1
+    },
+    {
+      "key": "sleep_low",
+      "group": "Bienestar",
+      "label": "Sueño < 7 h (media 7 días)",
+      "threshold": "horas de sueño 7 d < 7",
+      "rationale": "Milewski (2014): < 8 h asociado a más lesiones en deportistas jóvenes",
+      "days_flagged": 406,
+      "share_flagged": 0.01722382487697268,
+      "onsets_flagged": 3,
+      "rate_flagged": 0.007389162561576354,
+      "rate_not_flagged": 0.008935508935508936,
+      "rr": 0.8269436710216319,
+      "rr_ci95": [
+        0.0,
+        3.308273006125757
+      ],
+      "players_flagged_with_onset": 1
+    },
+    {
+      "key": "soreness_low",
+      "group": "Bienestar",
+      "label": "Dolor muscular alto hoy (<= 2 de 5)",
+      "threshold": "soreness <= 2",
+      "rationale": "Escala 1-5 (5 = sin dolor)",
+      "days_flagged": 5410,
+      "share_flagged": 0.2295095876463601,
+      "onsets_flagged": 47,
+      "rate_flagged": 0.008687615526802217,
+      "rate_not_flagged": 0.008974782512939103,
+      "rr": 0.9680029030538766,
+      "rr_ci95": [
+        0.3252617073086159,
+        2.0723570884260543
+      ],
+      "players_flagged_with_onset": 7
+    },
+    {
+      "key": "fatigue_low",
+      "group": "Bienestar",
+      "label": "Fatiga alta hoy (<= 2 de 5)",
+      "threshold": "fatigue <= 2",
+      "rationale": "Escala 1-5 (5 = muy fresca)",
+      "days_flagged": 2459,
+      "share_flagged": 0.10431868318343798,
+      "onsets_flagged": 24,
+      "rate_flagged": 0.009760065067100447,
+      "rate_not_flagged": 0.008809738076066878,
+      "rr": 1.1078723320521062,
+      "rr_ci95": [
+        0.37222760190902693,
+        2.3495206276213145
+      ],
+      "players_flagged_with_onset": 6
+    },
+    {
+      "key": "readiness_low",
+      "group": "Bienestar",
+      "label": "Disposición baja (<= 5 de 10)",
+      "threshold": "readiness <= 5",
+      "rationale": "Escala 1-10",
+      "days_flagged": 2207,
+      "share_flagged": 0.09362803325979976,
+      "onsets_flagged": 50,
+      "rate_flagged": 0.022655188038060717,
+      "rate_not_flagged": 0.007488883688275216,
+      "rr": 3.0251755777072953,
+      "rr_ci95": [
+        0.9197553260204699,
+        7.343177598029762
+      ],
+      "players_flagged_with_onset": 7
+    },
+    {
+      "key": "stress_low",
+      "group": "Bienestar",
+      "label": "Estrés alto (<= 2 de 5)",
+      "threshold": "stress <= 2",
+      "rationale": "Escala 1-5",
+      "days_flagged": 1286,
+      "share_flagged": 0.05455625318174105,
+      "onsets_flagged": 18,
+      "rate_flagged": 0.013996889580093312,
+      "rate_not_flagged": 0.008615274163151755,
+      "rr": 1.624659797822706,
+      "rr_ci95": [
+        0.5281221478264995,
+        3.670948773373223
+      ],
+      "players_flagged_with_onset": 6
+    },
+    {
+      "key": "wellness_drop",
+      "group": "Bienestar",
+      "label": "Bienestar por debajo de su habitual (2 variaciones)",
+      "threshold": "algún z de fatiga/dolor/disposición <= -2",
+      "rationale": "Regla individual que ya usa la app",
+      "days_flagged": 910,
+      "share_flagged": 0.03860512472424911,
+      "onsets_flagged": 12,
+      "rate_flagged": 0.013186813186813187,
+      "rate_not_flagged": 0.008737092930897538,
+      "rr": 1.5092907092907093,
+      "rr_ci95": [
+        0.2420318310130371,
+        6.023715984588088
+      ],
+      "players_flagged_with_onset": 5
+    },
+    {
+      "key": "no_reports",
+      "group": "Adherencia",
+      "label": ">= 4 cuestionarios sin responder en 7 días",
+      "threshold": "sin responder 7 d >= 4",
+      "rationale": "Ausencia de información: no se puede vigilar",
+      "days_flagged": 6808,
+      "share_flagged": 0.28881724079416254,
+      "onsets_flagged": 65,
+      "rate_flagged": 0.009547591069330199,
+      "rate_not_flagged": 0.008649486995943688,
+      "rr": 1.1038332185258721,
+      "rr_ci95": [
+        0.24792463607391058,
+        2.4547461625621523
+      ],
+      "players_flagged_with_onset": 5
+    },
+    {
+      "key": "recent_injury",
+      "group": "Historial",
+      "label": "Molestia reportada en las últimas 4 semanas",
+      "threshold": "días con molestia 28 d > 0",
+      "rationale": "Lesión previa = factor de riesgo más consistente",
+      "days_flagged": 757,
+      "share_flagged": 0.03211437298489733,
+      "onsets_flagged": 91,
+      "rate_flagged": 0.1202113606340819,
+      "rate_not_flagged": 0.005215866754328293,
+      "rr": 23.047245318206542,
+      "rr_ci95": [
+        10.090560631639917,
+        62.531314107121055
+      ],
+      "players_flagged_with_onset": 6
+    },
+    {
+      "key": "prior_episode",
+      "group": "Historial",
+      "label": "Algún episodio previo de molestias",
+      "threshold": "episodios previos >= 1",
+      "rationale": "Historial de lesión",
+      "days_flagged": 8158,
+      "share_flagged": 0.34608857967079587,
+      "onsets_flagged": 175,
+      "rate_flagged": 0.021451336111792105,
+      "rate_not_flagged": 0.002270663033605813,
+      "rr": 9.447168423633242,
+      "rr_ci95": [
+        2.8422246039316117,
+        44.22616785361158
+      ],
+      "players_flagged_with_onset": 8
+    }
+  ],
+  "combinations": [
+    {
+      "key": "recent_injury+load_flag",
+      "label": "Molestia reciente + algún aviso de carga",
+      "days_flagged": 303,
+      "share_flagged": 0.012854233836755472,
+      "onsets_flagged": 26,
+      "rate_flagged": 0.0858085808580858,
+      "rate_not_flagged": 0.007907516438179552,
+      "rr": 10.851521021667384,
+      "rr_ci95": [
+        4.170449748459589,
+        22.56619164065491
+      ],
+      "players_flagged_with_onset": 5
+    },
+    {
+      "key": "recent_injury+wellness_flag",
+      "label": "Molestia reciente + bienestar bajo",
+      "days_flagged": 323,
+      "share_flagged": 0.0137026981164093,
+      "onsets_flagged": 39,
+      "rate_flagged": 0.12074303405572756,
+      "rate_not_flagged": 0.007355155060432707,
+      "rr": 16.41610993427842,
+      "rr_ci95": [
+        2.490711598689252,
+        46.467322507371385
+      ],
+      "players_flagged_with_onset": 5
+    },
+    {
+      "key": "load_flag+wellness_flag",
+      "label": "Aviso de carga + bienestar bajo (sin molestia reciente)",
+      "days_flagged": 2827,
+      "share_flagged": 0.11993042592906838,
+      "onsets_flagged": 15,
+      "rate_flagged": 0.005305978068623983,
+      "rate_not_flagged": 0.009399855386840203,
+      "rr": 0.5644744360697668,
+      "rr_ci95": [
+        0.16668923127536656,
+        1.1598003664056666
+      ],
+      "players_flagged_with_onset": 5
+    }
+  ],
+  "recency": [
+    {
+      "band": "Nunca ha reportado molestias",
+      "days": 15414,
+      "onsets": 35,
+      "rate": 0.002270663033605813,
+      "players": 40
+    },
+    {
+      "band": "1-7 días",
+      "days": 231,
+      "onsets": 48,
+      "rate": 0.2077922077922078,
+      "players": 11
+    },
+    {
+      "band": "8-14 días",
+      "days": 191,
+      "onsets": 33,
+      "rate": 0.17277486910994763,
+      "players": 12
+    },
+    {
+      "band": "15-28 días",
+      "days": 335,
+      "onsets": 10,
+      "rate": 0.029850746268656716,
+      "players": 15
+    },
+    {
+      "band": "29-60 días",
+      "days": 735,
+      "onsets": 35,
+      "rate": 0.047619047619047616,
+      "players": 14
+    },
+    {
+      "band": "Más de 60 días",
+      "days": 6666,
+      "onsets": 49,
+      "rate": 0.007350735073507351,
+      "players": 14
+    }
+  ],
+  "rules_without_recent_injury": [
+    {
+      "key": "acwr_high",
+      "label": "Pico de carga: ACWR > 1,5",
+      "rr": 0.8199604743083003,
+      "rr_ci95": [
+        0.0,
+        1.5846850312088043
+      ],
+      "onsets_flagged": 9
+    },
+    {
+      "key": "acwr_low",
+      "label": "Infracarga: ACWR < 0,8",
+      "rr": 0.7232656626152311,
+      "rr_ci95": [
+        0.039880073169369555,
+        2.402696087273681
+      ],
+      "onsets_flagged": 23
+    },
+    {
+      "key": "week_jump",
+      "label": "Subida semanal > 15 %",
+      "rr": 1.433325142022868,
+      "rr_ci95": [
+        0.7737333800839351,
+        2.8049950611307155
+      ],
+      "onsets_flagged": 42
+    },
+    {
+      "key": "monotony_high",
+      "label": "Monotonía > 2,0",
+      "rr": 2.1536917168027503,
+      "rr_ci95": [
+        0.17598493699208806,
+        6.907158517461629
+      ],
+      "onsets_flagged": 15
+    },
+    {
+      "key": "strain_p90",
+      "label": "Strain en el 10 % más alto del equipo",
+      "rr": 1.7983965061388767,
+      "rr_ci95": [
+        0.1279440712158091,
+        6.096466367911211
+      ],
+      "onsets_flagged": 16
+    },
+    {
+      "key": "load_p90",
+      "label": "Carga semanal en el 10 % más alto del equipo",
+      "rr": 0.6696168428238793,
+      "rr_ci95": [
+        0.0,
+        3.170946150612612
+      ],
+      "onsets_flagged": 8
+    },
+    {
+      "key": "load_personal",
+      "label": "Carga semanal > habitual + 2 variaciones",
+      "rr": 0.17088299110090877,
+      "rr_ci95": [
+        0.0,
+        0.37745889400211474
+      ],
+      "onsets_flagged": 1
+    },
+    {
+      "key": "no_rest_7",
+      "label": "Sin día de descanso en 7 días",
+      "rr": 1.5601725703905542,
+      "rr_ci95": [
+        0.11279557089984048,
+        6.324531424145628
+      ],
+      "onsets_flagged": 17
+    },
+    {
+      "key": "sessions_6",
+      "label": ">= 6 sesiones en 7 días",
+      "rr": 0.5344325069206473,
+      "rr_ci95": [
+        0.19475119054415466,
+        1.6251062924178385
+      ],
+      "onsets_flagged": 33
+    },
+    {
+      "key": "long_session",
+      "label": "Sesión > 120 min en la semana",
+      "rr": 0.0,
+      "rr_ci95": [
+        0.0,
+        0.0
+      ],
+      "onsets_flagged": 0
+    },
+    {
+      "key": "hard_sessions_3",
+      "label": ">= 3 sesiones muy duras (RPE >= 8) en 7 días",
+      "rr": 0.3301900434580755,
+      "rr_ci95": [
+        0.0,
+        1.12294676193016
+      ],
+      "onsets_flagged": 2
+    },
+    {
+      "key": "return_after_break",
+      "label": "Vuelta tras >= 10 días sin entrenar",
+      "rr": 1.675350164191822,
+      "rr_ci95": [
+        0.0,
+        4.142105919876623
+      ],
+      "onsets_flagged": 8
+    },
+    {
+      "key": "sleep_low",
+      "label": "Sueño < 7 h (media 7 días)",
+      "rr": 0.0,
+      "rr_ci95": [
+        0.0,
+        0.0
+      ],
+      "onsets_flagged": 0
+    },
+    {
+      "key": "soreness_low",
+      "label": "Dolor muscular alto hoy (<= 2 de 5)",
+      "rr": 0.9543993659471164,
+      "rr_ci95": [
+        0.30587696326013014,
+        2.5994176163599727
+      ],
+      "onsets_flagged": 26
+    },
+    {
+      "key": "fatigue_low",
+      "label": "Fatiga alta hoy (<= 2 de 5)",
+      "rr": 1.0902176313271341,
+      "rr_ci95": [
+        0.2965201132394321,
+        2.829221351658242
+      ],
+      "onsets_flagged": 13
+    },
+    {
+      "key": "readiness_low",
+      "label": "Disposición baja (<= 5 de 10)",
+      "rr": 2.23999569707401,
+      "rr_ci95": [
+        0.34941487521852943,
+        7.2536690285107825
+      ],
+      "onsets_flagged": 21
+    },
+    {
+      "key": "stress_low",
+      "label": "Estrés alto (<= 2 de 5)",
+      "rr": 1.2790572001747023,
+      "rr_ci95": [
+        0.4560400652458637,
+        2.7121039325683056
+      ],
+      "onsets_flagged": 8
+    },
+    {
+      "key": "wellness_drop",
+      "label": "Bienestar por debajo de su habitual (2 variaciones)",
+      "rr": 2.2706939756042,
+      "rr_ci95": [
+        0.0,
+        8.246444114909217
+      ],
+      "onsets_flagged": 10
+    },
+    {
+      "key": "no_reports",
+      "label": ">= 4 cuestionarios sin responder en 7 días",
+      "rr": 1.436428859330915,
+      "rr_ci95": [
+        0.4712242066105991,
+        2.9314016068266953
+      ],
+      "onsets_flagged": 44
+    }
+  ],
+  "reference_percentiles": {
+    "A": {
+      "load_7d_sum": {
+        "label": "Carga semanal (UA)",
+        "p10": 160.0,
+        "p25": 1430.0,
+        "p50": 2310.0,
+        "p75": 2990.0,
+        "p90": 3550.0,
+        "p95": 3910.0
+      },
+      "acwr": {
+        "label": "ACWR",
+        "p10": 0.4522080987679481,
+        "p25": 0.7976117182289262,
+        "p50": 0.9979375831876884,
+        "p75": 1.1846364786949795,
+        "p90": 1.4397654723127038,
+        "p95": 1.8023384575299632
+      },
+      "monotony_7d": {
+        "label": "Monotonía",
+        "p10": 0.6324555320336763,
+        "p25": 0.963332048067334,
+        "p50": 1.27654548999829,
+        "p75": 1.6014733769023022,
+        "p90": 1.9915131731918603,
+        "p95": 2.2730469677665637
+      },
+      "strain_7d": {
+        "label": "Strain",
+        "p10": 736.9219889158609,
+        "p25": 1754.6532372562783,
+        "p50": 3129.2524785293585,
+        "p75": 4786.885809079971,
+        "p90": 6686.7147537069095,
+        "p95": 7989.123930697776
+      },
+      "sessions_7d": {
+        "label": "Sesiones en 7 días",
+        "p10": 1.0,
+        "p25": 4.0,
+        "p50": 6.0,
+        "p75": 7.0,
+        "p90": 8.0,
+        "p95": 9.0
+      },
+      "minutes_7d": {
+        "label": "Minutos en 7 días",
+        "p10": 50.0,
+        "p25": 270.0,
+        "p50": 420.0,
+        "p75": 520.0,
+        "p90": 600.0,
+        "p95": 650.0
+      },
+      "rpe_mean_7d": {
+        "label": "RPE medio 7 días",
+        "p10": 4.416666666666667,
+        "p25": 5.0,
+        "p50": 5.649122807017544,
+        "p75": 6.304347826086956,
+        "p90": 6.928571428571429,
+        "p95": 7.333333333333333
+      },
+      "sleep_duration_h_7d_mean": {
+        "label": "Horas de sueño (media 7 d)",
+        "p10": 7.5,
+        "p25": 7.857142857142857,
+        "p50": 8.285714285714286,
+        "p75": 8.642857142857142,
+        "p90": 8.9,
+        "p95": 9.0
+      },
+      "consecutive_session_days": {
+        "label": "Días seguidos con sesión",
+        "p10": 0.0,
+        "p25": 0.0,
+        "p50": 1.0,
+        "p75": 4.0,
+        "p90": 9.100000000000364,
+        "p95": 15.0
+      }
+    },
+    "B": {
+      "load_7d_sum": {
+        "label": "Carga semanal (UA)",
+        "p10": 0.0,
+        "p25": 0.0,
+        "p50": 1700.0,
+        "p75": 2650.0,
+        "p90": 3320.0,
+        "p95": 3740.0
+      },
+      "acwr": {
+        "label": "ACWR",
+        "p10": 0.0,
+        "p25": 0.6918483172678742,
+        "p50": 0.9729805931118789,
+        "p75": 1.2179319827346144,
+        "p90": 1.654617340141297,
+        "p95": 2.321863799283153
+      },
+      "monotony_7d": {
+        "label": "Monotonía",
+        "p10": 0.5738963804039113,
+        "p25": 0.8115615060136621,
+        "p50": 1.108725264483382,
+        "p75": 1.4203149203263785,
+        "p90": 1.7392527130926092,
+        "p95": 1.992190515608761
+      },
+      "strain_7d": {
+        "label": "Strain",
+        "p10": 520.5869579777122,
+        "p25": 1317.6552232605359,
+        "p50": 2614.0767124189824,
+        "p75": 4075.00779688923,
+        "p90": 5627.524200699571,
+        "p95": 6688.620433094856
+      },
+      "sessions_7d": {
+        "label": "Sesiones en 7 días",
+        "p10": 0.0,
+        "p25": 0.0,
+        "p50": 4.0,
+        "p75": 6.0,
+        "p90": 7.0,
+        "p95": 7.0
+      },
+      "minutes_7d": {
+        "label": "Minutos en 7 días",
+        "p10": 0.0,
+        "p25": 0.0,
+        "p50": 280.0,
+        "p75": 420.0,
+        "p90": 510.0,
+        "p95": 570.0
+      },
+      "rpe_mean_7d": {
+        "label": "RPE medio 7 días",
+        "p10": 5.155555555555556,
+        "p25": 5.8,
+        "p50": 6.358974358974359,
+        "p75": 6.9743589743589745,
+        "p90": 7.550344827586207,
+        "p95": 8.0
+      },
+      "sleep_duration_h_7d_mean": {
+        "label": "Horas de sueño (media 7 d)",
+        "p10": 7.25,
+        "p25": 7.625,
+        "p50": 8.0,
+        "p75": 8.333333333333334,
+        "p90": 8.666666666666666,
+        "p95": 8.853571428571415
+      },
+      "consecutive_session_days": {
+        "label": "Días seguidos con sesión",
+        "p10": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 2.0,
+        "p90": 3.0,
+        "p95": 5.0
+      }
+    }
+  }
+}

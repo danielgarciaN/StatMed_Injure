@@ -1,7 +1,9 @@
+# Secretos
 .env
 .env.*
 !.env.example
-!.env.*.example
+
+# Python
 .venv/
 __pycache__/
 *.py[cod]
@@ -9,34 +11,36 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 *.egg-info/
+.ipynb_checkpoints/
+
+# Node / Next.js
 node_modules/
 .next/
 out/
-.vercel/
 *.tsbuildinfo
 coverage/
 playwright-report/
 test-results/
-*.log
-.DS_Store
-Thumbs.db
-data/*
-!data/samples/
-data/samples/*
-!data/samples/README.md
-!data/samples/synthetic.json
-!data/README.md
-*.csv
-*.xlsx
-*.xls
-*.parquet
-*.pkl
-*.pickle
-*.joblib
-*.sqlite*
-*.dump
-*.backup
-.ipynb_checkpoints/
+
+# Despliegue y herramientas
+.vercel/
 supabase/.temp/
 supabase/.branches/
 .artifacts/
+*.log
+.DS_Store
+Thumbs.db
+
+# Datos: nada de data/ va a Git salvo la muestra pequeña y la documentación
+data/*
+!data/README.md
+!data/samples/
+data/pipeline_run.json
+
+# Modelos: solo métricas y metadatos ligeros, nunca binarios
+*.pkl
+*.pickle
+*.joblib
+
+# Resultados de modelado: se versiona el resumen y las figuras, no las predicciones
+models/results/*.parquet

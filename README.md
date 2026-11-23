@@ -1,85 +1,144 @@
-# StatMed Injure
+# StatMed Injury
 
-Base de una aplicación para consultar y analizar datos de futbolistas. Ya hay
-pantallas, API, esquema de base de datos y carga de ejemplo. Hoy funciona con
-**datos sintéticos**; aún no hay modelos predictivos ni reglas clínicas.
+**Monitorización preventiva y apoyo a la decisión para el staff de un equipo de fútbol.**
+Trabajo Final de Máster (Data Science / IA) · Daniel García Nilo.
 
-## El proyecto en un minuto
+> ¿Cómo está la plantilla hoy? ¿Quién requiere revisión? ¿Qué ha cambiado en esta jugadora
+> respecto a lo que es habitual *en ella*? ¿Qué explica una alerta?
 
-```text
-Datos → pipeline (limpia y carga) → Supabase (guarda)
-                                  ↑
-Usuario → frontend (pantallas) → backend (consulta y valida)
+No predice lesiones ni diagnostica: ayuda a fisioterapeutas y preparadores físicos a
+**interpretar conjuntamente** carga y bienestar comparando a cada jugadora con su propio histórico.
+
+![Dashboard](docs/entregas/img/00_dashboard_pantalla.png)
+
+## En un minuto
+
+| | |
+|---|---|
+| **Problema** | Los clubes tienen muchos datos longitudinales por jugadora; lo difícil es saber qué ha cambiado y a quién revisar |
+| **Usuarios** | Fisioterapeutas, preparadores físicos, readaptadores, staff médico |
+| **Datos** | [SoccerMon](https://zenodo.org/records/10033832) (CC BY 4.0): 2 equipos femeninos noruegos, 2020–2021, 50 jugadoras. Solo la parte subjetiva (carga sRPE, bienestar, molestias) |
+| **Producto** | App web con 4 pantallas: Dashboard, Plantilla, Alertas, Análisis |
+| **Núcleo** | Capa estadística explicable: valor actual vs. valor habitual de cada jugadora → señales → alertas con texto |
+| **ML** | Experimento evaluado con rigor. **Resultado: ningún modelo supera a la regla "molestia reciente"**, así que el producto no muestra puntuaciones de modelo |
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    Z[(Zenodo<br/>SoccerMon)] --> B[Bronze] --> S[Silver] --> G[Gold<br/>jugadora-día]
+    G --> F[Features] --> M[Señales<br/>y alertas] --> DB[(Supabase)]
+    G -.-> ML[Experimento ML] -.->|solo métricas| DB
+    DB --> API[FastAPI] --> WEB[Next.js] --> U((Staff))
 ```
 
-Vercel alojará frontend y backend en un solo proyecto. GitHub guarda el código y
-comprueba automáticamente que pasa los tests. Supabase guarda los datos, no el código.
+Más diagramas (flujo de datos, ERD, alertas, ML, despliegue): [docs/architecture/arquitectura.md](docs/architecture/arquitectura.md).
 
-## Las carpetas que necesitas conocer
+## Mapa del repositorio
 
-| Carpeta | Para qué sirve | Cuándo tocarla |
+| Carpeta | Qué hay |
+|---|---|
+| [`pipeline/`](pipeline/) | Orquestación: un comando ejecuta todo el flujo de datos |
+| [`src/`](src/) | Lógica reproducible: `ingestion` (Bronze), `cleaning` (Silver), `transformation` (Gold), `features`, `monitoring` (señales), `alerts`, `models`, `evaluation`, `storage` (carga a BD) |
+| [`data/`](data/) | Capas de datos (fuera de Git) + **muestra real de 6 jugadoras** en `data/samples/` |
+| [`notebooks/`](notebooks/) | Exploración y lectura de resultados: EDA, validación de señales, modelos |
+| [`models/results/`](models/results/) | Métricas del experimento (`summary.json`); sin binarios |
+| [`supabase/migrations/`](supabase/migrations/) | Esquema versionado de la base de datos (RLS) |
+| [`backend/`](backend/) | API FastAPI: router → servicio → repositorio → base de datos |
+| [`frontend/`](frontend/) | Next.js + TypeScript strict + Tailwind + Recharts |
+| [`tests/`](tests/), [`backend/tests/`](backend/tests/) | Pipeline, features, **leakage**, señales y contrato de la API |
+| [`docs/`](docs/) | Documentación (ver abajo) |
+
+## Resultados clave
+
+**Datos** — 25.533 jugadora-días en Gold; cuestionario respondido el 67 % de los días. Las
+162 filas de lesión del dataset son reportes diarios: agrupadas, **40 episodios** en 15 jugadoras.
+
+**Monitorización** — Alerta en el 14,5 % de los jugadora-días: unas 3,7 alertas diarias en un
+equipo de 21 jugadoras. Cada una explica qué cambió, desde cuándo y frente a qué valor habitual.
+Reglas v2: incluyen el semáforo de fisio (molestia en los últimos 14 días = prioridad).
+
+**Modelo** (¿empieza un episodio de molestias en 7 días?; 210 positivos de 23.572, 0,9 %):
+
+| Candidato | PR-AUC temporal | PR-AUC jugadora no vista |
 |---|---|---|
-| frontend/ | Pantallas Next.js: plantilla, jugadores, perfil y alertas | Al cambiar la interfaz |
-| backend/ | API FastAPI: valida peticiones y consulta datos | Al cambiar qué devuelve la aplicación |
-| pipeline/ | Importa, limpia y carga datos con Python | Cuando llegue el dataset |
-| database/ | SQL que define tablas y permisos | Al cambiar el modelo de datos |
-| data/ | Archivos de entrada y resultados de la preparación | Al trabajar con datos |
-| scripts/ | Atajos de instalación, pruebas y mantenimiento | Para ejecutar tareas |
-| docs/ | Explicaciones técnicas | Como referencia |
+| Baseline · prevalencia | 0,009 | 0,005 |
+| **Baseline · molestia reciente** | **0,062** | **0,104** |
+| Baseline · regla de monitorización | 0,007 | 0,009 |
+| Regresión logística | 0,068 | 0,129 |
+| Random Forest | 0,051 | 0,061 |
+| Gradient boosting | 0,031 | 0,061 |
 
-No necesitas trabajar dentro de node_modules, .venv, .next, __pycache__ ni las
-carpetas de caché: son dependencias o archivos generados. .github contiene la
-configuración de las comprobaciones automáticas.
+La ventaja de la regresión logística no es significativa (el IC 95 % de la diferencia incluye
+el 0 en ambas validaciones) y desaparece al quitar el historial de molestias: carga y bienestar
+no aportan señal predictiva en estos datos. **Gana el baseline.** Detalle: [docs/models/modelado.md](docs/models/modelado.md).
 
-En data/, Bronze conserva el original, Silver lo normaliza y Gold prepara la carga.
-Son pasos de un mismo pipeline, no tres aplicaciones. Los datos reales no se suben a Git.
+**Umbrales de revisión (criterio de fisio contrastado)** — Se probaron 21 umbrales prácticos
+(ACWR > 1,5, subida semanal > 15 %, monotonía > 2, 7 días sin descanso, sueño < 7 h…). El
+único sólido es el **tiempo desde la última molestia**: con una molestia en los últimos 14
+días, el 17–21 % inicia otra en 7 días, frente al 0,2 % de quien nunca ha reportado. Los
+umbrales clásicos de carga no se sostienen aquí (riesgo relativo ≈ 1). Propuesta de semáforo:
+[docs/methodology/umbrales_fisio.md](docs/methodology/umbrales_fisio.md).
 
-## Estado real
+## Cómo ejecutar
 
-- **Local:** backend conectado a Supabase con muestras de 12 jugadores; tests y build pasan.
-  La API dispone de un estado protegido en /api/v1/status para comprobar acceso a datos.
-- **Supabase:** proyecto activo, 10 tablas con permisos y muestras sintéticas cargadas.
-  Conexiones SSL y permisos verificados con usuarios propios de lectura y carga.
-- **GitHub:** repositorio privado conectado; historial y CI configurados.
-- **Vercel:** dos servicios desplegados; API en /api/v1/* y web en el resto.
-  Variables configuradas y conexión web → backend → Supabase comprobada.
-  La comprobación del despliegue se recoge en [verificaciones](docs/verification.md).
-- **Pendiente de producto:** dataset real, diseño definitivo y autenticación del staff.
+Requisitos: Python ≥ 3.12 y Node ≥ 22.
 
-## Abrir y ejecutar
+```bash
+# 0) Instalar
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+cd frontend && npm ci && cd ..
 
-Abre en el IDE **esta carpeta**, la que contiene este README, frontend y backend.
-La carpeta exterior contiene otro repositorio y no es la raíz de esta aplicación.
+# 1) Datos → Bronze → Silver → Gold → features → señales/alertas
+python -m pipeline.run --sample      # con la muestra versionada (no descarga nada)
+python -m pipeline.run               # dataset completo: copia antes subjective.zip a data/raw/
 
-Desde aquí, en dos terminales:
+# 2) Experimento de ML (opcional, ~25 min, necesita el dataset completo)
+python -m src.models.train
+python -m src.evaluation.thresholds   # umbrales de fisio (~1 min)
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 backend
-powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 frontend
+# 3) API  →  http://127.0.0.1:8000/docs
+DATA_SOURCE=files python -m uvicorn app.main:app --app-dir backend --port 8000
+#   PowerShell:  $env:DATA_SOURCE="files"; python -m uvicorn app.main:app --app-dir backend --port 8000
+
+# 4) Web  →  http://localhost:3000
+cd frontend && npm run dev
+
+# Comprobaciones
+python -m ruff check . && python -m pytest -q
+cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-Web: http://localhost:3000. Documentación de API local: http://127.0.0.1:8000/docs.
-Para comprobar el proyecto: powershell -ExecutionPolicy Bypass -File scripts/check.ps1.
+- `DATA_SOURCE=files` hace que la API lea `data/` directamente (sin base de datos). Con
+  `DATA_SOURCE=postgres` (por defecto) lee de Supabase usando `DATABASE_URL` de `.env`.
+- Cargar en Supabase: `python -m pipeline.run --load` (requiere `PIPELINE_DATABASE_URL`).
+- Con `make`: `make setup`, `make pipeline-sample`, `make test`, `make api`, `make web`.
+- Obtener el dataset: [data/README.md](data/README.md). Variables: [.env.example](.env.example).
 
-## Cuentas y credenciales
+## Documentación
 
-1. **Vercel:** acceso por CLI ya autorizado al proyecto
-   [statmed_injure](https://vercel.com/danielgarcianilo9-8113/statmed_injure).
-   Raíz, GitHub y variables de producción configurados.
-   [Configuración completa](docs/vercel.md).
-2. **Supabase:** conectado al [proyecto original](https://supabase.com/dashboard/project/apojrxrchppyssqcpnhj).
-   DATABASE_URL y PIPELINE_DATABASE_URL ya preparados en .env; DATA_SOURCE=postgres.
-   La API solo lee; el pipeline inserta y actualiza. Vercel tiene otro usuario de lectura.
-3. **Token entre servidores:** API_ACCESS_TOKEN ya preparado en .env y
-   frontend/.env.local de este equipo. Ambos archivos están ignorados por Git.
-   Vercel tiene un secreto propio de producción.
+| Documento | Para qué |
+|---|---|
+| [**Guía del proyecto**](docs/guia_del_proyecto.md) | Todo explicado de principio a fin: cómo funciona, decisiones, preguntas frecuentes y guion de demo |
+| [Datos](docs/data/datos.md) | Fuente, licencia, capas, diccionario, calidad y EDA |
+| [Features, señales y alertas](docs/methodology/features_y_senales.md) | Cómo se calcula lo "habitual" y cuándo se alerta (con ejemplo numérico) |
+| [Modelado](docs/models/modelado.md) | Target, anti-leakage, validación, resultados y decisión |
+| [Umbrales de fisio](docs/methodology/umbrales_fisio.md) | Qué números justifican revisar a una jugadora, contrastados con los datos |
+| [Producto](docs/product/producto.md) | Pantallas, vocabulario, estados vacíos |
+| [Arquitectura](docs/architecture/arquitectura.md) · [Despliegue](docs/architecture/despliegue.md) | Diagramas, base de datos, infraestructura |
+| [Decisiones](docs/decisions.md) | Registro de decisiones y alternativas descartadas |
+| [Auditoría inicial](docs/audit.md) | Estado del repo antes de este trabajo |
+| Entregas | [02 · Datos](docs/entregas/02_datos_y_preparacion.md) · [03 · Machine Learning](docs/entregas/03_machine_learning.md) · [04 · Frontal y UX](docs/entregas/04_diseno_frontal_ux.md) |
 
-No hacen falta anon key, service_role key ni claves de OpenAI para la arquitectura
-actual. BACKEND_INTERNAL_URL lo genera Vercel: no se rellena manualmente.
-No pegar contraseñas en el chat. [Credenciales y pasos](docs/setup.md).
+## Límites conocidos
 
-No hacen falta más claves para ejecutar la aplicación. El token de administración
-de Supabase queda únicamente en .env.local de la raíz y no se despliega.
+Molestias autorreportadas (no diagnósticos) · solo 15 jugadoras reportan alguna · sesgo de
+adherencia al cuestionario · una única cohorte · sin GPS ni tests físicos · reglas de alerta
+no validadas clínicamente · sin autenticación de usuarios (MVP).
 
-Referencia: [arquitectura](docs/architecture/system-overview.md) ·
-[base de datos](database/schema/README.md) · [verificaciones](docs/verification.md).
+## Datos y licencia
+
+Datos: Midoglu, C. et al. *SoccerMon: A Large-Scale Multivariate Soccer Athlete Health,
+Performance, and Position Monitoring Dataset.* Scientific Data 11, 553 (2024).
+DOI `10.5281/zenodo.10033832`. Licencia CC BY 4.0. Código: ver [LICENSE](LICENSE).

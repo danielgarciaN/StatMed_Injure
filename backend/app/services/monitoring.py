@@ -1,75 +1,739 @@
-from datetime import date
-from typing import Any
+"""Lógica de producto: convierte filas del repositorio en las respuestas de la API.
 
-from app.repositories.base import Repository
-from app.schemas.domain import TeamOverview
+No calcula estadística nueva: las métricas derivadas, señales y alertas ya vienen del
+pipeline. Aquí solo se decide QUÉ enseñar para una fecha: estado de cada jugadora,
+lecturas "actual vs habitual", listas ordenadas y línea temporal.
+"""
+
+from collections import defaultdict
+from datetime import date, timedelta
+from statistics import fmean
+
+from app import schemas
+from app.repositories.base import Repository, Row
+from app.services import vocabulary
+
+LEVEL_RANK = {"priority": 2, "attention": 1}
+ATTENTION_ORDER = {"priority": 0, "attention": 1, "no_data": 2, "normal": 3}
 
 
-class PlayerNotFound(Exception):
-    pass
+class NotFound(Exception):
+    """Equipo o jugadora inexistente."""
+
+
+def _mean(values: list[float | None]) -> float | None:
+    present = [value for value in values if value is not None]
+    return fmean(present) if present else None
 
 
 class MonitoringService:
     def __init__(self, repository: Repository):
         self.repository = repository
+        run = repository.pipeline_run() or {}
+        catalog = run.get("catalog", {})
+        self.run = run
+        self.rules: dict = catalog.get("rules", {})
+        self.metrics: dict = catalog.get("metrics", {})
+        self.body_areas: dict = catalog.get("body_areas", {})
+        self.severities: dict = catalog.get("severities", {})
+        self.symptoms: dict = catalog.get("symptoms", {})
+        self.active_days: int = self.rules.get("alert_active_days", 3)
+        self.no_data_days: int = self.rules.get("no_data_days", 7)
+        self.range_k: float = self.rules.get("range_k", 1.0)
+        self._teams: list[schemas.Team] | None = None
 
-    def player(self, player_id: str) -> dict[str, Any]:
-        row = self.repository.player(player_id)
-        if row is None:
-            raise PlayerNotFound(player_id)
-        return row
-
-    def history(self, player_id: str, resource: str, **filters) -> list[dict[str, Any]]:
-        self.player(player_id)
-        return self.repository.rows(resource, player_id=player_id, **filters)
-
-    def list_rows(self, resource: str, **filters) -> list[dict[str, Any]]:
-        return self.repository.rows(resource, **filters)
-
-    def overview(self, as_of: date) -> TeamOverview:
-        data = self.repository.overview_rows(as_of)
-
-        def latest(table: str, player_id: str) -> dict:
-            rows = [r for r in data[table] if str(r["player_id"]) == player_id]
-            return max(rows, key=lambda r: (str(r["date"]), str(r["id"]))) if rows else {}
-
-        players = []
-        for player in data["players"]:
-            if not player["active"]:
-                continue
-            pid = str(player["id"])
-            wellness = latest("wellness", pid)
-            availability = latest("availability", pid)
-            metrics = latest("player_session_metrics", pid)
-            alerts = [
-                a for a in data["alerts"] if str(a["player_id"]) == pid and a["status"] == "pending"
+    # ------------------------------------------------------------------ equipos
+    def teams(self) -> list[schemas.Team]:
+        # Los datos solo cambian cuando se vuelve a cargar el pipeline: se memoriza.
+        if self._teams is None:
+            self._teams = [
+                schemas.Team(
+                    **team,
+                    default_date=self.repository.default_date(team["team_id"]) or team["last_date"],
+                )
+                for team in self.repository.teams()
             ]
-            levels = {"low": 1, "medium": 2, "high": 3}
-            highest = max(
-                (a["severity"] for a in alerts), key=lambda level: levels[level], default=None
+        return self._teams
+
+    def team(self, team_id: str) -> schemas.Team:
+        for team in self.teams():
+            if team.team_id == team_id:
+                return team
+        raise NotFound(team_id)
+
+    def _resolve_date(self, team: schemas.Team, day: date | None) -> date:
+        if day is None:
+            return team.default_date
+        return min(max(day, team.first_date), team.last_date)
+
+    # ------------------------------------------------------------- vocabulario
+    def _areas(self, text: str | None) -> list[str]:
+        if not text:
+            return []
+        return [self.body_areas.get(area, area.replace("_", " ")) for area in text.split(";")]
+
+    def _metric_info(self, metric: str) -> dict:
+        return self.metrics.get(metric, {"label": metric, "scale": "", "higher_is_better": True})
+
+    # ------------------------------------------------------------------ lecturas
+    def _reading(self, metric: str, rows: list[Row], day: date) -> schemas.MetricReading:
+        """Lectura "actual vs habitual" con el último valor de los días vigentes."""
+        info = self._metric_info(metric)
+        recent_key = "atl_7d" if metric == "load_7d_sum" else f"{metric}_7d_mean"
+        prefix = "load_7d" if metric == "load_7d_sum" else metric
+        window_start = day - timedelta(days=self.active_days - 1)
+        current = next(
+            (
+                row
+                for row in reversed(rows)
+                if window_start <= row["date"] <= day and row.get(metric) is not None
+            ),
+            None,
+        )
+        base = {
+            "metric": metric,
+            "label": info["label"],
+            "scale": info["scale"],
+            "higher_is_better": info.get("higher_is_better", True),
+        }
+        if current is None:
+            return schemas.MetricReading(
+                **base,
+                value=None,
+                value_date=None,
+                usual=None,
+                usual_low=None,
+                usual_high=None,
+                delta=None,
+                recent_mean=None,
+                trend=None,
+                status="no_data",
             )
-            priorities = [
-                a["review_priority"] for a in alerts if a.get("review_priority") is not None
+        value, usual = current[metric], current.get(f"{prefix}_usual")
+        spread = current.get(f"{prefix}_usual_std")
+        recent = None if metric == "load_7d_sum" else current.get(recent_key)
+        if usual is None or spread is None:
+            return schemas.MetricReading(
+                **base,
+                value=value,
+                value_date=current["date"],
+                usual=None,
+                usual_low=None,
+                usual_high=None,
+                delta=None,
+                recent_mean=recent,
+                trend=None,
+                status="no_reference",
+            )
+        low, high = usual - self.range_k * spread, usual + self.range_k * spread
+        if info.get("min") is not None:
+            low = max(low, info["min"])
+        if info.get("max") is not None:
+            high = min(high, info["max"])
+        status = "below" if value < low else "above" if value > high else "within"
+        trend = None
+        reference = value if metric == "load_7d_sum" else recent
+        if reference is not None:
+            change = reference - usual
+            trend = "up" if change > spread / 2 else "down" if change < -spread / 2 else "stable"
+        return schemas.MetricReading(
+            **base,
+            value=value,
+            value_date=current["date"],
+            usual=usual,
+            usual_low=low,
+            usual_high=high,
+            delta=value - usual,
+            recent_mean=recent,
+            trend=trend,
+            status=status,
+        )
+
+    # -------------------------------------------------------------------- alertas
+    def _alerts(
+        self, alerts: list[Row], signals: list[Row], codes: dict[str, str]
+    ) -> list[schemas.Alert]:
+        by_key: dict[tuple, list[Row]] = defaultdict(list)
+        for signal in signals:
+            by_key[(signal["player_id"], signal["date"])].append(signal)
+        result = []
+        for alert in alerts:
+            items = sorted(
+                by_key.get((alert["player_id"], alert["date"]), []),
+                key=lambda item: -LEVEL_RANK[item["level"]],
+            )
+            code = codes.get(alert["player_id"], "")
+            result.append(
+                schemas.Alert(
+                    alert_id=alert["alert_id"],
+                    player_id=alert["player_id"],
+                    player_code=code,
+                    player_name=vocabulary.player_name(code),
+                    date=alert["date"],
+                    level=alert["level"],
+                    title=alert["title"],
+                    explanation=alert["explanation"],
+                    context=alert["context"],
+                    n_signals=alert["n_signals"],
+                    rules_version=alert["rules_version"],
+                    signals=[
+                        schemas.Signal(
+                            signal_type=item["signal_type"],
+                            metric=item["metric"],
+                            label=self._signal_label(item),
+                            level=item["level"],
+                            value=item["value"],
+                            usual=item["usual"],
+                            usual_low=item["usual_low"],
+                            usual_high=item["usual_high"],
+                            delta=item["delta"],
+                            streak=item["streak"],
+                            since_date=item["since_date"],
+                            explanation=item["explanation"],
+                        )
+                        for item in items
+                    ],
+                )
+            )
+        return result
+
+    def _signal_label(self, signal: Row) -> str:
+        if signal["signal_type"] == "complaint_reported":
+            return "Molestia reportada"
+        if signal["signal_type"] == "illness_reported":
+            return "Síntomas de enfermedad"
+        if signal["signal_type"] == "recent_complaint":
+            return "Molestia reciente"
+        if signal["signal_type"] == "readiness_low":
+            return "Disposición baja"
+        return self._metric_info(signal["metric"])["label"]
+
+    # --------------------------------------------------------------- estado diario
+    def _condition(self, today: Row | None, recent: list[Row]) -> schemas.Condition:
+        if today and today["in_injury_episode"]:
+            episode_rows = [
+                row
+                for row in recent
+                if row["injury_episode_id"] == today["injury_episode_id"]
+                and row["injury_max_severity"]
             ]
-            players.append(
-                {
-                    "player_id": player["id"],
-                    "display_name": player["display_name"],
-                    "position": player.get("position"),
-                    "photo_url": player.get("photo_url"),
-                    "availability": availability.get("status"),
-                    "availability_date": availability.get("date"),
-                    "workload": metrics.get("session_rpe"),
-                    "workload_date": metrics.get("date"),
-                    "fatigue": wellness.get("fatigue"),
-                    "wellness": wellness.get("wellness_score"),
-                    "soreness": wellness.get("muscle_soreness"),
-                    "wellness_date": wellness.get("date"),
-                    "active_alerts": len(alerts),
-                    "highest_alert_level": highest,
-                    "review_priority": min(priorities) if priorities else None,
-                }
+            major = any(row["injury_max_severity"] == "major" for row in episode_rows)
+            return "complaint_major" if major else "complaint_minor"
+        if any(row["illness_reported"] for row in recent[-self.active_days :]):
+            return "illness"
+        return "no_issues"
+
+    def _summaries(
+        self, team: schemas.Team, day: date
+    ) -> tuple[list[schemas.PlayerSummary], list[Row], list[Row], dict[str, str]]:
+        """Estado de cada jugadora de la plantilla en ``day`` (y filas usadas)."""
+        window_start = day - timedelta(days=27)
+        players = [
+            player
+            for player in self.repository.players(team.team_id)
+            if player["first_date"] <= day <= player["last_date"]
+        ]
+        codes = {
+            player["player_id"]: player["player_code"]
+            for player in self.repository.players(team.team_id)
+        }
+        daily = self.repository.daily(window_start, day, team_id=team.team_id)
+        alerts = self.repository.alerts(window_start, day, team_id=team.team_id)
+        episodes = {
+            episode["episode_id"]: episode
+            for episode in self.repository.episodes(team_id=team.team_id)
+        }
+        rows_by_player: dict[str, list[Row]] = defaultdict(list)
+        for row in daily:
+            rows_by_player[row["player_id"]].append(row)
+        active_from = day - timedelta(days=self.active_days - 1)
+        active_alerts: dict[str, list[Row]] = defaultdict(list)
+        for alert in alerts:
+            if alert["date"] >= active_from:
+                active_alerts[alert["player_id"]].append(alert)
+
+        summaries = []
+        for player in players:
+            rows = rows_by_player.get(player["player_id"], [])
+            today = rows[-1] if rows and rows[-1]["date"] == day else None
+            last_week = [
+                row for row in rows if row["date"] > day - timedelta(days=self.no_data_days)
+            ]
+            has_activity = any(row["has_session"] or row["wellness_reported"] for row in last_week)
+            player_alerts = active_alerts.get(player["player_id"], [])
+            if player_alerts:
+                top = max(
+                    player_alerts, key=lambda alert: (LEVEL_RANK[alert["level"]], alert["date"])
+                )
+                attention, title = top["level"], top["title"]
+            else:
+                attention, title = ("normal" if has_activity else "no_data"), None
+            condition = self._condition(today, rows)
+            episode = episodes.get(today["injury_episode_id"]) if today else None
+            reported = [row["date"] for row in rows if row["wellness_reported"]]
+            readings = {
+                metric: self._reading(metric, rows, day)
+                for metric in ("fatigue", "readiness", "soreness", "sleep_quality")
+            }
+            score_items = [
+                self._reading(metric, rows, day) for metric in vocabulary.WELLNESS_SCORE_ITEMS
+            ]
+            summaries.append(
+                schemas.PlayerSummary(
+                    player_id=player["player_id"],
+                    player_code=player["player_code"],
+                    player_name=vocabulary.player_name(player["player_code"]),
+                    attention_level=attention,
+                    condition=condition,
+                    condition_label=vocabulary.CONDITION_LABELS[condition],
+                    complaint_areas=self._areas(episode["body_areas"]) if episode else [],
+                    complaint_since=episode["start_date"] if episode else None,
+                    load=self._reading("load_7d_sum", rows, day),
+                    **readings,
+                    wellness_score=_mean([item.value for item in score_items]),
+                    wellness_score_usual=_mean([item.usual for item in score_items]),
+                    active_alerts=len(player_alerts),
+                    alert_title=title,
+                    last_report_date=max(reported) if reported else None,
+                    reports_last_7d=sum(1 for row in last_week if row["wellness_reported"]),
+                )
             )
-        return TeamOverview.model_validate(
-            {"as_of": as_of, "sources": data["data_sources"], "players": players}
+        summaries.sort(
+            key=lambda item: (
+                ATTENTION_ORDER[item.attention_level],
+                -item.active_alerts,
+                item.player_code,
+            )
+        )
+        return summaries, daily, alerts, codes
+
+    # ------------------------------------------------------------------ dashboard
+    def dashboard(self, team_id: str, day: date | None) -> schemas.Dashboard:
+        team = self.team(team_id)
+        day = self._resolve_date(team, day)
+        summaries, daily, alerts, codes = self._summaries(team, day)
+        today_rows = [row for row in daily if row["date"] == day]
+        counts = schemas.DashboardCounts(
+            squad=len(summaries),
+            normal=sum(item.attention_level == "normal" for item in summaries),
+            attention=sum(item.attention_level == "attention" for item in summaries),
+            priority=sum(item.attention_level == "priority" for item in summaries),
+            no_data=sum(item.attention_level == "no_data" for item in summaries),
+            with_complaint=sum(item.condition.startswith("complaint") for item in summaries),
+            reported_today=sum(row["wellness_reported"] for row in today_rows),
+        )
+        wellness = []
+        for metric in vocabulary.WELLNESS_METRICS:
+            info = self._metric_info(metric)
+            reported = [row for row in today_rows if row.get(metric) is not None]
+            wellness.append(
+                schemas.TeamMetric(
+                    metric=metric,
+                    label=info["label"],
+                    scale=info["scale"],
+                    team_mean=_mean([row[metric] for row in reported]),
+                    team_usual=_mean([row.get(f"{metric}_usual") for row in reported]),
+                    n_reported=len(reported),
+                    below_usual=sum(
+                        1
+                        for row in reported
+                        if row.get(f"{metric}_usual") is not None
+                        and row[metric]
+                        < row[f"{metric}_usual"] - self.range_k * row[f"{metric}_usual_std"]
+                    ),
+                )
+            )
+        by_date: dict[date, list[Row]] = defaultdict(list)
+        for row in daily:
+            by_date[row["date"]].append(row)
+        alerts_by_date: dict[date, int] = defaultdict(int)
+        for alert in alerts:
+            alerts_by_date[alert["date"]] += 1
+        trend = [
+            schemas.TeamTrendPoint(
+                date=current,
+                load_mean=_mean([row["daily_load"] for row in rows]),
+                readiness_mean=_mean([row["readiness"] for row in rows]),
+                fatigue_mean=_mean([row["fatigue"] for row in rows]),
+                reported_share=sum(row["wellness_reported"] for row in rows) / len(rows),
+                alerts=alerts_by_date.get(current, 0),
+                match_day=any(row["team_match_day"] for row in rows),
+            )
+            for current, rows in sorted(by_date.items())
+        ]
+        active_from = day - timedelta(days=self.active_days - 1)
+        recent = [alert for alert in alerts if alert["date"] >= active_from]
+        signals = self.repository.signals(active_from, day, team_id=team.team_id)
+        return schemas.Dashboard(
+            team=team,
+            date=day,
+            counts=counts,
+            attention_players=[
+                item for item in summaries if item.attention_level in ("priority", "attention")
+            ],
+            recent_alerts=self._alerts(recent, signals, codes),
+            wellness=wellness,
+            trend=trend,
+        )
+
+    def squad(self, team_id: str, day: date | None) -> schemas.Squad:
+        team = self.team(team_id)
+        day = self._resolve_date(team, day)
+        summaries, *_ = self._summaries(team, day)
+        return schemas.Squad(team=team, date=day, players=summaries)
+
+    def alerts(
+        self, team_id: str, day: date | None, days: int, level: str | None
+    ) -> schemas.AlertList:
+        team = self.team(team_id)
+        day = self._resolve_date(team, day)
+        start = day - timedelta(days=days - 1)
+        alerts = self.repository.alerts(start, day, team_id=team.team_id)
+        if level:
+            alerts = [alert for alert in alerts if alert["level"] == level]
+        signals = self.repository.signals(start, day, team_id=team.team_id)
+        codes = {
+            player["player_id"]: player["player_code"]
+            for player in self.repository.players(team.team_id)
+        }
+        ordered = sorted(
+            self._alerts(alerts, signals, codes),
+            key=lambda alert: (alert.date, LEVEL_RANK[alert.level], alert.n_signals),
+            reverse=True,
+        )
+        return schemas.AlertList(team=team, date=day, days=days, alerts=ordered)
+
+    # -------------------------------------------------------------------- jugadora
+    def _player(self, player_id: str) -> tuple[Row, schemas.Team]:
+        player = self.repository.player(player_id)
+        if player is None:
+            raise NotFound(player_id)
+        return player, self.team(player["team_id"])
+
+    def profile(self, player_id: str, day: date | None) -> schemas.PlayerProfile:
+        player, team = self._player(player_id)
+        day = self._resolve_date(team, day)
+        rows = self.repository.daily(day - timedelta(days=27), day, player_id=player_id)
+        today = rows[-1] if rows and rows[-1]["date"] == day else None
+        active_from = day - timedelta(days=self.active_days - 1)
+        alerts = self.repository.alerts(active_from, day, player_id=player_id)
+        signals = self.repository.signals(active_from, day, player_id=player_id)
+        codes = {player_id: player["player_code"]}
+        active = sorted(
+            self._alerts(alerts, signals, codes),
+            key=lambda alert: (LEVEL_RANK[alert.level], alert.date),
+            reverse=True,
+        )
+        episodes = self.repository.episodes(player_id=player_id)
+        current_episode = next(
+            (
+                episode
+                for episode in episodes
+                if today and episode["episode_id"] == today["injury_episode_id"]
+            ),
+            None,
+        )
+        last_week = [row for row in rows if row["date"] > day - timedelta(days=self.no_data_days)]
+        has_activity = any(row["has_session"] or row["wellness_reported"] for row in last_week)
+        attention = active[0].level if active else ("normal" if has_activity else "no_data")
+        condition = self._condition(today, rows)
+        latest = rows[-1] if rows else {}
+        return schemas.PlayerProfile(
+            player=schemas.PlayerInfo(
+                player_id=player_id,
+                player_code=player["player_code"],
+                player_name=vocabulary.player_name(player["player_code"]),
+                team_id=team.team_id,
+                team_name=team.name,
+                first_date=player["first_date"],
+                last_date=player["last_date"],
+                observed_days=player["observed_days"],
+                wellness_adherence=player["wellness_adherence"],
+                past_episodes=sum(1 for episode in episodes if episode["start_date"] <= day),
+            ),
+            date=day,
+            in_observed_period=player["first_date"] <= day <= player["last_date"],
+            attention_level=attention,
+            condition=condition,
+            condition_label=vocabulary.CONDITION_LABELS[condition],
+            complaint_areas=self._areas(current_episode["body_areas"]) if current_episode else [],
+            complaint_since=current_episode["start_date"] if current_episode else None,
+            active_alert=active[0] if active else None,
+            wellness=[self._reading(metric, rows, day) for metric in vocabulary.WELLNESS_METRICS],
+            load=schemas.LoadSummary(
+                daily_load=today["daily_load"] if today else None,
+                load_7d=self._reading("load_7d_sum", rows, day),
+                load_28d_sum=latest.get("load_28d_sum"),
+                acwr=latest.get("acwr"),
+                monotony_7d=latest.get("monotony_7d"),
+                sessions_7d=latest.get("sessions_7d"),
+                minutes_7d=latest.get("minutes_7d"),
+                rpe_mean_7d=latest.get("rpe_mean_7d"),
+                days_since_last_session=latest.get("days_since_last_session"),
+            ),
+        )
+
+    def _range(self, row: Row, metric: str, prefix: str) -> schemas.RangePoint:
+        usual, spread = row.get(f"{prefix}_usual"), row.get(f"{prefix}_usual_std")
+        info = self._metric_info(metric)
+        low = high = None
+        if usual is not None and spread is not None:
+            low, high = usual - self.range_k * spread, usual + self.range_k * spread
+            if info.get("min") is not None:
+                low = max(low, info["min"])
+            if info.get("max") is not None:
+                high = min(high, info["max"])
+        return schemas.RangePoint(value=row.get(metric), usual=usual, low=low, high=high)
+
+    def series(self, player_id: str, day: date | None, days: int) -> schemas.PlayerSeries:
+        _, team = self._player(player_id)
+        day = self._resolve_date(team, day)
+        start = day - timedelta(days=days - 1)
+        rows = self.repository.daily(start, day, player_id=player_id)
+        levels = {
+            alert["date"]: alert["level"]
+            for alert in self.repository.alerts(start, day, player_id=player_id)
+        }
+        points = [
+            schemas.SeriesPoint(
+                date=row["date"],
+                daily_load=row["daily_load"],
+                session_minutes=row["session_minutes"],
+                n_sessions=row["n_sessions"],
+                rpe_mean=row["rpe_mean"],
+                load_7d=self._range(row, "load_7d_sum", "load_7d"),
+                atl_7d=row["atl_7d"],
+                ctl_28d=row["ctl_28d"],
+                ctl_42d=row["ctl_42d"],
+                acwr=row["acwr"],
+                monotony_7d=row["monotony_7d"],
+                wellness={
+                    metric: self._range(row, metric, metric)
+                    for metric in vocabulary.WELLNESS_METRICS
+                },
+                in_injury_episode=row["in_injury_episode"],
+                injury_reported=row["injury_reported"],
+                illness_reported=row["illness_reported"],
+                team_match_day=row["team_match_day"],
+                alert_level=levels.get(row["date"]),
+            )
+            for row in rows
+        ]
+        references = self.run.get("catalog", {}).get("team_references", {})
+        band = references.get(team.team_id, {}).get("load_7d_sum")
+        return schemas.PlayerSeries(
+            player_id=player_id,
+            date_from=start,
+            date_to=day,
+            points=points,
+            load_7d_team_reference=schemas.ReferenceBand(**band) if band else None,
+        )
+
+    def timeline(self, player_id: str, day: date | None, days: int) -> schemas.Timeline:
+        _, team = self._player(player_id)
+        day = self._resolve_date(team, day)
+        start = day - timedelta(days=days - 1)
+        events: list[schemas.TimelineEvent] = []
+        for row in self.repository.daily(start, day, player_id=player_id):
+            if row["team_match_day"]:
+                detail = "Día de partido del equipo."
+                if row["match_reported"]:
+                    detail = (
+                        f"Valoración de la jugadora · equipo {row['team_performance']:.0f}/10 · "
+                        f"ataque {row['offensive_performance']:.0f}/10 · "
+                        f"defensa {row['defensive_performance']:.0f}/10."
+                    )
+                events.append(
+                    schemas.TimelineEvent(
+                        date=row["date"],
+                        kind="match",
+                        title="Partido",
+                        detail=detail,
+                        tone="neutral",
+                    )
+                )
+            if row["has_session"]:
+                sessions = "sesión" if row["n_sessions"] == 1 else "sesiones"
+                events.append(
+                    schemas.TimelineEvent(
+                        date=row["date"],
+                        kind="session",
+                        title=f"Entrenamiento · {row['daily_load']:.0f} UA",
+                        detail=(
+                            f"{row['n_sessions']} {sessions} · {row['session_minutes']:.0f} min · "
+                            f"RPE medio {row['rpe_mean']:.1f}".replace(".", ",")
+                        ),
+                        tone="neutral",
+                    )
+                )
+            if row["injury_onset"]:
+                events.append(
+                    schemas.TimelineEvent(
+                        date=row["date"],
+                        kind="episode_start",
+                        title="Inicio de episodio de molestias",
+                        detail="Primer reporte tras al menos 7 días sin molestias.",
+                        tone="priority",
+                    )
+                )
+            if row["injury_reported"]:
+                severity = self.severities.get(row["injury_max_severity"], "")
+                events.append(
+                    schemas.TimelineEvent(
+                        date=row["date"],
+                        kind="complaint",
+                        title=f"Molestia reportada ({severity})",
+                        detail=", ".join(self._areas(row["injury_areas"])).capitalize() + ".",
+                        tone="priority" if row["injury_max_severity"] == "major" else "attention",
+                    )
+                )
+            if row["illness_reported"]:
+                symptoms = [
+                    self.symptoms.get(item, item) for item in row["illness_symptoms"].split(";")
+                ]
+                events.append(
+                    schemas.TimelineEvent(
+                        date=row["date"],
+                        kind="illness",
+                        title="Síntomas de enfermedad",
+                        detail=", ".join(symptoms).capitalize() + ".",
+                        tone="attention",
+                    )
+                )
+        for alert in self.repository.alerts(start, day, player_id=player_id):
+            events.append(
+                schemas.TimelineEvent(
+                    date=alert["date"],
+                    kind="alert",
+                    title=alert["title"],
+                    detail=alert["explanation"],
+                    tone=alert["level"],
+                )
+            )
+        order = {
+            "episode_start": 0,
+            "complaint": 1,
+            "illness": 2,
+            "alert": 3,
+            "match": 4,
+            "session": 5,
+        }
+        events.sort(key=lambda event: (-event.date.toordinal(), order[event.kind]))
+        return schemas.Timeline(player_id=player_id, date_from=start, date_to=day, events=events)
+
+    def injuries(self, player_id: str, day: date | None) -> schemas.InjuryHistory:
+        _, team = self._player(player_id)
+        day = self._resolve_date(team, day)
+        episodes = [
+            schemas.InjuryEpisode(
+                episode_id=episode["episode_id"],
+                start_date=episode["start_date"],
+                end_date=min(episode["end_date"], day),
+                duration_days=(min(episode["end_date"], day) - episode["start_date"]).days + 1,
+                n_report_days=episode["n_report_days"],
+                body_areas=self._areas(episode["body_areas"]),
+                max_severity=episode["max_severity"],
+                severity_label=self.severities.get(episode["max_severity"], ""),
+                onset_observed=episode["onset_observed"],
+                open_at_date=episode["start_date"] <= day <= episode["end_date"],
+            )
+            for episode in self.repository.episodes(player_id=player_id)
+            if episode["start_date"] <= day
+        ]
+        return schemas.InjuryHistory(
+            player_id=player_id,
+            date=day,
+            episodes=episodes,
+            note=(
+                "Episodios construidos agrupando reportes de dolor de la jugadora separados "
+                "por 7 días o menos. No son diagnósticos médicos; el final es el último reporte."
+            ),
+        )
+
+    # ------------------------------------------------------------- modelo y meta
+    def model_insights(self) -> schemas.ModelInsights:
+        summary = self.repository.model_run()
+        if not summary:
+            return schemas.ModelInsights(
+                available=False,
+                shown_in_product=False,
+                headline="Todavía no hay un experimento de modelo cargado",
+                conclusion="La aplicación se apoya en la monitorización individual.",
+                cautions=vocabulary.MODEL_CAUTIONS,
+            )
+        temporal = summary["primary"]["rolling_origin"]
+        by_player = summary["primary"]["leave_one_player_out"]
+        candidates = [
+            schemas.ModelCandidate(
+                name=name,
+                label=vocabulary.MODEL_LABELS.get(name, name),
+                kind="baseline" if name.startswith("baseline") else "model",
+                pr_auc_temporal=temporal["metrics"][name]["pr_auc"],
+                pr_auc_temporal_ci=temporal["bootstrap"][name]["pr_auc_ci95"],
+                pr_auc_by_player=by_player["metrics"][name]["pr_auc"],
+                pr_auc_by_player_ci=by_player["bootstrap"][name]["pr_auc_ci95"],
+                roc_auc_temporal=temporal["metrics"][name]["roc_auc"],
+                recall_top_temporal=temporal["metrics"][name]["recall_top"],
+                precision_top_temporal=temporal["metrics"][name]["precision_top"],
+                selection_score=summary["selection_matrix"][name]["total"],
+            )
+            for name in summary["candidates"]
+        ]
+        shown = bool(summary["shown_in_product"])
+        best_baseline = vocabulary.MODEL_LABELS.get(temporal["best_baseline"], "")
+        if shown:
+            headline = "Modelo experimental: prioridad de revisión"
+            conclusion = (
+                "El modelo supera al mejor baseline fuera de muestra en las dos validaciones. "
+                "Se muestra como ayuda para ordenar la revisión, nunca como probabilidad de lesión."
+            )
+        else:
+            headline = "El modelo no supera de forma fiable a las reglas simples"
+            conclusion = (
+                f"Con solo {summary['primary']['dataset']['positives']} jugadora-días positivos, "
+                "ningún modelo mejora de forma consistente al mejor baseline "
+                f"({best_baseline.lower()}) en las dos validaciones. Por eso la aplicación no "
+                "muestra puntuaciones de modelo y se apoya en la monitorización individual."
+            )
+        factors = [
+            schemas.ModelFactor(label=item["label"], direction=item["direction"])
+            for item in summary["explainability"]["logistic_coefficients"][:6]
+        ]
+        dataset = summary["primary"]["dataset"]
+        return schemas.ModelInsights(
+            available=True,
+            shown_in_product=shown,
+            headline=headline,
+            conclusion=conclusion,
+            target=summary["target"],
+            horizon_days=summary["horizon_days"],
+            rows=dataset["rows"],
+            positives=dataset["positives"],
+            prevalence=dataset["prevalence"],
+            players_with_positives=dataset["players_with_positives"],
+            best_baseline=temporal["best_baseline"],
+            selected=summary["selected"],
+            top_share=summary["top_share"],
+            candidates=candidates,
+            factors=factors,
+            cautions=vocabulary.MODEL_CAUTIONS,
+            created_at=summary["created_at"],
+        )
+
+    def meta(self) -> schemas.Meta:
+        run = self.run
+        return schemas.Meta(
+            source=run.get("source_info", {}),
+            pipeline={
+                "version": run.get("pipeline_version"),
+                "finished_at": run.get("finished_at"),
+                "rows": {**run.get("gold", {}), **run.get("monitoring", {})},
+            },
+            rules=self.rules,
+            metrics=self.metrics,
+            not_available=vocabulary.NOT_AVAILABLE,
+            limitations=vocabulary.LIMITATIONS,
+            data_dictionary=[
+                schemas.DictionaryEntry(**entry) for entry in self.repository.data_dictionary()
+            ],
         )

@@ -1,0 +1,129 @@
+"""Repositorio sobre la salida local del pipeline (carpeta ``data/``).
+
+Mismo contrato que el de Postgres. Sirve para ejecutar la API sin credenciales
+(``DATA_SOURCE=files`` tras ``python -m pipeline.run --sample``) y para los tests de
+contrato. Solo lee datos generados por el pipeline a partir de SoccerMon.
+"""
+
+import json
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+
+from app.repositories.base import Row
+from app.repositories.postgres import MIN_REPORTS_FOR_DEFAULT_DATE
+
+
+def _rows(frame: pd.DataFrame) -> list[Row]:
+    frame = frame.copy()
+    for column in frame.columns:
+        if pd.api.types.is_datetime64_any_dtype(frame[column]):
+            frame[column] = frame[column].dt.date
+    return frame.astype(object).where(frame.notna(), None).to_dict("records")
+
+
+class FilesRepository:
+    def __init__(self, data_dir: Path, model_summary: Path | None = None):
+        gold, monitoring = data_dir / "gold", data_dir / "monitoring"
+        self._players = pd.read_parquet(gold / "players.parquet")
+        days = pd.read_parquet(gold / "player_days.parquet")
+        features = pd.read_parquet(monitoring / "player_features.parquet")
+        self._daily = days.merge(features.drop(columns=["team_id"]), on=["player_id", "date"])
+        self._alerts = pd.read_parquet(monitoring / "alerts.parquet")
+        self._signals = pd.read_parquet(monitoring / "signals.parquet")
+        self._signals.insert(0, "id", range(1, len(self._signals) + 1))
+        self._episodes = pd.read_parquet(gold / "injury_episodes.parquet").merge(
+            self._players[["player_id", "team_id"]], on="player_id"
+        )
+        self._sessions = pd.read_parquet(gold / "player_sessions.parquet")
+        self._dictionary = pd.read_csv(gold / "data_dictionary.csv")
+        self._run = json.loads((data_dir / "pipeline_run.json").read_text(encoding="utf-8"))
+        self._model = (
+            json.loads(model_summary.read_text(encoding="utf-8"))
+            if model_summary and model_summary.exists()
+            else None
+        )
+
+    @staticmethod
+    def _filter(
+        frame: pd.DataFrame,
+        date_from: date | None = None,
+        date_to: date | None = None,
+        team_id: str | None = None,
+        player_id: str | None = None,
+    ) -> pd.DataFrame:
+        mask = pd.Series(True, index=frame.index)
+        if date_from is not None:
+            mask &= frame["date"] >= pd.Timestamp(date_from)
+        if date_to is not None:
+            mask &= frame["date"] <= pd.Timestamp(date_to)
+        if team_id is not None:
+            mask &= frame["team_id"] == team_id
+        if player_id is not None:
+            mask &= frame["player_id"] == player_id
+        return frame[mask]
+
+    def teams(self) -> list[Row]:
+        teams = (
+            self._players.groupby(["team_id", "team_name"])
+            .agg(
+                players=("player_id", "size"),
+                first_date=("first_date", "min"),
+                last_date=("last_date", "max"),
+            )
+            .reset_index()
+            .rename(columns={"team_name": "name"})
+        )
+        return _rows(teams)
+
+    def players(self, team_id: str | None = None) -> list[Row]:
+        frame = (
+            self._players if team_id is None else self._players[self._players["team_id"] == team_id]
+        )
+        return _rows(frame.sort_values("player_code"))
+
+    def player(self, player_id: str) -> Row | None:
+        rows = _rows(self._players[self._players["player_id"] == player_id])
+        return rows[0] if rows else None
+
+    def default_date(self, team_id: str) -> date | None:
+        team = self._daily[self._daily["team_id"] == team_id]
+        reports = team.groupby("date")["wellness_reported"].sum()
+        enough = reports[reports >= MIN_REPORTS_FOR_DEFAULT_DATE]
+        return enough.index.max().date() if len(enough) else None
+
+    def daily(self, date_from, date_to, team_id=None, player_id=None) -> list[Row]:
+        frame = self._filter(self._daily, date_from, date_to, team_id, player_id)
+        return _rows(frame.sort_values(["player_id", "date"]))
+
+    def alerts(self, date_from, date_to, team_id=None, player_id=None) -> list[Row]:
+        frame = self._filter(self._alerts, date_from, date_to, team_id, player_id)
+        return _rows(frame.sort_values(["date", "player_id"], ascending=[False, True]))
+
+    def signals(self, date_from, date_to, team_id=None, player_id=None) -> list[Row]:
+        frame = self._filter(self._signals, date_from, date_to, team_id, player_id)
+        return _rows(frame.sort_values(["date", "player_id"], ascending=[False, True]))
+
+    def episodes(self, team_id: str | None = None, player_id: str | None = None) -> list[Row]:
+        frame = self._episodes
+        if team_id is not None:
+            frame = frame[frame["team_id"] == team_id]
+        if player_id is not None:
+            frame = frame[frame["player_id"] == player_id]
+        return _rows(frame.sort_values("start_date", ascending=False))
+
+    def sessions(self, player_id: str, date_from: date, date_to: date) -> list[Row]:
+        frame = self._filter(self._sessions, date_from, date_to, None, player_id)
+        return _rows(frame.sort_values(["date", "session_number"]))
+
+    def pipeline_run(self) -> Row | None:
+        return self._run
+
+    def model_run(self) -> Row | None:
+        return self._model
+
+    def data_dictionary(self) -> list[Row]:
+        frame = self._dictionary.rename(columns={"column": "column_name"})
+        frame.insert(0, "table_name", "player_days")
+        return _rows(frame)

@@ -12,8 +12,25 @@ linaje de cada métrica, [metric-lineage.md](metric-lineage.md).
 | `objective-TeamA-2020.zip` | 23,3 GB | 40,8 GB | 2.325 parquet, **un fichero por jugador-día** | 10 Hz GPS + ~100 Hz IMU | 28 | 1-jun → 6-dic-2020 (133 días) | coincide (`e70a71d0…`) |
 | `objective-TeamB-2020.zip` | 16,4 GB | 28,4 GB | 1.837 parquet | idem | 20 | 1-jun → 13-dic-2020 (138 días) | coincide (`c68f9d77…`) |
 
-En Zenodo existen además `objective-TeamA-2021.zip` (31,0 GB) y `objective-TeamB-2021.zip`
-(28,4 GB), **no incorporados** en esta iteración.
+| `objective-TeamA-2021.zip` | 31,0 GB | — | 3.113 parquet | idem | 33 (12 nuevos) | 1-feb → 16-nov-2021 (184 días) | coincide (`1c0de36a…`) |
+| `objective-TeamB-2021.zip` | 28,4 GB | — | 2.800 parquet | idem | 33 (17 nuevos) | 1-feb → 24-nov-2021 (190 días) | coincide (`4676436c…`) |
+
+**GPS 2021 (iteración 5).**
+- **Ubicación:** los zips de 2021 se guardan **fuera de OneDrive y de Git**
+  (`C:/Users/<usuario>/StatMedData/raw`) y el pipeline los encuentra con la variable
+  `SOCCERMON_OBJECTIVE_DIR`.
+- **Compatibilidad comprobada antes de unir** (`python -m src.ingestion.gps_compat` →
+  `data/bronze/objective_compatibility.json`), con estos resultados:
+  - mismas 17 columnas y tipos;
+  - misma estructura `<año>/<año-mes>/<fecha>/…parquet`;
+  - GPS a 10 Hz exactos;
+  - velocidades en m/s (mediana 0,2–0,7, máximo 7–8,4);
+  - mismo formato de ID `TeamX-<uuid>`;
+  - **ninguna diferencia**.
+- **Distribuciones de A:** 2021 coincide con 2020 (distancia mediana 4,7 frente a 4,9 km,
+  velocidad máxima mediana de 24 km/h).
+- **Hueco sin GPS:** no hay datos en enero ni en diciembre de 2021. Esos meses no tienen
+  GPS, y no se infiere nada.
 
 **Columnas de cada parquet objetivo:** `player_name, time (hh:mm:ss.f), lat, lon,
 speed (m/s), heart_rate (lpm; 0 = sin banda), hacc, hdop, signal_quality, num_satellites,

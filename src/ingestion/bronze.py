@@ -11,7 +11,7 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from src.utils.config import OBJECTIVE_MD5, SOURCE
+from src.utils.config import OBJECTIVE_MD5, RAW_ZIP, SOURCE
 
 
 def _hash(path: Path, algorithm: str) -> str:
@@ -62,6 +62,11 @@ def ingest(source: Path, bronze_dir: Path) -> dict:
     return manifest
 
 
+def _location(zip_path: Path) -> str:
+    """data/raw del repo o carpeta externa (SOCCERMON_OBJECTIVE_DIR)."""
+    return "data/raw" if zip_path.resolve().parent == RAW_ZIP.parent.resolve() else "externa"
+
+
 def objective_manifest(zips: list[Path], bronze_dir: Path) -> list[dict]:
     """Bronze de los datos objetivos: los zips (decenas de GB) se quedan en data/raw sin
     copiar ni extraer; aquí se registra su huella (tamaño, nº de ficheros, MD5) para la
@@ -76,6 +81,8 @@ def objective_manifest(zips: list[Path], bronze_dir: Path) -> list[dict]:
         stat = zip_path.stat()
         cached = previous.get(zip_path.name)
         if cached and cached["bytes"] == stat.st_size and cached["mtime"] == int(stat.st_mtime):
+            cached["md5_matches_zenodo"] = cached["md5"] == OBJECTIVE_MD5.get(zip_path.name)
+            cached["location"] = _location(zip_path)
             entries.append(cached)
             continue
         with zipfile.ZipFile(zip_path) as archive:
@@ -89,7 +96,7 @@ def objective_manifest(zips: list[Path], bronze_dir: Path) -> list[dict]:
                 "uncompressed_bytes": sum(info.file_size for info in members),
                 "md5": (md5 := _hash(zip_path, "md5")),
                 "md5_matches_zenodo": md5 == OBJECTIVE_MD5.get(zip_path.name),
-                "location": "data/raw" if zip_path.parent.name == "raw" else "externa",
+                "location": _location(zip_path),
                 "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
                 "doi": SOURCE["doi"],
             }

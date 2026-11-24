@@ -210,25 +210,29 @@ def gps_note(block: dict | None) -> str | None:
     experimental = [
         names.get(t, t) for t, v in block["targets"].items() if v["status"] == "experimental"
     ]
-    approved = [t for t, v in block["targets"].items() if v["status"] == "approved"]
+    approved = [names.get(t, t) for t, v in block["targets"].items() if v["status"] == "approved"]
+    rejected = [names.get(t, t) for t, v in block["targets"].items() if v["status"] == "rejected"]
     period = readiness.get("date_range") or ["?", "?"]
     text = (
-        f"GPS: con los días con GPS disponibles ({readiness.get('rows', '—')} días, "
-        f"{period[0]} a {period[1]}) "
+        f"GPS: comparación del mismo modelo con y sin carga externa en los días con GPS "
+        f"({readiness.get('rows', '—')} días, {period[0]} a {period[1]}). "
     )
+    parts = []
     if approved:
-        return text + "el GPS mejora de forma demostrable algunos targets."
-    return (
-        text
-        + "no se demuestra una mejora consistente al añadir carga externa. "
-        + (
-            f"Con GPS quedan como experimentales (mejor en estimación puntual, sin "
-            f"significación): {', '.join(experimental)}. "
-            if experimental
-            else ""
+        parts.append(
+            f"Mejora de forma demostrable (puerta de calidad superada): {', '.join(approved)}. "
+            "Se propone como variante para los días con GPS; todavía no se usa en la app."
         )
-        + "No significa que el GPS no sirva: hace falta más periodo para comprobarlo."
-    )
+    if experimental:
+        parts.append(
+            f"Mejor en estimación puntual, sin significación (experimental): "
+            f"{', '.join(experimental)}."
+        )
+    if rejected:
+        parts.append(f"Sin mejora demostrable: {', '.join(rejected)}.")
+    if not approved:
+        parts.append("No significa que el GPS no sirva: hace falta más periodo para comprobarlo.")
+    return text + " ".join(parts)
 
 
 def build(overview: dict, statuses: dict) -> schemas.PredictionsOverview:

@@ -211,3 +211,27 @@ def test_observed_outcome_matches_target_of_the_same_row():
     out = _score(data, metadata, "recovery", model=Constant())
     assert out["observed_outcome"].tolist()[:2] == [True, False]
     assert pd.isna(out["observed_outcome"].iloc[2])
+
+
+def test_adding_a_gps_year_does_not_renumber_previous_players():
+    from src.transformation.gold import _with_gps_players
+
+    players = pd.DataFrame(
+        {
+            "player_id": ["TeamA-s1"],
+            "team_id": ["A"],
+            "team_name": ["Equipo A"],
+            "player_code": ["A01"],
+        }
+    )
+    gps_2020 = pd.DataFrame(
+        {"player_id": ["TeamA-zz", "TeamA-mm"], "date": pd.to_datetime(["2020-06-01"] * 2)}
+    )
+    before = _with_gps_players(players, gps_2020).set_index("player_id")["player_code"]
+    gps_2021 = pd.DataFrame({"player_id": ["TeamA-aa"], "date": pd.to_datetime(["2021-03-01"])})
+    after = _with_gps_players(players, pd.concat([gps_2020, gps_2021])).set_index("player_id")[
+        "player_code"
+    ]
+    assert after["TeamA-mm"] == before["TeamA-mm"] == "A02"
+    assert after["TeamA-zz"] == before["TeamA-zz"] == "A03"
+    assert after["TeamA-aa"] == "A04"

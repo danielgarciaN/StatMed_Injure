@@ -60,11 +60,17 @@ GPS_METRICS = [
 def _with_gps_players(players: pd.DataFrame, gps: pd.DataFrame) -> pd.DataFrame:
     """Añade los jugadores que solo tienen GPS, sin renumerar a los existentes.
 
-    Los nuevos reciben códigos a continuación del último de su equipo (orden por id).
+    Los nuevos reciben códigos a continuación del último de su equipo, ordenados por AÑO
+    de primera aparición y luego por id: añadir un año nuevo (p. ej. GPS 2021) no cambia
+    los códigos de los jugadores de años anteriores.
     """
     if gps.empty:
         return players
-    new_ids = sorted(set(gps["player_id"]) - set(players["player_id"]))
+    first_year = pd.to_datetime(gps["date"]).dt.year.groupby(gps["player_id"]).min()
+    new_ids = sorted(
+        set(gps["player_id"]) - set(players["player_id"]),
+        key=lambda pid: (int(first_year[pid]), pid),
+    )
     if not new_ids:
         return players
     new = pd.DataFrame({"player_id": new_ids})

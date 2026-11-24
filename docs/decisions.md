@@ -71,3 +71,7 @@ Las D1–D10 vienen del encargo del proyecto; las siguientes (A…) se toman dur
 
 **A23 · Histórico alineado t → t+1.** Cada salida guarda `observed_outcome` (el resultado real del día al que se refiere, con el mismo target). El evento se dibuja en el día de la predicción. Antes se comparaba con el dolor del mismo día y con otra definición.
 
+**A24 · GPS 2021 fuera de OneDrive y de Git.** Los zips de 2021 (59 GB) se descargaron de Zenodo a una carpeta externa (`SOCCERMON_OBJECTIVE_DIR`), con el MD5 comprobado y la compatibilidad con 2020 verificada antes de unir. Se agregan en streaming igual que 2020; el GPS crudo no entra en Silver, Gold ni Supabase.
+
+**A25 · Disposición + GPS aprobado, pero no desplegado.** Con 2020–2021 y la puerta sin cambios, el GPS mejora de forma significativa la predicción de disposición baja de mañana. Por la regla prerregistrada, se propone como variante para días con GPS. No se despliega en esta iteración porque añadiría un segundo target que solo existe en días con GPS; es una decisión de producto pendiente.
+

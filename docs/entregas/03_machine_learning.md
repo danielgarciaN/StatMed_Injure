@@ -355,6 +355,18 @@ jugador-días con GPS, de junio a diciembre de 2020.
   - el histórico compara la predicción de t con el resultado real de t+1
     ([prediction-definitions.md](../models/prediction-definitions.md)).
 
+### GPS 2021 (adenda prerregistrada)
+
+Con el GPS de 2021 (5.802 jugador-días más, compatibles con 2020) se repitió el experimento
+con los cortes fijados antes de tener los datos:
+- **Disposición + GPS: APPROVED.** 0,478 / 0,496 frente a 0,425 / 0,462 sin GPS; IC de la
+  mejora [+0,02, +0,09] / [+0,01, +0,06]; mejor en 3 de 3 periodos. Se propone como
+  variante; aún no está en la app.
+- **Dolor muscular y fatiga:** REJECTED.
+- **Bienestar:** EXPERIMENTAL.
+- **Lesión:** 18 inicios con GPS, menos de 20, así que solo descripción (sprint de 7 días en
+  el percentil personal mediano 84).
+
 ## 5. Decisión y uso en el producto
 
 **Puerta de calidad v2**, prerregistrada (commit `d70ba73`, anterior a los resultados):

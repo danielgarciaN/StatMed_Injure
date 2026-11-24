@@ -1,0 +1,10 @@
+C:\Users\danie\OneDrive\Escritorio\Proyectos\StatMed_Injure\StatMed_Injure\src\models\survival.py:64: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  nxt = np.full(len(dates), np.datetime64("NaT"), dtype="datetime64[ns]")
+C:\Users\danie\OneDrive\Escritorio\Proyectos\StatMed_Injure\StatMed_Injure\src\models\survival.py:68: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  nxt = np.where(index < len(starts), safe, np.datetime64("NaT"))
+{'rows': 23872, 'events': 210, 'censored_before_7': 300, 'inputs': 464, 'window_days': 21, 'players_with_events': 10}
+paper_256_128_64 {'c_index_mean': {'deephit': 0.634, 'baseline_lesion_reciente': 0.853, 'regresion_logistica_misma_entrada': 0.717}, 'brier_7d_mean': {'deephit': 0.717, 'prevalencia': 0.0066}}
+pequena_64_32 {'c_index_mean': {'deephit': 0.66, 'baseline_lesion_reciente': 0.853, 'regresion_logistica_misma_entrada': 0.717}, 'brier_7d_mean': {'deephit': 0.745, 'prevalencia': 0.0066}}
+pequena_64_32_alpha05 {'c_index_mean': {'deephit': 0.757, 'baseline_lesion_reciente': 0.853, 'regresion_logistica_misma_entrada': 0.717}, 'brier_7d_mean': {'deephit': 0.5556, 'prevalencia': 0.0066}}
+grupos {'c_index_mean': {'deephit': 0.611, 'baseline_lesion_reciente': 0.702, 'regresion_logistica_misma_entrada': 0.569}, 'brier_7d_mean': {'deephit': 0.6399, 'prevalencia': 0.0098}}
+exit 0

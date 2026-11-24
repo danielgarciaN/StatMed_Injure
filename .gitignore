@@ -44,3 +44,6 @@ data/pipeline_run.json
 
 # Resultados de modelado: se versiona el resumen y las figuras, no las predicciones
 models/results/*.parquet
+
+# Registro de modelos: binarios fuera de Git (se regeneran con `make ml`); metadatos dentro
+models/trained/*.joblib

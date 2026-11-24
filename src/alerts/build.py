@@ -1,10 +1,15 @@
-"""Alertas: una por jugadora y día, agrupando sus señales y explicándolas en español.
+"""Motor de alertas: una alerta por jugador y día que agrupa sus señales.
 
-Cada alerta responde a: qué se detectó, desde cuándo, valor actual, valor habitual,
-tendencia y contexto (carga reciente, molestias, datos que faltan).
+Las alertas NO existen en el dataset: son una SALIDA del sistema.
 
-El nivel de atención lo genera esta app (no existe en el dataset):
-    attention -> "Atención"        priority -> "Prioridad"
+    datos (Gold) -> métricas derivadas -> referencia individual -> SEÑALES -> ALERTA
+
+Cada alerta es un objeto estructurado:
+    alert_id, player_id, date, level, categories, n_signals, title, context
+y sus señales (tabla ``signals``) llevan métrica, valor actual, valor habitual, cambio,
+sentido y fecha de inicio. Todos los textos se construyen con esos datos; ninguno es
+una conclusión escrita a mano. El estado de revisión (pendiente / revisada / descartada)
+se guarda aparte (tabla ``alert_reviews``): toda alerta nace pendiente.
 """
 
 import pandas as pd
@@ -19,6 +24,7 @@ ALERT_COLUMNS = [
     "team_id",
     "date",
     "level",
+    "categories",
     "n_signals",
     "title",
     "explanation",
@@ -56,10 +62,10 @@ def format_symptoms(detail: str) -> str:
 
 
 def explain_signal(signal) -> str:
-    """Frase para el staff que describe una señal."""
+    """Frase para el staff construida solo con los datos de la señal."""
     since = format_date(signal.since_date)
     if signal.signal_type == "complaint_reported":
-        text = f"Molestia reportada por la jugadora: {format_areas(signal.detail)}."
+        text = f"Molestia reportada: {format_areas(signal.detail)}."
         if signal.streak > 1:
             text += f" Episodio abierto desde el {since}."
         return text
@@ -67,40 +73,32 @@ def explain_signal(signal) -> str:
         return f"Síntomas de enfermedad reportados: {format_symptoms(signal.detail)}."
     if signal.signal_type == "recent_complaint":
         days = int(signal.value)
-        return (
-            f"Molestia reciente: la última fue hace {days} {'día' if days == 1 else 'días'} "
-            f"({since}). En estos datos, las 2 semanas posteriores a una molestia son las de "
-            "más riesgo de que aparezca otra: conviene revisarla antes de entrenar."
-        )
+        return f"Última molestia hace {days} {'día' if days == 1 else 'días'} ({since})."
     if signal.signal_type == "readiness_low":
-        text = (
-            f"Disposición para entrenar baja: {format_number(signal.value)} de 10 "
-            f"(umbral {config.READINESS_LOW})"
+        return (
+            f"Disposición para entrenar en {format_number(signal.value)} de 10 "
+            f"(umbral de revisión: {config.READINESS_LOW})."
         )
-        if pd.notna(signal.usual):
-            text += f"; su valor habitual es {format_number(signal.usual)}"
-        return text + "."
 
     label = config.METRIC_LABELS[signal.metric]
     if signal.signal_type == "load_above_usual":
         text = (
-            f"{label} por encima de su rango habitual: {format_number(signal.value, 0)} UA "
-            f"frente a {format_number(signal.usual, 0)} UA habituales "
-            f"(rango {format_number(signal.usual_low, 0)}-{format_number(signal.usual_high, 0)})."
+            f"La carga acumulada de los últimos 7 días ({format_number(signal.value, 0)} UA) "
+            f"está por encima de su rango habitual "
+            f"({format_number(signal.usual_low, 0)}–{format_number(signal.usual_high, 0)} UA)."
         )
         if signal.streak > 1:
-            text += f" Se mantiene por encima desde el {since}."
+            text += f" Por encima desde el {since}."
         return text
 
     unit = " h" if signal.metric == "sleep_duration_h" else ""
     text = (
-        f"{label} peor que su rango habitual: {format_number(signal.value)}{unit} "
-        f"frente a {format_number(signal.usual)}{unit} habituales "
-        f"(rango {format_number(signal.usual_low)}-{format_number(signal.usual_high)}; "
-        f"escala {config.METRIC_SCALES[signal.metric]})."
+        f"{label} por debajo de su rango habitual: {format_number(signal.value)}{unit} "
+        f"(habitual {format_number(signal.usual)}{unit}, rango "
+        f"{format_number(signal.usual_low)}–{format_number(signal.usual_high)}{unit})."
     )
     if signal.streak > 1:
-        text += f" Fuera de su rango en sus últimos {signal.streak} reportes, desde el {since}."
+        text += f" {signal.streak} registros seguidos fuera de rango, desde el {since}."
     return text
 
 
@@ -111,31 +109,17 @@ def explain_signals(signals: pd.DataFrame) -> pd.DataFrame:
     return signals
 
 
-def _title(signals: pd.DataFrame) -> str:
-    parts = []
-    wellness = signals[signals["signal_type"] == "wellness_below_usual"]
-    if len(wellness):
-        names = [config.METRIC_LABELS[metric].lower() for metric in wellness["metric"]]
-        listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " y " + names[-1]
-        parts.append(f"{listed} peor de lo habitual")
-    if (signals["signal_type"] == "load_above_usual").any():
-        parts.append("carga semanal por encima de lo habitual")
-    if (signals["signal_type"] == "complaint_reported").any():
-        parts.append("molestia reportada")
-    if (signals["signal_type"] == "illness_reported").any():
-        parts.append("síntomas de enfermedad")
-    if (signals["signal_type"] == "recent_complaint").any():
-        parts.append("molestia reciente")
-    if (signals["signal_type"] == "readiness_low").any() and not (
-        (wellness["metric"] == "readiness").any()
-    ):
-        parts.append("disposición baja")
-    title = " · ".join(parts)
-    return title[:1].upper() + title[1:]
+def _categories(signals: pd.DataFrame) -> list[str]:
+    present = set(signals["category"])
+    return [category for category in config.CATEGORY_ORDER if category in present]
+
+
+def _title(categories: list[str]) -> str:
+    return " + ".join(config.CATEGORY_LABELS[category] for category in categories)
 
 
 def _context(row) -> str:
-    """Contexto que ayuda a interpretar la alerta (no añade juicio clínico)."""
+    """Datos de contexto (sin juicio clínico). Solo se escriben los que existen."""
     parts = []
     if pd.notna(row.load_7d_sum):
         text = f"Carga últimos 7 días: {format_number(row.load_7d_sum, 0)} UA"
@@ -143,7 +127,7 @@ def _context(row) -> str:
             text += f" (habitual {format_number(row.load_7d_usual, 0)} UA)"
         parts.append(text + ".")
     if row.in_injury_episode and not row.injury_reported:
-        parts.append("Tiene un episodio de molestias abierto.")
+        parts.append("Episodio de molestias abierto.")
     elif (
         pd.notna(row.days_since_last_injury)
         and config.RECENT_COMPLAINT_DAYS < row.days_since_last_injury <= config.FOLLOW_UP_DAYS
@@ -151,9 +135,11 @@ def _context(row) -> str:
         parts.append(
             f"En seguimiento: última molestia hace {int(row.days_since_last_injury)} días."
         )
-    if pd.notna(row.wellness_missing_7d):
-        answered = round((1 - row.wellness_missing_7d) * 7)
-        parts.append(f"Cuestionario respondido {answered} de los últimos 7 días.")
+    if pd.notna(row.questionnaire_completed_7d):
+        parts.append(
+            f"Cuestionario completado {int(row.questionnaire_completed_7d)} de "
+            f"{int(row.questionnaire_expected_7d)} días."
+        )
     if row.team_match_day:
         parts.append("Día de partido del equipo.")
     return " ".join(parts)
@@ -180,7 +166,8 @@ def build_alerts(
                 "load_7d_sum",
                 "load_7d_usual",
                 "days_since_last_injury",
-                "wellness_missing_7d",
+                "questionnaire_completed_7d",
+                "questionnaire_expected_7d",
             ]
         ],
         on=["player_id", "date"],
@@ -197,6 +184,7 @@ def build_alerts(
         main = ~group["signal_type"].isin(config.SIGNALS_THAT_NEED_COMPANY)
         if main.sum() >= config.MULTI_SIGNAL_PRIORITY:
             level = "priority"
+        categories = _categories(group)
         rows.append(
             {
                 "alert_id": f"{codes[player_id]}-{pd.Timestamp(date):%Y%m%d}",
@@ -204,8 +192,9 @@ def build_alerts(
                 "team_id": group["team_id"].iloc[0],
                 "date": date,
                 "level": level,
+                "categories": ";".join(categories),
                 "n_signals": len(group),
-                "title": _title(group),
+                "title": _title(categories),
                 "explanation": " ".join(group["explanation"]),
             }
         )

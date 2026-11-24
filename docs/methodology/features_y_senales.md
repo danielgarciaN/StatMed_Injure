@@ -60,9 +60,14 @@ una predicción.
 
 En bienestar solo se señala el cambio **a peor** (todas las escalas: más alto = mejor).
 
-## 3. Alertas
+## 3. Alertas (motor de alertas)
 
-Una **alerta por jugadora y día** agrupa sus señales. Nivel: el más alto de sus señales, o
+Las alertas **no existen en el dataset**: son una salida del sistema
+(`src/alerts/build.py`). Cada señal lleva **categoría** (carga, bienestar, molestias,
+enfermedad) y **sentido** (sube / baja); si dos señales describen el mismo hecho (disposición
+baja y disposición peor que su rango), se conserva una. Una **alerta por jugador y día**
+agrupa sus señales, se titula por categorías ("Carga + Bienestar") y nace **pendiente** (su
+estado de revisión se guarda en `alert_reviews`). Nivel: el más alto de sus señales, o
 **prioridad** si coinciden 3 o más. Cada alerta explica, con plantillas en español:
 
 - **qué** se detectó y **valor actual**;

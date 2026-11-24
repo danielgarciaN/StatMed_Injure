@@ -117,3 +117,21 @@ def test_spanish_number_format():
     assert format_number(2670, 0) == "2.670"
     assert format_number(3.4) == "3,4"
     assert format_number(float("nan")) == "s/d"
+
+
+def test_same_reality_is_one_signal(tables):
+    """Disposición baja y disposición peor que su rango el mismo día: una sola señal."""
+    signals = tables["signals"]
+    readiness = signals[signals["metric"] == "readiness"]
+    per_day = readiness.groupby(["player_id", "date"]).size()
+    assert (per_day == 1).all()
+
+
+def test_alert_title_comes_from_signal_categories(tables):
+    alerts, signals = tables["alerts"], tables["signals"]
+    cats = signals.groupby(["player_id", "date"])["category"].agg(set)
+    for alert in alerts.itertuples():
+        assert set(alert.categories.split(";")) == cats.loc[(alert.player_id, alert.date)]
+        assert alert.title == " + ".join(
+            config.CATEGORY_LABELS[c] for c in alert.categories.split(";")
+        )

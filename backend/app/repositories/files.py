@@ -38,6 +38,15 @@ class FilesRepository:
         )
         self._sessions = pd.read_parquet(gold / "player_sessions.parquet")
         self._dictionary = pd.read_csv(gold / "data_dictionary.csv")
+        outputs = data_dir / "models" / "model_outputs.parquet"
+        self._outputs = pd.read_parquet(outputs) if outputs.exists() else pd.DataFrame()
+        # Configuración del staff (opcional, fuera de Git). Sin fichero: todo por defecto.
+        profiles = data_dir / "reference" / "monitoring_profiles.json"
+        self._profiles = (
+            json.loads(profiles.read_text(encoding="utf-8")) if profiles.exists() else {}
+        )
+        reviews = data_dir / "reference" / "alert_reviews.csv"
+        self._reviews = pd.read_csv(reviews) if reviews.exists() else pd.DataFrame()
         self._run = json.loads((data_dir / "pipeline_run.json").read_text(encoding="utf-8"))
         self._model = (
             json.loads(model_summary.read_text(encoding="utf-8"))
@@ -116,6 +125,39 @@ class FilesRepository:
     def sessions(self, player_id: str, date_from: date, date_to: date) -> list[Row]:
         frame = self._filter(self._sessions, date_from, date_to, None, player_id)
         return _rows(frame.sort_values(["date", "session_number"]))
+
+    def alert_reviews(self, alert_ids: list[str]) -> dict[str, Row]:
+        if self._reviews.empty:
+            return {}
+        rows = _rows(self._reviews[self._reviews["alert_id"].isin(alert_ids)])
+        return {row["alert_id"]: row for row in rows}
+
+    def monitoring_profile(self, player_id: str) -> Row | None:
+        player = self.player(player_id)
+        if player is None:
+            return None
+        found = self._profiles.get(player_id) or self._profiles.get(player["player_code"])
+        return {"player_id": player_id, **found} if found else None
+
+    def _outputs_of(self, model_type: str) -> pd.DataFrame:
+        if self._outputs.empty or "model_type" not in self._outputs:
+            return pd.DataFrame()
+        return self._outputs[self._outputs["model_type"] == model_type]
+
+    def team_model_outputs(self, team_id: str, day: date, model_type: str = "injury") -> list[Row]:
+        outputs = self._outputs_of(model_type)
+        if outputs.empty:
+            return []
+        team = set(self._players.loc[self._players["team_id"] == team_id, "player_id"])
+        frame = outputs[(outputs["date"] == pd.Timestamp(day)) & outputs["player_id"].isin(team)]
+        return _rows(frame)
+
+    def model_outputs(self, player_id, date_from, date_to, model_type="injury") -> list[Row]:
+        outputs = self._outputs_of(model_type)
+        if outputs.empty:
+            return []
+        frame = self._filter(outputs, date_from, date_to, None, player_id)
+        return _rows(frame.sort_values("date"))
 
     def pipeline_run(self) -> Row | None:
         return self._run

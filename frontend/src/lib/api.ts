@@ -6,11 +6,15 @@
 import "server-only";
 import { mockGet, USE_MOCKS } from "@/mocks";
 import type {
+  Alert,
   AlertList,
   Dashboard,
   InjuryHistory,
   Meta,
   ModelInsights,
+  Backtest,
+  PlayerPrediction,
+  PredictionHistory,
   PlayerProfile,
   PlayerSeries,
   Squad,
@@ -77,11 +81,24 @@ export const api = {
     get<AlertList>(`/teams/${team}/alerts`, { date, days }),
   player: (id: string, date?: string) =>
     get<PlayerProfile>(`/players/${encodeURIComponent(id)}`, { date }),
-  series: (id: string, date?: string, days = 120) =>
+  alert: (id: string) => get<Alert>(`/alerts/${encodeURIComponent(id)}`),
+  series: (id: string, date?: string, period: SeriesPeriod = "3m") =>
     get<PlayerSeries>(`/players/${encodeURIComponent(id)}/series`, {
       date,
+      period,
+    }),
+  prediction: (id: string, date?: string, type: ModelType = "injury") =>
+    get<PlayerPrediction>(`/players/${encodeURIComponent(id)}/prediction`, { date, type }),
+  predictionHistory: (id: string, date?: string, type: ModelType = "injury", days = 120) =>
+    get<PredictionHistory>(`/players/${encodeURIComponent(id)}/prediction-history`, {
+      date,
+      type,
       days,
     }),
+  backtest: (id: string, episode: string) =>
+    get<Backtest>(
+      `/players/${encodeURIComponent(id)}/injuries/${encodeURIComponent(episode)}/backtest`,
+    ),
   timeline: (id: string, date?: string, days = 60) =>
     get<Timeline>(`/players/${encodeURIComponent(id)}/timeline`, {
       date,
@@ -92,6 +109,9 @@ export const api = {
   modelInsights: () => get<ModelInsights>("/model-insights"),
   meta: () => get<Meta>("/meta"),
 };
+
+export type ModelType = "injury" | "recovery";
+export type SeriesPeriod = "7d" | "28d" | "3m" | "season";
 
 export type Result<T> = { data: T; error?: undefined } | { data?: undefined; error: string };
 

@@ -60,7 +60,7 @@ def test_target_only_looks_at_future_days():
     for horizon in HORIZONS:
         positive = targets.index[targets[f"injury_onset_next_{horizon}"] == 1].tolist()
         # Solo los k días ANTERIORES al inicio son positivos; el día del inicio no.
-        assert positive == list(range(10 - horizon, 10))
+        assert positive == list(range(max(0, 10 - horizon), 10))
 
 
 def test_rows_without_full_future_window_are_censored():
@@ -161,3 +161,23 @@ def test_preprocessing_lives_inside_the_model_pipeline():
         "standardscaler",
         "logisticregression",
     ]
+
+
+def test_days_without_subjective_activity_are_not_at_risk():
+    """Sin cuestionario/sRPE no se puede observar una molestia: esos días no son negativos."""
+    from src.features.monitoring_features import build_features
+    from src.models.dataset import build_model_table
+
+    n = 80
+    days = make_days({"fatigue": [3.0] * n})
+    for flag in ("injury_reported", "illness_reported", "match_reported"):
+        days[flag] = False
+    # Actividad subjetiva solo entre los días 20 y 59; antes y después, solo GPS.
+    days["wellness_reported"] = [20 <= i < 60 for i in range(n)]
+    table = build_model_table(
+        days,
+        build_features(days),
+        pd.DataFrame(columns=["player_id", "start_date", "onset_observed"]),
+    )
+    at_risk = table.index[table["at_risk"]]
+    assert at_risk.min() > 20 + 28 - 1 - 1 and at_risk.max() < 60

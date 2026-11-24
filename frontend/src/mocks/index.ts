@@ -16,10 +16,10 @@ const responses = fixtures as Record<string, unknown>;
 export async function mockGet<T>(path: string): Promise<T> {
   const exact = responses[path];
   if (exact !== undefined) return exact as T;
-  // Cualquier jugadora o equipo no capturado usa la primera captura del mismo tipo.
-  const pattern = path.replace(/^\/(teams|players)\/[^/]+/, "/$1/*");
+  // Cualquier jugador o equipo no capturado usa la primera captura del mismo tipo.
+  const pattern = path.replace(/^\/(teams|players|alerts)\/[^/]+/, "/$1/*");
   const fallback = Object.keys(responses).find(
-    (key) => key.replace(/^\/(teams|players)\/[^/]+/, "/$1/*") === pattern,
+    (key) => key.replace(/^\/(teams|players|alerts)\/[^/]+/, "/$1/*") === pattern,
   );
   if (!fallback) throw new Error(`Sin datos de demostración para ${path}`);
   return responses[fallback] as T;

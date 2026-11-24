@@ -13,9 +13,9 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from src.transformation.gold import data_dictionary
-from src.utils.config import ROOT, TEAM_NAMES
+from src.utils.config import ROOT
 
-MODEL_SUMMARY = ROOT / "models" / "results" / "summary.json"
+MODEL_SUMMARY = ROOT / "models" / "results" / "injury_summary.json"
 
 # tabla destino -> (capa, fichero parquet). El orden respeta las claves foráneas.
 SOURCES = {
@@ -26,6 +26,7 @@ SOURCES = {
     "injury_episodes": ("gold", "injury_episodes"),
     "signals": ("monitoring", "signals"),
     "alerts": ("monitoring", "alerts"),
+    "model_outputs": ("models", "model_outputs"),
 }
 RELOADED = ["teams", *SOURCES, "data_dictionary", "model_runs"]
 
@@ -55,10 +56,20 @@ def load_all(data_dir: Path, dsn: str, run_summary: dict) -> dict[str, int]:
     }
     # Columnas enteras que pandas guarda como decimales por tener nulos.
     frames["signals"]["streak"] = frames["signals"]["streak"].astype(int)
-    for column in ("observed_days", "session_days", "wellness_days"):
-        frames["players"][column] = frames["players"][column].astype(int)
+    for column in ("observed_days", "session_days", "wellness_days", "gps_days"):
+        if column in frames["players"]:
+            frames["players"][column] = frames["players"][column].astype(int)
+    outputs = frames["model_outputs"]
+    if len(outputs):
+        outputs["factors"] = [Jsonb(json.loads(item)) for item in outputs["factors"]]
+        outputs["percentile"] = outputs["percentile"].astype(int)
 
-    teams = pd.DataFrame({"team_id": list(TEAM_NAMES), "name": list(TEAM_NAMES.values())})
+    # Equipos derivados de los datos (N equipos), no de una lista fija.
+    teams = (
+        frames["players"][["team_id", "team_name"]]
+        .drop_duplicates("team_id")
+        .rename(columns={"team_name": "name"})
+    )
     dictionary = data_dictionary().rename(columns={"column": "column_name"})
     dictionary.insert(0, "table_name", "player_days")
 
@@ -77,7 +88,14 @@ def load_all(data_dir: Path, dsn: str, run_summary: dict) -> dict[str, int]:
                 cursor.execute(
                     "insert into public.model_runs (target, shown_in_product, summary) "
                     "values (%s, %s, %s)",
-                    (summary["target"], summary["shown_in_product"], Jsonb(summary)),
+                    (
+                        summary["target"],
+                        summary.get(
+                            "shown_in_product",
+                            (summary.get("registry") or {}).get("approved", False),
+                        ),
+                        Jsonb(summary),
+                    ),
                 )
                 counts["model_runs"] = 1
             cursor.execute(

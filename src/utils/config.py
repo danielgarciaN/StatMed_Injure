@@ -26,7 +26,27 @@ SOURCE = {
     "zip_md5": "a3e86aeca611f77c9331a535eae00bf7",
 }
 
+# Nombres conocidos; un equipo nuevo se llama "Equipo <id>" sin tocar código.
 TEAM_NAMES = {"A": "Equipo A", "B": "Equipo B"}
+# Organización a la que pertenecen los equipos (Organización -> Equipo -> Jugador).
+ORGANIZATION = {"id": "soccermon", "name": "SoccerMon (dataset abierto)"}
+# Datos objetivos (GPS STATSports) de SoccerMon: un zip por equipo y año, en data/raw/.
+OBJECTIVE_ZIP_GLOB = "objective-Team*.zip"
+# Umbrales de agregación GPS (fútbol femenino: Park et al. 2019, Bradley & Vescovi 2015).
+GPS_THRESHOLDS = {
+    "max_valid_speed": 10.0,  # m/s (36 km/h): por encima es error de señal
+    "moving_speed": 1.0,  # m/s: define el tramo de actividad (primer-último movimiento)
+    "hsr_speed": 5.0,  # m/s = 18 km/h: alta velocidad (HSR)
+    "sprint_speed": 6.25,  # m/s = 22,5 km/h: sprint
+    "acc_threshold": 2.0,  # m/s²: aceleración / deceleración
+    "min_effort_seconds": 0.5,  # duración mínima de un esfuerzo
+    "min_valid_hr": 40,
+    "max_valid_hr": 230,
+    "min_samples": 6000,  # < 10 min de registro: no es una sesión
+}
+
+# Ficheros de referencia que aportaría el club (opcionales, fuera de Git).
+REFERENCE_DIR = DATA_DIR / "reference"
 
 # --- Variables --------------------------------------------------------------
 # Nombre en Silver/Gold -> fichero de origen en wellness/.

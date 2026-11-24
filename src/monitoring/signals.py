@@ -39,6 +39,8 @@ SIGNAL_COLUMNS = [
     "deviation",
     "streak",
     "since_date",
+    "category",
+    "direction",
     "detail",
     "rules_version",
 ]
@@ -151,6 +153,23 @@ def _threshold_signals(data: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([recent, low], ignore_index=True)
 
 
+def _merge_duplicates(signals: pd.DataFrame) -> pd.DataFrame:
+    """Una misma realidad no genera dos señales.
+
+    Si la disposición está a la vez por debajo de su rango habitual (wellness_below_usual)
+    y por debajo del umbral absoluto (readiness_low), se conserva solo la primera: es más
+    informativa (tiene rango y racha) y describe el mismo hecho.
+    """
+    individual = signals[
+        (signals["signal_type"] == "wellness_below_usual") & (signals["metric"] == "readiness")
+    ][["player_id", "date"]].assign(_dup=True)
+    merged = signals.merge(individual, on=["player_id", "date"], how="left")
+    duplicate = (merged["signal_type"] == "readiness_low") & merged["_dup"].fillna(False).astype(
+        bool
+    )
+    return merged.loc[~duplicate].drop(columns="_dup").reset_index(drop=True)
+
+
 def build_signals(player_days: pd.DataFrame, features: pd.DataFrame) -> pd.DataFrame:
     data = player_days.merge(
         features.drop(columns=["team_id"]), on=["player_id", "date"], validate="one_to_one"
@@ -164,7 +183,15 @@ def build_signals(player_days: pd.DataFrame, features: pd.DataFrame) -> pd.DataF
         ],
         ignore_index=True,
     )
+    signals = _merge_duplicates(signals)
     signals["delta"] = signals["value"] - signals["usual"]
+    signals["category"] = signals["signal_type"].map(config.SIGNAL_CATEGORY)
+    # Sentido del cambio respecto a lo habitual: "up" (más alto) / "down" (más bajo).
+    signals["direction"] = None
+    signals.loc[signals["signal_type"] == "load_above_usual", "direction"] = "up"
+    signals.loc[
+        signals["signal_type"].isin(["wellness_below_usual", "readiness_low"]), "direction"
+    ] = "down"
     signals["rules_version"] = config.RULES_VERSION
     for column in SIGNAL_COLUMNS:
         if column not in signals:

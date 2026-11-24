@@ -35,10 +35,13 @@ function player(code: string, overrides: Partial<PlayerSummary> = {}): PlayerSum
   return {
     player_id: `TeamA-${code}`,
     player_code: code,
-    player_name: `Jugadora ${code}`,
+    player_name: `Jugador ${code}`,
+    photo_url: null,
+    position: null,
+    position_label: null,
     attention_level: "normal",
     condition: "no_issues",
-    condition_label: "Sin incidencias reportadas",
+    condition_label: "Sin incidencias",
     complaint_areas: [],
     complaint_since: null,
     load: reading({ metric: "load_7d_sum", higher_is_better: false, value: 1000 }),
@@ -50,8 +53,9 @@ function player(code: string, overrides: Partial<PlayerSummary> = {}): PlayerSum
     wellness_score_usual: 3,
     active_alerts: 0,
     alert_title: null,
+    alert_categories: [],
     last_report_date: "2021-09-01",
-    reports_last_7d: 7,
+    questionnaire: { completed: 7, expected: 7 },
     ...overrides,
   };
 }
@@ -106,7 +110,7 @@ test("buscar y filtrar por nivel de atención", () => {
   assert.equal(filterAndSortSquad(squad, "zz", "all", "name").length, 0);
 });
 
-test("al ordenar, las jugadoras sin dato van al final", () => {
+test("al ordenar, los jugadores sin dato van al final", () => {
   const squad = [
     player("A01", { wellness_score: null }),
     player("A02", { wellness_score: 4 }),

@@ -1,0 +1,343 @@
+{
+  "data": {
+    "players": 64,
+    "players_with_subjective_data": 50,
+    "players_gps_only": 14,
+    "player_days": 27911,
+    "player_days_with_subjective_activity": 25533,
+    "date_range": [
+      "2020-01-09",
+      "2021-12-31"
+    ],
+    "injury_report_days": 156,
+    "injury_episodes": 40,
+    "injury_onsets_observed": 33,
+    "players_with_episodes": 15,
+    "gps_coverage": {
+      "player_days_with_gps": 4151,
+      "share_of_subjective_days": 0.113,
+      "period": [
+        "2020-06-01",
+        "2020-12-13"
+      ]
+    },
+    "subjective_coverage": {
+      "questionnaire_share": 0.666,
+      "srpe_session_share": 0.556
+    },
+    "missingness_on_questionnaire_days": {
+      "fatigue": 0.001,
+      "mood": 0.001,
+      "readiness": 0.001,
+      "sleep_duration_h": 0.003,
+      "sleep_quality": 0.001,
+      "soreness": 0.001,
+      "stress": 0.001
+    }
+  },
+  "injury_targets": [
+    {
+      "target": "injury_onset_next_1",
+      "horizon_days": 1,
+      "rows": 23872,
+      "positives": 30,
+      "prevalence": 0.0013,
+      "episodes": 30,
+      "players_affected": 10
+    },
+    {
+      "target": "injury_onset_next_3",
+      "horizon_days": 3,
+      "rows": 23772,
+      "positives": 90,
+      "prevalence": 0.0038,
+      "episodes": 30,
+      "players_affected": 10
+    },
+    {
+      "target": "injury_onset_next_5",
+      "horizon_days": 5,
+      "rows": 23672,
+      "positives": 150,
+      "prevalence": 0.0063,
+      "episodes": 30,
+      "players_affected": 10
+    },
+    {
+      "target": "injury_onset_next_7",
+      "horizon_days": 7,
+      "rows": 23572,
+      "positives": 210,
+      "prevalence": 0.0089,
+      "episodes": 30,
+      "players_affected": 10
+    },
+    {
+      "target": "injury_onset_next_14",
+      "horizon_days": 14,
+      "rows": 23222,
+      "positives": 367,
+      "prevalence": 0.0158,
+      "episodes": 30,
+      "players_affected": 10
+    }
+  ],
+  "injury_types": {
+    "available_fields": [
+      "zona corporal",
+      "gravedad (leve / importante)"
+    ],
+    "not_available": [
+      "agudo vs sobrecarga",
+      "contacto vs sin contacto",
+      "diagnóstico"
+    ],
+    "by_severity": {
+      "minor": 29,
+      "major": 11
+    },
+    "by_area_top": {
+      "right_thigh": 17,
+      "right_knee": 13,
+      "right_leg": 10,
+      "left_thigh": 10,
+      "left_knee": 9,
+      "right_foot": 9,
+      "groin_hip": 7,
+      "left_leg": 7,
+      "stomach_back": 7,
+      "left_foot": 4
+    },
+    "lower_limb_share": 0.975
+  },
+  "recovery_targets": [
+    {
+      "target": "high_soreness_next_day",
+      "label": "Dolor muscular alto mañana",
+      "definition": "scale",
+      "candidate_days": 24133,
+      "observations": 15978,
+      "missing_label_share": 0.338,
+      "positives": 5536,
+      "prevalence": 0.3465,
+      "players": 50,
+      "players_with_positives": 48,
+      "prevalence_cv_semesters": 0.096,
+      "prevalence_by_semester": {
+        "2020-S1": 0.3465,
+        "2020-S2": 0.3735,
+        "2021-S1": 0.3675,
+        "2021-S2": 0.2999
+      }
+    },
+    {
+      "target": "high_soreness_next_day",
+      "label": "Dolor muscular alto mañana",
+      "definition": "personal",
+      "candidate_days": 24133,
+      "observations": 15142,
+      "missing_label_share": 0.373,
+      "positives": 2342,
+      "prevalence": 0.1547,
+      "players": 49,
+      "players_with_positives": 49,
+      "prevalence_cv_semesters": 0.086,
+      "prevalence_by_semester": {
+        "2020-S1": 0.1756,
+        "2020-S2": 0.1582,
+        "2021-S1": 0.1428,
+        "2021-S2": 0.1544
+      }
+    },
+    {
+      "target": "high_soreness_next_day",
+      "label": "Dolor muscular alto mañana",
+      "definition": "pctl",
+      "candidate_days": 24133,
+      "observations": 15928,
+      "missing_label_share": 0.34,
+      "positives": 8448,
+      "prevalence": 0.5304,
+      "players": 50,
+      "players_with_positives": 50,
+      "prevalence_cv_semesters": 0.125,
+      "prevalence_by_semester": {
+        "2020-S1": 0.4311,
+        "2020-S2": 0.5677,
+        "2021-S1": 0.5653,
+        "2021-S2": 0.5032
+      }
+    },
+    {
+      "target": "low_readiness_next_day",
+      "label": "Disposición baja mañana",
+      "definition": "scale",
+      "candidate_days": 24133,
+      "observations": 15981,
+      "missing_label_share": 0.338,
+      "positives": 2341,
+      "prevalence": 0.1465,
+      "players": 50,
+      "players_with_positives": 48,
+      "prevalence_cv_semesters": 0.147,
+      "prevalence_by_semester": {
+        "2020-S1": 0.1504,
+        "2020-S2": 0.1362,
+        "2021-S1": 0.1259,
+        "2021-S2": 0.1759
+      }
+    },
+    {
+      "target": "low_readiness_next_day",
+      "label": "Disposición baja mañana",
+      "definition": "personal",
+      "candidate_days": 24133,
+      "observations": 15144,
+      "missing_label_share": 0.372,
+      "positives": 1694,
+      "prevalence": 0.1119,
+      "players": 49,
+      "players_with_positives": 47,
+      "prevalence_cv_semesters": 0.063,
+      "prevalence_by_semester": {
+        "2020-S1": 0.1146,
+        "2020-S2": 0.1126,
+        "2021-S1": 0.1027,
+        "2021-S2": 0.1195
+      }
+    },
+    {
+      "target": "low_readiness_next_day",
+      "label": "Disposición baja mañana",
+      "definition": "pctl",
+      "candidate_days": 24133,
+      "observations": 15931,
+      "missing_label_share": 0.34,
+      "positives": 6415,
+      "prevalence": 0.4027,
+      "players": 50,
+      "players_with_positives": 50,
+      "prevalence_cv_semesters": 0.082,
+      "prevalence_by_semester": {
+        "2020-S1": 0.3941,
+        "2020-S2": 0.3578,
+        "2021-S1": 0.4131,
+        "2021-S2": 0.4356
+      }
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "label": "Fatiga alta mañana",
+      "definition": "scale",
+      "candidate_days": 24133,
+      "observations": 15972,
+      "missing_label_share": 0.338,
+      "positives": 2550,
+      "prevalence": 0.1597,
+      "players": 50,
+      "players_with_positives": 49,
+      "prevalence_cv_semesters": 0.12,
+      "prevalence_by_semester": {
+        "2020-S1": 0.189,
+        "2020-S2": 0.1415,
+        "2021-S1": 0.1612,
+        "2021-S2": 0.1614
+      }
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "label": "Fatiga alta mañana",
+      "definition": "personal",
+      "candidate_days": 24133,
+      "observations": 15137,
+      "missing_label_share": 0.373,
+      "positives": 2044,
+      "prevalence": 0.135,
+      "players": 49,
+      "players_with_positives": 49,
+      "prevalence_cv_semesters": 0.039,
+      "prevalence_by_semester": {
+        "2020-S1": 0.1342,
+        "2020-S2": 0.1357,
+        "2021-S1": 0.1286,
+        "2021-S2": 0.1415
+      }
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "label": "Fatiga alta mañana",
+      "definition": "pctl",
+      "candidate_days": 24133,
+      "observations": 15922,
+      "missing_label_share": 0.34,
+      "positives": 10631,
+      "prevalence": 0.6677,
+      "players": 50,
+      "players_with_positives": 50,
+      "prevalence_cv_semesters": 0.128,
+      "prevalence_by_semester": {
+        "2020-S1": 0.5303,
+        "2020-S2": 0.6923,
+        "2021-S1": 0.7177,
+        "2021-S2": 0.6525
+      }
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "label": "Bienestar bajo mañana",
+      "definition": "scale",
+      "candidate_days": 24133,
+      "observations": 15942,
+      "missing_label_share": 0.339,
+      "positives": 2264,
+      "prevalence": 0.142,
+      "players": 50,
+      "players_with_positives": 47,
+      "prevalence_cv_semesters": 0.067,
+      "prevalence_by_semester": {
+        "2020-S1": 0.1575,
+        "2020-S2": 0.1428,
+        "2021-S1": 0.1421,
+        "2021-S2": 0.1344
+      }
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "label": "Bienestar bajo mañana",
+      "definition": "personal",
+      "candidate_days": 24133,
+      "observations": 15106,
+      "missing_label_share": 0.374,
+      "positives": 1732,
+      "prevalence": 0.1147,
+      "players": 49,
+      "players_with_positives": 49,
+      "prevalence_cv_semesters": 0.053,
+      "prevalence_by_semester": {
+        "2020-S1": 0.1245,
+        "2020-S2": 0.1161,
+        "2021-S1": 0.1099,
+        "2021-S2": 0.1139
+      }
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "label": "Bienestar bajo mañana",
+      "definition": "pctl",
+      "candidate_days": 24133,
+      "observations": 15892,
+      "missing_label_share": 0.341,
+      "positives": 5817,
+      "prevalence": 0.366,
+      "players": 50,
+      "players_with_positives": 50,
+      "prevalence_cv_semesters": 0.079,
+      "prevalence_by_semester": {
+        "2020-S1": 0.3196,
+        "2020-S2": 0.3586,
+        "2021-S1": 0.3835,
+        "2021-S2": 0.3744
+      }
+    }
+  ]
+}

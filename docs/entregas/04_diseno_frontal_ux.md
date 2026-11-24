@@ -4,7 +4,7 @@
 
 > **En una frase:** una aplicación web para fisioterapeutas y preparadores físicos en la que
 > **cada pantalla responde una pregunta concreta**, cada número se enseña junto a **lo que es
-> habitual en esa jugadora**, y lo que los datos no tienen se dice, sin inventarlo.
+> habitual en esa jugador**, y lo que los datos no tienen se dice, sin inventarlo.
 
 ![Dashboard](img/00_dashboard_pantalla.png)
 
@@ -15,14 +15,14 @@
 | Usuario | Contexto de uso | Necesita |
 |---|---|---|
 | Fisioterapeuta, preparador físico, readaptador | Antes del entrenamiento, con poco tiempo | Saber en segundos a quién revisar y por qué |
-| Staff médico / analista de rendimiento | Seguimiento semanal, readaptaciones | Ver la evolución y el contexto de una jugadora |
+| Staff médico / analista de rendimiento | Seguimiento semanal, readaptaciones | Ver la evolución y el contexto de un jugador |
 
 | Pantalla | Pregunta que responde |
 |---|---|
 | **Dashboard** | ¿Cómo está mi plantilla hoy? |
-| **Plantilla** | ¿Qué jugadora necesita revisión? |
+| **Plantilla** | ¿Qué jugador necesita revisión? |
 | **Alertas** | ¿Qué cambios se han detectado y por qué? |
-| **Análisis** | ¿Qué le pasa a esta jugadora y cómo ha evolucionado? |
+| **Análisis** | ¿Qué le pasa a este jugador y cómo ha evolucionado? |
 
 La barra lateral tiene solo esas cuatro entradas. El **selector de equipo y de fecha** va en
 la cabecera y se mantiene al navegar (cookies). Como los datos son históricos (2020–2021),
@@ -32,7 +32,7 @@ la fecha simula el "hoy" de un club con datos en vivo.
 
 ### Dashboard: ¿cómo está mi plantilla?
 Recuento por nivel (sin cambios / atención / prioridad / molestia abierta / sin datos),
-lista de jugadoras a revisar **con el motivo en una línea**, bienestar del equipo hoy frente
+lista de jugadores a revisar **con el motivo en una línea**, bienestar del equipo hoy frente
 a lo habitual, tendencias de 4 semanas y alertas recientes. Pensado para leerse en segundos.
 
 ![Dashboard completo](img/01_dashboard.png)
@@ -59,7 +59,7 @@ minutos, RPE) → **bienestar y recuperación** (7 indicadores con actual, habit
 tendencia) → rendimiento físico (vacío honesto) → estado e incidencias → **cronología** →
 histórico de molestias → *model insights*.
 
-![Análisis de una jugadora](img/05_analisis_jugadora.png)
+![Análisis de un jugador](img/05_analisis_jugador.png)
 
 ## 3. Patrón de métrica
 
@@ -70,7 +70,7 @@ Cada indicador se muestra igual en toda la app:
 > *Disposición para entrenar* **4,0** · habitual 7,1 · cambio −3,1 · "Peor que su rango
 > habitual (6,1–8,1)" · tendencia de los últimos 7 días
 
-En los gráficos, lo habitual es una **banda gris** y el valor de la jugadora la serie azul:
+En los gráficos, lo habitual es una **banda gris** y el valor del jugador la serie azul:
 se ve de un vistazo cuándo se sale de su normalidad. Un solo eje por gráfico, con leyenda y
 tooltip.
 
@@ -85,7 +85,7 @@ tooltip.
 | `alert_level` | Atención / Prioridad |
 
 Un test impide que en los textos aparezcan "z-score", "desviación estándar", "baseline" o
-"anomalía". Al tratarse de equipos femeninos, la interfaz dice "jugadoras".
+"anomalía". La interfaz usa masculino genérico ("jugador"): el producto es para cualquier club; la documentación de datos indica que SoccerMon son futbolistas femeninas (decisión A6).
 
 ## 5. Honestidad en la interfaz
 

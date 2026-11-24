@@ -47,6 +47,10 @@ await capture("/analysis", "04_analisis");
 await page.goto(`${base}/players`, { waitUntil: "networkidle" });
 const first = await page.locator("a.player-link").first().getAttribute("href");
 if (first) await capture(first, "05_analisis_jugadora");
+// Detalle de la primera alerta del listado.
+await page.goto(`${base}/alerts`, { waitUntil: "networkidle" });
+const alertHref = await page.locator(".alert-row a").first().getAttribute("href");
+if (alertHref) await capture(alertHref, "06_alerta_detalle");
 await capture("/dashboard", "00_dashboard_pantalla", false);
 
 if (errors.length) console.log("Errores de consola:", errors);

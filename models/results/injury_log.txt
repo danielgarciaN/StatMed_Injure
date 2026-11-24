@@ -1,0 +1,18 @@
+Filas 23572 positivos 210
+Esquema rolling_origin listo
+Esquema leave_one_player_out listo
+Puerta: {'regresion_logistica': 'rejected', 'random_forest': 'rejected', 'xgboost': 'rejected'} · mejor: regresion_logistica
+ablación solo_absolutas {'rolling_origin': {'regresion_logistica': 0.0688, 'xgboost': 0.0523}, 'leave_one_player_out': {'regresion_logistica': 0.133, 'xgboost': 0.0695}}
+ablación absolutas_mas_personales {'rolling_origin': {'regresion_logistica': 0.059, 'xgboost': 0.0324}, 'leave_one_player_out': {'regresion_logistica': 0.1101, 'xgboost': 0.1006}}
+ablación sin_missingness {'rolling_origin': {'regresion_logistica': 0.0569, 'xgboost': 0.0315}, 'leave_one_player_out': {'regresion_logistica': 0.1131, 'xgboost': 0.1256}}
+horizonte 1 listo
+horizonte 3 listo
+horizonte 5 listo
+horizonte 7 listo
+imputación none 0.059 0.1101
+imputación player_median 0.0612 0.1061
+imputación locf 0.0618 0.0984
+imputación bespoke 0.0651 0.1091
+imputación linear 0.0674 0.1011
+Registro: injury7d-regresion_logistica-v3-20261123 rejected
+exit 0

@@ -1,0 +1,14 @@
+{
+  "_comentario": "Plantilla. Copiar a data/reference/monitoring_profiles.json; clave = player_code o player_id.",
+  "<player_code>": {
+    "priority_metrics": [
+      "load_7d_sum",
+      "fatigue",
+      "soreness"
+    ],
+    "reference_window_days": 28,
+    "custom_limits": {},
+    "tests": [],
+    "rtp_phase": null
+  }
+}

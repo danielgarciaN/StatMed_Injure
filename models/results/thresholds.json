@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-11-23T18:57:56+00:00",
+  "created_at": "2026-11-23T21:29:45+00:00",
   "outcome": "inicio de episodio de molestias en los próximos 7 días",
   "rows": 23572,
   "positives": 210,
@@ -125,15 +125,15 @@
       "label": "Carga semanal > habitual + 2 variaciones",
       "threshold": "z carga semanal > 2",
       "rationale": "Regla individual que ya usa la app",
-      "days_flagged": 1119,
-      "share_flagged": 0.047471576446631594,
+      "days_flagged": 1116,
+      "share_flagged": 0.047344306804683524,
       "onsets_flagged": 8,
-      "rate_flagged": 0.0071492403932082215,
-      "rate_not_flagged": 0.008996570614171825,
-      "rr": 0.7946628443005158,
+      "rate_flagged": 0.007168458781362007,
+      "rate_not_flagged": 0.008995368721054506,
+      "rr": 0.7969054970013131,
       "rr_ci95": [
         0.0,
-        1.7481764171123026
+        1.7554894155803409
       ],
       "players_flagged_with_onset": 2
     },
@@ -545,10 +545,10 @@
     {
       "key": "load_personal",
       "label": "Carga semanal > habitual + 2 variaciones",
-      "rr": 0.17088299110090877,
+      "rr": 0.17138352384706348,
       "rr_ci95": [
         0.0,
-        0.37745889400211474
+        0.3780775128310285
       ],
       "onsets_flagged": 1
     },
@@ -706,7 +706,7 @@
         "label": "Strain",
         "p10": 736.9219889158609,
         "p25": 1754.6532372562783,
-        "p50": 3129.2524785293585,
+        "p50": 3129.2524785293544,
         "p75": 4786.885809079971,
         "p90": 6686.7147537069095,
         "p95": 7989.123930697776

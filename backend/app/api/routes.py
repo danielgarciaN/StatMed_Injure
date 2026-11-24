@@ -36,7 +36,7 @@ def dashboard(
 
 @router.get("/teams/{team_id}/squad", response_model=schemas.Squad, tags=["equipos"])
 def squad(team_id: str, date: date | None = DateParam, svc: MonitoringService = Depends(service)):
-    """¿Qué jugadora necesita revisión?"""
+    """¿Qué jugador necesita revisión?"""
     return svc.squad(team_id, date)
 
 
@@ -52,26 +52,74 @@ def alerts(
     return svc.alerts(team_id, date, days, level)
 
 
-@router.get("/players/{player_id}", response_model=schemas.PlayerProfile, tags=["jugadoras"])
+@router.get("/alerts/{alert_id}", response_model=schemas.Alert, tags=["alertas"])
+def alert(alert_id: str, svc: MonitoringService = Depends(service)):
+    """Detalle de una alerta: sus señales con valor actual, habitual, cambio y desde cuándo."""
+    return svc.alert(alert_id)
+
+
+@router.get("/players/{player_id}", response_model=schemas.PlayerProfile, tags=["jugadores"])
 def player(
     player_id: str, date: date | None = DateParam, svc: MonitoringService = Depends(service)
 ):
-    """¿Qué le pasa a esta jugadora?"""
+    """¿Qué le pasa a este jugador?"""
     return svc.profile(player_id, date)
 
 
-@router.get("/players/{player_id}/series", response_model=schemas.PlayerSeries, tags=["jugadoras"])
+@router.get("/players/{player_id}/series", response_model=schemas.PlayerSeries, tags=["jugadores"])
 def series(
     player_id: str,
     date: date | None = DateParam,
-    days: int = Query(120, ge=14, le=731),
+    days: int = Query(120, ge=7, le=731),
+    period: Literal["7d", "28d", "3m", "season"] | None = Query(
+        None, description="Periodo: 7d, 28d, 3m o temporada (tiene prioridad sobre days)"
+    ),
     svc: MonitoringService = Depends(service),
 ):
     """Evolución diaria de carga y bienestar con su rango habitual."""
-    return svc.series(player_id, date, days)
+    return svc.series(player_id, date, days, period)
 
 
-@router.get("/players/{player_id}/timeline", response_model=schemas.Timeline, tags=["jugadoras"])
+@router.get(
+    "/players/{player_id}/prediction", response_model=schemas.PlayerPrediction, tags=["modelo"]
+)
+def prediction(
+    player_id: str,
+    date: date | None = DateParam,
+    type: Literal["injury", "recovery"] = "injury",
+    svc: MonitoringService = Depends(service),
+):
+    """Salida de un modelo de ML (lesión o recuperación), separada de la monitorización."""
+    return svc.prediction(player_id, date, type)
+
+
+@router.get(
+    "/players/{player_id}/prediction-history",
+    response_model=schemas.PredictionHistory,
+    tags=["modelo"],
+)
+def prediction_history(
+    player_id: str,
+    date: date | None = DateParam,
+    days: int = Query(120, ge=7, le=731),
+    type: Literal["injury", "recovery"] = "injury",
+    svc: MonitoringService = Depends(service),
+):
+    """Histórico de predicciones reales (solo modelo aprobado) con los eventos reales."""
+    return svc.prediction_history(player_id, date, days, type)
+
+
+@router.get(
+    "/players/{player_id}/injuries/{episode_id}/backtest",
+    response_model=schemas.Backtest,
+    tags=["jugadores"],
+)
+def backtest(player_id: str, episode_id: str, svc: MonitoringService = Depends(service)):
+    """¿Qué veía el sistema en los 7 días previos a una molestia pasada?"""
+    return svc.backtest(player_id, episode_id)
+
+
+@router.get("/players/{player_id}/timeline", response_model=schemas.Timeline, tags=["jugadores"])
 def timeline(
     player_id: str,
     date: date | None = DateParam,
@@ -82,7 +130,7 @@ def timeline(
 
 
 @router.get(
-    "/players/{player_id}/injuries", response_model=schemas.InjuryHistory, tags=["jugadoras"]
+    "/players/{player_id}/injuries", response_model=schemas.InjuryHistory, tags=["jugadores"]
 )
 def injuries(
     player_id: str, date: date | None = DateParam, svc: MonitoringService = Depends(service)

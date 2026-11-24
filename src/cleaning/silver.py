@@ -40,8 +40,9 @@ def _read_wide(path: Path, value_name: str) -> pd.DataFrame:
 
 def _players(player_ids: list[str]) -> pd.DataFrame:
     players = pd.DataFrame({"player_id": sorted(player_ids)})
-    players["team_id"] = players["player_id"].str.extract(r"^Team([AB])-")[0]
-    players["team_name"] = players["team_id"].map(TEAM_NAMES)
+    # N equipos: el id de SoccerMon empieza por "Team<id>-". Nombre: el conocido o "Equipo <id>".
+    players["team_id"] = players["player_id"].str.extract(r"^Team([^-]+)-")[0]
+    players["team_name"] = [TEAM_NAMES.get(team, f"Equipo {team}") for team in players["team_id"]]
     # Código legible y estable: orden alfabético del id dentro del equipo (A01, A02...).
     order = players.groupby("team_id").cumcount() + 1
     players["player_code"] = players["team_id"] + order.astype(str).str.zfill(2)

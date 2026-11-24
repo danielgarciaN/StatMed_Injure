@@ -41,7 +41,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="app-main">
           {USE_MOCKS && (
             <p className="demo-banner" role="status">
-              Datos de demostración · capturas de una muestra, no conectadas a la base de datos
+              DEMO ONLY · Datos de demostración: respuestas de la API sobre una muestra real procesada
+              por el pipeline. No están conectadas a la base de datos.
             </p>
           )}
           {session.data && <Header {...session.data} />}
@@ -50,7 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </main>
           <footer className="footer">
             <span>
-              StatMed Injury · Datos: SoccerMon (CC BY 4.0), dos equipos femeninos, 2020–2021
+              StatMed Injury · Datos: SoccerMon (CC BY 4.0), 2020–2021
             </span>
             <span>Apoyo a la decisión del staff · No sustituye al criterio médico</span>
           </footer>

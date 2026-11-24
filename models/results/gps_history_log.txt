@@ -1,0 +1,27 @@
+{"hsr_7d_sum": 62.5, "distance_7d_sum": 66.7, "accdec_7d_sum": 67.2, "sprint_7d_sum": 85.2}
+walk-forward 2020-08 2597 850
+walk-forward 2020-09 3384 825
+walk-forward 2020-10 4164 823
+walk-forward 2020-11 4982 741
+walk-forward 2020-12 5705 394
+walk-forward 2021-01 6089 771
+walk-forward 2021-02 6596 861
+walk-forward 2021-03 7419 1001
+walk-forward 2021-04 8381 774
+walk-forward 2021-05 9121 865
+walk-forward 2021-06 9956 817
+walk-forward 2021-07 10694 781
+walk-forward 2021-08 11401 1098
+walk-forward 2021-09 12325 1019
+walk-forward 2021-10 13287 972
+walk-forward 2021-11 14231 579
+walk-forward 2021-12 14794 385
+high_soreness_next_day temporal_gps {'baseline_persistencia': 0.314, 'xgboost_sin_gps': 0.466, 'xgboost_con_gps': 0.478}
+high_soreness_next_day leave_one_player_out {'baseline_persistencia': 0.321, 'xgboost_sin_gps': 0.449, 'xgboost_con_gps': 0.442}
+low_readiness_next_day temporal_gps {'baseline_persistencia': 0.14, 'xgboost_sin_gps': 0.453, 'xgboost_con_gps': 0.505}
+low_readiness_next_day leave_one_player_out {'baseline_persistencia': 0.145, 'xgboost_sin_gps': 0.442, 'xgboost_con_gps': 0.497}
+high_fatigue_next_day temporal_gps {'baseline_persistencia': 0.17, 'xgboost_sin_gps': 0.333, 'xgboost_con_gps': 0.359}
+high_fatigue_next_day leave_one_player_out {'baseline_persistencia': 0.176, 'xgboost_sin_gps': 0.312, 'xgboost_con_gps': 0.312}
+wellness_drop_next_day temporal_gps {'baseline_persistencia': 0.164, 'xgboost_sin_gps': 0.231, 'xgboost_con_gps': 0.225}
+wellness_drop_next_day leave_one_player_out {'baseline_persistencia': 0.185, 'xgboost_sin_gps': 0.209, 'xgboost_con_gps': 0.213}
+{'high_soreness_next_day': 'rejected', 'low_readiness_next_day': 'experimental', 'high_fatigue_next_day': 'rejected', 'wellness_drop_next_day': 'rejected'}

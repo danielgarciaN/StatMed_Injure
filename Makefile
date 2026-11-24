@@ -17,6 +17,17 @@ load:             ## Pipeline + carga en Supabase (requiere PIPELINE_DATABASE_UR
 models:           ## Entrena y evalúa baselines y modelos (experimento)
 	$(PY) -m src.models.train
 
+ml:               ## Flujo ML completo: datos -> perfilado -> lesión -> recuperación -> GPS + histórico walk-forward -> inferencia
+	$(PY) -m pipeline.run
+	$(PY) -m src.models.profiling
+	$(PY) -m src.models.injury_experiment
+	$(PY) -m src.models.recovery_experiment
+	$(PY) -m src.models.gps_history_experiment
+	$(PY) -m pipeline.run
+
+survival:         ## Experimento DeepHit (opcional; requiere pip install -e ".[survival]")
+	$(PY) -m src.models.survival
+
 test:             ## Tests de Python
 	$(PY) -m pytest -q
 
@@ -32,4 +43,4 @@ web:              ## Frontend local en http://localhost:3000
 check: lint test  ## Todo lo que comprueba la CI para Python
 	cd frontend && npm run lint && npm run typecheck && npm run build
 
-.PHONY: setup pipeline pipeline-sample load models test lint api web check
+.PHONY: setup pipeline pipeline-sample load models ml survival test lint api web check

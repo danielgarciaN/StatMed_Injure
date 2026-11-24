@@ -22,21 +22,69 @@ from src.utils.config import (
 )
 
 GAME_COLUMNS = ["team_performance", "offensive_performance", "defensive_performance"]
+# Métricas objetivas por jugador-día (Silver ``gps``). Nulas si no hubo registro GPS.
+GPS_METRICS = [
+    "gps_active_min",
+    "total_distance_m",
+    "distance_per_min",
+    "avg_speed_kmh",
+    "max_speed_kmh",
+    "hsr_distance_m",
+    "sprint_distance_m",
+    "sprint_count",
+    "accelerations",
+    "decelerations",
+    "hr_mean",
+    "hr_max",
+]
+
+
+def _with_gps_players(players: pd.DataFrame, gps: pd.DataFrame) -> pd.DataFrame:
+    """Añade los jugadores que solo tienen GPS, sin renumerar a los existentes.
+
+    Los nuevos reciben códigos a continuación del último de su equipo (orden por id).
+    """
+    if gps.empty:
+        return players
+    new_ids = sorted(set(gps["player_id"]) - set(players["player_id"]))
+    if not new_ids:
+        return players
+    new = pd.DataFrame({"player_id": new_ids})
+    new["team_id"] = new["player_id"].str.extract(r"^Team([^-]+)-")[0]
+    names = players.drop_duplicates("team_id").set_index("team_id")["team_name"]
+    new["team_name"] = [names.get(team, f"Equipo {team}") for team in new["team_id"]]
+    last = players["player_code"].str[len("A") :].astype(int).groupby(players["team_id"]).max()
+    new["player_code"] = [
+        f"{team}{int(last.get(team, 0)) + order:02d}"
+        for team, order in zip(new["team_id"], new.groupby("team_id").cumcount() + 1, strict=True)
+    ]
+    return pd.concat([players, new], ignore_index=True)
+
+
+def _extended_team_names(players: pd.DataFrame, gps: pd.DataFrame) -> pd.DataFrame:
+    """Equipos con datos objetivos: "Equipo A · extendido (GPS 2020)"."""
+    if gps.empty:
+        return players
+    players = players.copy()
+    gps_teams = gps.merge(players[["player_id", "team_id"]], on="player_id")
+    years = gps_teams.groupby("team_id")["date"].agg(lambda d: sorted(set(d.dt.year)))
+    for team, team_years in years.items():
+        label = (
+            "–".join(str(year) for year in (team_years[0], team_years[-1]) if year)
+            if len(team_years) > 1
+            else str(team_years[0])
+        )
+        mask = players["team_id"] == team
+        base = players.loc[mask, "team_name"].iloc[0]
+        players.loc[mask, "team_name"] = f"{base} · extendido (GPS {label})"
+    return players
 
 
 def _observation_windows(silver: dict[str, pd.DataFrame]) -> pd.DataFrame:
-    dated = pd.concat(
-        [
-            silver[name][["player_id", "date"]]
-            for name in (
-                "sessions",
-                "wellness",
-                "injury_reports",
-                "illness_reports",
-                "game_performance",
-            )
-        ]
-    )
+    sources = ["sessions", "wellness", "injury_reports", "illness_reports", "game_performance"]
+    if "gps" in silver:
+        sources.append("gps")
+    dated = pd.concat([silver[name][["player_id", "date"]] for name in sources])
     return dated.groupby("player_id")["date"].agg(first_date="min", last_date="max").reset_index()
 
 
@@ -137,9 +185,13 @@ def _episode_days(episodes: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
-    players = silver["players"]
+    gps = silver.get("gps", pd.DataFrame(columns=["player_id", "date", *GPS_METRICS]))
+    players = _extended_team_names(_with_gps_players(silver["players"], gps), gps)
     windows = _observation_windows(silver)
-    episodes = build_injury_episodes(silver["injury_reports"], players, windows)
+    # Para decidir si el inicio de un episodio se observó cuenta solo la actividad
+    # subjetiva: las molestias se reportan en el cuestionario, no en el GPS.
+    subjective = _observation_windows({k: v for k, v in silver.items() if k != "gps"})
+    episodes = build_injury_episodes(silver["injury_reports"], players, subjective)
 
     days = _grid(windows).merge(players[["player_id", "team_id"]], on="player_id")
     days = days.merge(_daily_load(silver["sessions"]), on=["player_id", "date"], how="left")
@@ -186,6 +238,11 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     days = days.merge(team_matches, on=["team_id", "date"], how="left")
     days["team_match_day"] = days["team_match_day"].eq(True)
 
+    days = days.merge(
+        gps[["player_id", "date", *GPS_METRICS]], on=["player_id", "date"], how="left"
+    )
+    days["has_gps"] = days["total_distance_m"].notna()
+
     ordered = [
         "player_id",
         "team_id",
@@ -209,6 +266,8 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         "match_reported",
         *GAME_COLUMNS,
         "team_match_day",
+        "has_gps",
+        *GPS_METRICS,
     ]
     days = days[ordered].sort_values(["player_id", "date"]).reset_index(drop=True)
     if days.duplicated(["player_id", "date"]).any():
@@ -220,6 +279,7 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
             observed_days=("date", "size"),
             session_days=("has_session", "sum"),
             wellness_days=("wellness_reported", "sum"),
+            gps_days=("has_gps", "sum"),
         )
         .reset_index()
     )
@@ -353,6 +413,55 @@ PLAYER_DAYS_DICTIONARY = [
         "Alguna jugadora del equipo reportó partido ese día.",
         "No",
     ),
+    ("has_gps", "booleano", "-", "Hay registro GPS (STATSports) ese día.", "No"),
+    (
+        "gps_active_min",
+        "número",
+        "min",
+        "Minutos entre el primer y el último movimiento (> 1 m/s).",
+        "Sí: sin GPS",
+    ),
+    (
+        "total_distance_m",
+        "número",
+        "m",
+        "Distancia total (velocidad GPS × tiempo, 10 Hz).",
+        "Sí: sin GPS",
+    ),
+    ("distance_per_min", "número", "m/min", "Distancia total / minutos activos.", "Sí: sin GPS"),
+    ("avg_speed_kmh", "número", "km/h", "Velocidad media en movimiento.", "Sí: sin GPS"),
+    (
+        "max_speed_kmh",
+        "número",
+        "km/h",
+        "Velocidad máxima (velocidades > 36 km/h se descartan).",
+        "Sí: sin GPS",
+    ),
+    ("hsr_distance_m", "número", "m", "Distancia a alta velocidad (≥ 18 km/h).", "Sí: sin GPS"),
+    ("sprint_distance_m", "número", "m", "Distancia en sprint (≥ 22,5 km/h).", "Sí: sin GPS"),
+    ("sprint_count", "entero", "esfuerzos", "Sprints de al menos 0,5 s.", "Sí: sin GPS"),
+    (
+        "accelerations",
+        "entero",
+        "esfuerzos",
+        "Aceleraciones > 2 m/s² de al menos 0,5 s.",
+        "Sí: sin GPS",
+    ),
+    (
+        "decelerations",
+        "entero",
+        "esfuerzos",
+        "Deceleraciones < -2 m/s² de al menos 0,5 s.",
+        "Sí: sin GPS",
+    ),
+    (
+        "hr_mean",
+        "número",
+        "lpm",
+        "Frecuencia cardiaca media (si hay banda; valores constantes = nulo).",
+        "Sí",
+    ),
+    ("hr_max", "número", "lpm", "Frecuencia cardiaca máxima.", "Sí"),
 ]
 
 

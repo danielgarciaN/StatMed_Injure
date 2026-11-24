@@ -1,8 +1,22 @@
-/** Análisis — "¿Qué le pasa a esta jugadora y cómo ha evolucionado?" (una página, scroll continuo) */
+/**
+ * Análisis — perfil del jugador (núcleo del producto), una página con scroll continuo.
+ *
+ * Títulos y etiquetas son estáticos; todo lo que dice algo del jugador llega de la API.
+ * Dos sistemas separados visualmente:
+ *   Seguimiento diario  -> monitorización estadística (se compara consigo mismo)
+ *   Modelo              -> salida de ML, solo si existe un modelo aprobado
+ */
+import Link from "next/link";
+import { AlertList } from "@/components/alerts";
 import { BarSeries, LoadChart, WeeklyLoadChart, WellnessChart } from "@/components/charts";
 import {
-  AlertCard,
-  AttentionBadge,
+  ConditionChip,
+  Fact,
+  FollowUpBadge,
+  PlayerAvatar,
+  PositionPitch,
+} from "@/components/player";
+import {
   EmptyState,
   ErrorState,
   PageTitle,
@@ -10,16 +24,29 @@ import {
   Section,
   StatTile,
 } from "@/components/ui";
-import { ModelInsightsSection } from "@/features/model-insights";
+import {
+  ModelInsightsSection,
+  ModelStatusBadge,
+  PredictionPanel,
+  PredictionSummary,
+} from "@/features/model-insights";
+import { PredictionHistoryChart } from "@/components/charts";
 import { PlayerPicker } from "@/features/player-picker";
 import { TimelineList } from "@/features/timeline";
-import { api, safely } from "@/lib/api";
-import { formatDay, formatNumber } from "@/lib/format";
+import { api, safely, type SeriesPeriod } from "@/lib/api";
+import { formatDay, formatNumber, metricDecimals, metricUnit, readingSummary, readingTone } from "@/lib/format";
 import { getSession } from "@/lib/session";
+import type { MetricReading } from "@/types";
 
 export const metadata = { title: "Análisis" };
 
-const SERIES_DAYS = 120;
+const TIMELINE_DAYS = 60;
+const PERIODS: { value: SeriesPeriod; label: string }[] = [
+  { value: "7d", label: "7 días" },
+  { value: "28d", label: "28 días" },
+  { value: "3m", label: "3 meses" },
+  { value: "season", label: "Temporada" },
+];
 const SCALE_DOMAIN: Record<string, [number, number] | undefined> = {
   readiness: [1, 10],
   fatigue: [1, 5],
@@ -30,21 +57,24 @@ const SCALE_DOMAIN: Record<string, [number, number] | undefined> = {
   sleep_duration_h: undefined,
 };
 const ANCHORS = [
-  ["carga", "Carga y exposición"],
+  ["destacadas", "Resumen"],
+  ["rendimiento", "GPS"],
+  ["carga", "Carga"],
   ["bienestar", "Bienestar"],
-  ["rendimiento", "Rendimiento físico"],
   ["estado", "Estado"],
   ["timeline", "Cronología"],
   ["lesiones", "Molestias"],
-  ["modelo", "Modelo"],
+  ["recuperacion", "Recuperación"],
+  ["modelo", "Lesión (ML)"],
 ];
 
 export default async function AnalysisPage({
   searchParams,
 }: {
-  searchParams: Promise<{ player?: string }>;
+  searchParams: Promise<{ player?: string; periodo?: string }>;
 }) {
-  const [{ player: requested }, session] = await Promise.all([searchParams, getSession()]);
+  const [{ player: requested, periodo }, session] = await Promise.all([searchParams, getSession()]);
+  const period = (PERIODS.find((item) => item.value === periodo)?.value ?? "3m") as SeriesPeriod;
   const squad = await safely(api.squad(session.team.team_id, session.date));
   if (!squad.data) return <ErrorState message={squad.error} />;
   const players = squad.data.players;
@@ -53,45 +83,95 @@ export default async function AnalysisPage({
   if (!selected)
     return (
       <>
-        <PageTitle title="Análisis" question="¿Qué le pasa a esta jugadora y cómo ha evolucionado?" />
-        <EmptyState title="No hay jugadoras con datos en esta fecha">
-          Elige otra fecha de consulta en la cabecera.
-        </EmptyState>
+        <PageTitle title="Análisis" question={formatDay(session.date)} />
+        <EmptyState title="No hay jugadores con datos en esta fecha" />
       </>
     );
 
   const id = selected.player_id;
-  const [profile, series, timeline, injuries, model] = await Promise.all([
-    safely(api.player(id, session.date)),
-    safely(api.series(id, session.date, SERIES_DAYS)),
-    safely(api.timeline(id, session.date, 60)),
-    safely(api.injuries(id, session.date)),
-    safely(api.modelInsights()),
-  ]);
+  const [profile, series, timeline, injuries, prediction, recovery, recoveryHistory, model] =
+    await Promise.all([
+      safely(api.player(id, session.date)),
+      safely(api.series(id, session.date, period)),
+      safely(api.timeline(id, session.date, TIMELINE_DAYS)),
+      safely(api.injuries(id, session.date)),
+      safely(api.prediction(id, session.date, "injury")),
+      safely(api.prediction(id, session.date, "recovery")),
+      safely(api.predictionHistory(id, session.date, "recovery", 90)),
+      safely(api.modelInsights()),
+    ]);
   if (!profile.data) return <ErrorState message={profile.error} />;
   const { data } = profile;
+  const { player } = data;
   const points = series.data?.points ?? [];
   const hasLoad = points.some((point) => point.n_sessions > 0);
+  const readings: Record<string, MetricReading> = {
+    load_7d_sum: data.load.load_7d,
+    ...Object.fromEntries(data.wellness.map((reading) => [reading.metric, reading])),
+  };
+  const periodLink = (value: SeriesPeriod) =>
+    `/analysis?player=${encodeURIComponent(id)}&periodo=${value}`;
+  const periodPicker = (
+    <nav className="segmented" aria-label="Periodo de las gráficas">
+      {PERIODS.map((item) => (
+        <Link key={item.value} href={periodLink(item.value)} aria-current={item.value === period ? "true" : undefined}>
+          {item.label}
+        </Link>
+      ))}
+    </nav>
+  );
 
   return (
     <>
-      <PageTitle title="Análisis" question="¿Qué le pasa a esta jugadora y cómo ha evolucionado?">
+      <PageTitle title="Análisis" question={formatDay(data.date)}>
         <PlayerPicker players={players} selected={id} />
       </PageTitle>
 
-      <section className="player-header">
-        <div>
-          <h2>{data.player.player_name}</h2>
-          <p>
-            {data.player.team_name} · con datos desde {formatDay(data.player.first_date)} hasta{" "}
-            {formatDay(data.player.last_date)} · responde el cuestionario el{" "}
-            {formatNumber(data.player.wellness_adherence * 100, 0)} % de los días
-          </p>
+      {/* ---------- Ficha del jugador ---------- */}
+      <section className="profile-header">
+        <PlayerAvatar name={player.player_name} photoUrl={player.photo_url} size="lg" />
+        <div className="profile-identity">
+          <h2>
+            {player.player_name}
+            {player.shirt_number != null && <span className="shirt">#{player.shirt_number}</span>}
+          </h2>
+          <dl className="facts">
+            <Fact label="Equipo">{player.team_name}</Fact>
+            <Fact label="Posición">{player.position_label}</Fact>
+            <Fact label="Edad">{player.age != null ? `${player.age} años` : null}</Fact>
+            <Fact label="Altura">{player.height_cm != null ? `${formatNumber(player.height_cm, 0)} cm` : null}</Fact>
+            <Fact label="Peso">{player.weight_kg != null ? `${formatNumber(player.weight_kg, 1)} kg` : null}</Fact>
+            <Fact label="Pierna">{player.dominant_foot_label}</Fact>
+            <Fact label="Última sesión">
+              {player.last_session_date ? formatDay(player.last_session_date) : null}
+            </Fact>
+            <Fact label="Última actualización">
+              {player.last_update_date ? formatDay(player.last_update_date) : null}
+            </Fact>
+            <Fact label="Cuestionario">
+              {data.questionnaire
+                ? `${data.questionnaire.completed} de ${data.questionnaire.expected} días`
+                : null}
+            </Fact>
+          </dl>
         </div>
-        <div className="player-status">
-          <AttentionBadge level={data.attention_level} />
-          <span className={`condition-chip condition-${data.condition}`}>{data.condition_label}</span>
+        <div className="profile-status">
+          <div>
+            <span className="status-label">Estado</span>
+            <ConditionChip condition={data.condition} label={data.condition_label} />
+            {data.complaint_areas.length > 0 && (
+              <small className="muted block">
+                {data.complaint_areas.join(", ")}
+                {data.complaint_since && ` · desde ${formatDay(data.complaint_since, false)}`}
+              </small>
+            )}
+          </div>
+          <div>
+            <span className="status-label">Seguimiento</span>
+            <FollowUpBadge level={data.attention_level} />
+          </div>
         </div>
+        <PositionPitch position={player.position} label={player.position_label} />
         <nav className="anchor-nav" aria-label="Secciones de la página">
           {ANCHORS.map(([anchor, label]) => (
             <a key={anchor} href={`#${anchor}`}>
@@ -101,20 +181,83 @@ export default async function AnalysisPage({
         </nav>
       </section>
 
+      {/* ---------- Tres capas, lado a lado (nunca se mezclan) ---------- */}
+      <section className="dual-status three" aria-label="Seguimiento, recuperación prevista y modelo de lesión">
+        <article className="dual-card">
+          <span className="source-chip">1 · Seguimiento actual · estadística</span>
+          <h3>¿Qué está pasando?</h3>
+          <div className="dual-value">
+            <FollowUpBadge level={data.attention_level} />
+            {data.active_alert && <span className="muted">{data.active_alert.title}</span>}
+          </div>
+          <a className="text-link" href="#seguimiento">Ver seguimiento</a>
+        </article>
+        <article className="dual-card model">
+          <span className="source-chip model">2 · Recuperación prevista · ML</span>
+          <h3>¿Cómo puede responder mañana?</h3>
+          {recovery.data ? <PredictionSummary prediction={recovery.data} /> : <ErrorState message={recovery.error} />}
+          <a className="text-link" href="#recuperacion">Ver recuperación</a>
+        </article>
+        <article className="dual-card model">
+          <span className="source-chip model">3 · Modelo de lesión · ML</span>
+          <h3>¿Patrón asociado a lesión próxima?</h3>
+          {prediction.data ? <PredictionSummary prediction={prediction.data} /> : <ErrorState message={prediction.error} />}
+          <a className="text-link" href="#modelo">Ver modelo de lesión</a>
+        </article>
+      </section>
+
+      <h2 className="area-title" id="seguimiento">
+        Seguimiento diario <span className="source-chip">Monitorización estadística</span>
+      </h2>
+
       {data.active_alert && (
-        <Section title="Alerta vigente" description={`Fecha de consulta: ${formatDay(data.date)}`}>
-          <AlertCard alert={data.active_alert} showPlayer={false} />
+        <Section title="Alerta vigente">
+          <AlertList alerts={[data.active_alert]} showPlayer={false} />
         </Section>
       )}
+
+      {/* ---------- Métricas destacadas (perfil de seguimiento) ---------- */}
+      <Section
+        id="destacadas"
+        title="Métricas destacadas"
+        description={
+          data.monitoring_profile.source === "default"
+            ? "Perfil de seguimiento por defecto"
+            : "Perfil de seguimiento configurado por el staff"
+        }
+        help={`Qué métricas se destacan para este jugador. Referencia individual: últimas ${data.monitoring_profile.reference_window_days} jornadas del propio jugador. El staff podrá configurarlo por jugador.`}
+      >
+        <div className="highlight-row">
+          {data.monitoring_profile.priority_metrics.map(({ metric, label }) => {
+            const reading = readings[metric];
+            if (!reading) return null;
+            const decimals = metricDecimals(metric);
+            return (
+              <article key={metric} className={`highlight tone-${readingTone(reading)}`}>
+                <span className="highlight-label">{label}</span>
+                <strong>
+                  {formatNumber(reading.value, decimals)}
+                  {reading.value != null && metricUnit(metric)}
+                </strong>
+                <span className="highlight-usual">
+                  {reading.usual != null ? `habitual ${formatNumber(reading.usual, decimals)}` : ""}
+                </span>
+                <span className="highlight-status">{readingSummary(reading)}</span>
+              </article>
+            );
+          })}
+        </div>
+      </Section>
 
       <Section
         id="carga"
         title="Carga y exposición"
-        description="Carga = esfuerzo percibido (RPE 1–10) × minutos de sesión, en unidades arbitrarias (UA)."
+        help="Carga = esfuerzo percibido (RPE 1–10) × minutos de sesión, en unidades arbitrarias (UA). Carga reciente/habitual = media de 7 días ÷ media de 28 días."
+        actions={periodPicker}
       >
         <div className="stat-row">
           <StatTile
-            label="Carga últimos 7 días"
+            label="Carga 7 días"
             value={`${formatNumber(data.load.load_7d.value, 0)} UA`}
             note={
               data.load.load_7d.usual != null
@@ -123,41 +266,32 @@ export default async function AnalysisPage({
             }
             tone={data.load.load_7d.status === "above" ? "attention" : "neutral"}
           />
-          <StatTile label="Carga últimos 28 días" value={`${formatNumber(data.load.load_28d_sum, 0)} UA`} />
+          <StatTile label="Carga 28 días" value={`${formatNumber(data.load.load_28d_sum, 0)} UA`} />
           <StatTile
-            label="Sesiones en 7 días"
+            label="Sesiones 7 días"
             value={formatNumber(data.load.sessions_7d, 0)}
             note={`${formatNumber(data.load.minutes_7d, 0)} minutos`}
           />
-          <StatTile label="RPE medio 7 días" value={formatNumber(data.load.rpe_mean_7d)} note="escala 1–10" />
-          <StatTile
-            label="Carga reciente / habitual"
-            value={formatNumber(data.load.acwr, 2)}
-            note="media 7 días ÷ media 28 días"
-          />
+          <StatTile label="RPE medio 7 días" value={formatNumber(data.load.rpe_mean_7d)} />
+          <StatTile label="Carga reciente / habitual" value={formatNumber(data.load.acwr, 2)} />
         </div>
         {!series.data ? (
           <ErrorState message={series.error} />
         ) : !hasLoad ? (
-          <EmptyState title="Sin sesiones registradas en los últimos 4 meses" />
+          <EmptyState title="Sin sesiones registradas en este periodo" />
         ) : (
           <>
             <figure>
-              <figcaption>
-                Volumen · carga diaria y medias de 7 y 28 días (UA). Sombreado: episodio de molestias.
-              </figcaption>
+              <figcaption>Volumen · carga diaria y medias de 7 y 28 días (UA)</figcaption>
               <LoadChart points={points} />
             </figure>
             <figure>
-              <figcaption>
-                Carga semanal frente a su rango habitual (UA). Líneas discontinuas: zonas alta y muy
-                alta de su equipo (referencia para planificar, no indican riesgo de lesión).
-              </figcaption>
-              <WeeklyLoadChart points={points} teamReference={series.data?.load_7d_team_reference} />
+              <figcaption>Carga semanal frente a su rango habitual (UA) · líneas: zonas alta y muy alta del equipo</figcaption>
+              <WeeklyLoadChart points={points} teamReference={series.data.load_7d_team_reference} />
             </figure>
             <div className="chart-grid two">
               <figure>
-                <figcaption>Exposición · minutos de sesión por día</figcaption>
+                <figcaption>Exposición · minutos por día</figcaption>
                 <BarSeries points={points} dataKey="session_minutes" name="Minutos" />
               </figure>
               <figure>
@@ -172,7 +306,8 @@ export default async function AnalysisPage({
       <Section
         id="bienestar"
         title="Bienestar y recuperación"
-        description="Cuestionario diario de la jugadora. En todas las escalas, más alto es mejor. La banda gris es su rango habitual."
+        help="Cuestionario diario. En todas las escalas, más alto es mejor. La banda gris es su rango habitual."
+        actions={periodPicker}
       >
         <div className="reading-grid">
           {data.wellness.map((reading) => (
@@ -198,47 +333,57 @@ export default async function AnalysisPage({
         )}
       </Section>
 
-      <Section id="rendimiento" title="Rendimiento físico">
-        <EmptyState title="No disponible en este dataset">
-          SoccerMon (datos subjetivos) no incluye GPS, frecuencia cardiaca ni tests físicos (CMJ,
-          fuerza, movilidad, asimetrías). La sección está preparada para cuando el club aporte
-          estos datos; no se muestran valores inventados.
-        </EmptyState>
+      <Section
+        id="rendimiento"
+        title="Carga externa (GPS)"
+        help="Datos STATSports agregados por día: distancia (velocidad × tiempo a 10 Hz), alta velocidad ≥ 18 km/h, sprint ≥ 22,5 km/h, aceleraciones y deceleraciones > 2 m/s². Tests físicos (CMJ, fuerza): sin datos en esta fuente."
+        actions={periodPicker}
+      >
+        {!data.load.gps ? (
+          <EmptyState title="Sin registros GPS en este periodo" />
+        ) : (
+          <>
+            <div className="stat-row">
+              <StatTile label="Distancia 7 días" value={`${formatNumber((data.load.gps.distance_7d_sum ?? 0) / 1000, 1)} km`} note={`${formatNumber(data.load.gps.gps_days_7d, 0)} sesiones con GPS`} />
+              <StatTile label="Alta velocidad 7 días" value={`${formatNumber(data.load.gps.hsr_7d_sum, 0)} m`} />
+              <StatTile label="Sprint 7 días" value={`${formatNumber(data.load.gps.sprint_7d_sum, 0)} m`} />
+              <StatTile label="Acel. + decel. 7 días" value={formatNumber(data.load.gps.accdec_7d_sum, 0)} />
+              <StatTile label="Velocidad máx. 28 días" value={`${formatNumber(data.load.gps.max_speed_28d, 1)} km/h`} />
+            </div>
+            {points.some((point) => point.total_distance_m != null) && (
+              <div className="chart-grid two">
+                <figure>
+                  <figcaption>Distancia por día (m)</figcaption>
+                  <BarSeries points={points} dataKey="total_distance_m" name="Distancia" />
+                </figure>
+                <figure>
+                  <figcaption>Alta velocidad por día (m, ≥ 18 km/h)</figcaption>
+                  <BarSeries points={points} dataKey="hsr_distance_m" name="Alta velocidad" />
+                </figure>
+              </div>
+            )}
+          </>
+        )}
       </Section>
 
-      <Section id="estado" title="Estado, disponibilidad e incidencias">
+      <Section id="estado" title="Estado e incidencias">
         <div className="stat-row">
           <StatTile
             label="Estado reportado"
             value={data.condition_label}
-            note={
-              data.complaint_areas.length
-                ? `${data.complaint_areas.join(", ")}${data.complaint_since ? ` · desde ${formatDay(data.complaint_since, false)}` : ""}`
-                : undefined
-            }
             tone={data.condition === "complaint_major" ? "priority" : data.condition === "no_issues" ? "normal" : "attention"}
           />
-          <StatTile label="Episodios de molestias hasta la fecha" value={data.player.past_episodes} />
-          <StatTile
-            label="Días desde la última sesión"
-            value={formatNumber(data.load.days_since_last_session, 0)}
-          />
+          <StatTile label="Episodios de molestias" value={player.past_episodes} />
+          <StatTile label="Días desde la última sesión" value={formatNumber(data.load.days_since_last_session, 0)} />
         </div>
-        <EmptyState title="Disponibilidad oficial: no disponible en este dataset">
-          El dataset no registra si la jugadora estaba Disponible, Modificada, Parcial, No
-          disponible o en vuelta a la competición (RTP). Solo se muestra lo que ella reportó.
-        </EmptyState>
+        <EmptyState title="Disponibilidad oficial y RTP: sin datos en esta fuente" />
       </Section>
 
-      <Section
-        id="timeline"
-        title="Cronología"
-        description="Últimos 60 días: entrenamientos, partidos, alertas y molestias."
-      >
+      <Section id="timeline" title={`Cronología · ${TIMELINE_DAYS} días`}>
         {timeline.data ? <TimelineList events={timeline.data.events} /> : <ErrorState message={timeline.error} />}
       </Section>
 
-      <Section id="lesiones" title="Histórico de molestias y lesiones" description={injuries.data?.note}>
+      <Section id="lesiones" title="Histórico de molestias" help={injuries.data?.note}>
         {!injuries.data ? (
           <ErrorState message={injuries.error} />
         ) : injuries.data.episodes.length === 0 ? (
@@ -254,6 +399,7 @@ export default async function AnalysisPage({
                   <th className="num">Días con reporte</th>
                   <th>Zonas</th>
                   <th>Intensidad máxima</th>
+                  <th>Antes del inicio</th>
                 </tr>
               </thead>
               <tbody>
@@ -261,9 +407,7 @@ export default async function AnalysisPage({
                   <tr key={episode.episode_id}>
                     <td>
                       {formatDay(episode.start_date)}
-                      {!episode.onset_observed && (
-                        <small className="muted block">inicio anterior al registro</small>
-                      )}
+                      {!episode.onset_observed && <small className="muted block">inicio anterior al registro</small>}
                     </td>
                     <td>
                       {formatDay(episode.end_date)}
@@ -273,9 +417,15 @@ export default async function AnalysisPage({
                     <td className="num">{episode.n_report_days}</td>
                     <td>{episode.body_areas.join(", ")}</td>
                     <td>
-                      <span className={`severity severity-${episode.max_severity}`}>
-                        Dolor {episode.severity_label}
-                      </span>
+                      <span className={`severity severity-${episode.max_severity}`}>Dolor {episode.severity_label}</span>
+                    </td>
+                    <td>
+                      <Link
+                        className="text-link"
+                        href={`/analysis/backtest?player=${encodeURIComponent(id)}&episode=${encodeURIComponent(episode.episode_id)}`}
+                      >
+                        ¿Qué veía el sistema?
+                      </Link>
                     </td>
                   </tr>
                 ))}
@@ -285,7 +435,35 @@ export default async function AnalysisPage({
         )}
       </Section>
 
-      <Section id="modelo" title="Model insights">
+      {/* ---------- Recuperación prevista (ML, separada) ---------- */}
+      <h2 className="area-title" id="recuperacion">
+        Recuperación prevista <span className="source-chip model">Machine Learning</span>
+        {recovery.data && <ModelStatusBadge prediction={recovery.data} />}
+      </h2>
+      <Section title={recovery.data?.target ?? "Mañana"}>
+        {recovery.data ? <PredictionPanel prediction={recovery.data} /> : <ErrorState message={recovery.error} />}
+      </Section>
+      {recoveryHistory.data?.available && (
+        <Section
+          title="Histórico de predicción · 90 días"
+          help="Percentil del modelo de recuperación cada día (solo predicciones reales del modelo aprobado, hechas sin haber visto ese día). Barras rojas: días en los que el jugador estuvo por debajo de su rango habitual en dolor muscular; la predicción útil es la de la víspera."
+        >
+          <PredictionHistoryChart history={recoveryHistory.data} />
+          {recoveryHistory.data.method_note && (
+            <p className="stat-note">{recoveryHistory.data.method_note}</p>
+          )}
+        </Section>
+      )}
+
+      {/* ---------- Modelo de lesión (ML, separado) ---------- */}
+      <h2 className="area-title" id="modelo">
+        Modelo de lesión <span className="source-chip model">Machine Learning</span>
+        {prediction.data && <ModelStatusBadge prediction={prediction.data} />}
+      </h2>
+      <Section title="Riesgo de inicio de molestias · 7 días">
+        {prediction.data ? <PredictionPanel prediction={prediction.data} /> : <ErrorState message={prediction.error} />}
+      </Section>
+      <Section title="Experimento de modelos de lesión">
         {model.data ? <ModelInsightsSection insights={model.data} /> : <ErrorState message={model.error} />}
       </Section>
     </>

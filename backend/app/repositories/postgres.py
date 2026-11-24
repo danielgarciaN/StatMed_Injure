@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from psycopg import errors
 from psycopg_pool import ConnectionPool
 
 from app.repositories.base import Row
@@ -17,6 +18,13 @@ class PostgresRepository:
     def _query(self, sql: str, params: dict | None = None) -> list[Row]:
         with self.pool.connection() as connection:
             return connection.execute(sql, params or {}).fetchall()
+
+    def _optional_query(self, sql: str, params: dict) -> list[Row]:
+        """Tablas añadidas en la migración v3: si aún no existen, se tratan como vacías."""
+        try:
+            return self._query(sql, params)
+        except errors.UndefinedTable:
+            return []
 
     @staticmethod
     def _scope(team_id: str | None, player_id: str | None, alias: str = "") -> str:
@@ -130,6 +138,47 @@ class PostgresRepository:
             order by date, session_number
             """,
             {"player_id": player_id, "date_from": date_from, "date_to": date_to},
+        )
+
+    def alert_reviews(self, alert_ids: list[str]) -> dict[str, Row]:
+        if not alert_ids:
+            return {}
+        rows = self._optional_query(
+            "select * from public.alert_reviews where alert_id = any(%(ids)s)", {"ids": alert_ids}
+        )
+        return {row["alert_id"]: row for row in rows}
+
+    def monitoring_profile(self, player_id: str) -> Row | None:
+        rows = self._optional_query(
+            "select * from public.player_monitoring_profiles where player_id = %(player_id)s",
+            {"player_id": player_id},
+        )
+        return rows[0] if rows else None
+
+    def team_model_outputs(self, team_id: str, day: date, model_type: str = "injury") -> list[Row]:
+        return self._optional_query(
+            """
+            select o.* from public.model_outputs o
+            join public.players p using (player_id)
+            where p.team_id = %(team_id)s and o.date = %(day)s and o.model_type = %(type)s
+            """,
+            {"team_id": team_id, "day": day, "type": model_type},
+        )
+
+    def model_outputs(self, player_id, date_from, date_to, model_type="injury") -> list[Row]:
+        return self._optional_query(
+            """
+            select * from public.model_outputs
+            where player_id = %(player_id)s and model_type = %(type)s
+              and date between %(date_from)s and %(date_to)s
+            order by date
+            """,
+            {
+                "player_id": player_id,
+                "type": model_type,
+                "date_from": date_from,
+                "date_to": date_to,
+            },
         )
 
     def pipeline_run(self) -> Row | None:

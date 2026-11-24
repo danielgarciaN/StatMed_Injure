@@ -29,7 +29,9 @@ def main() -> None:
     fixtures: dict[str, object] = {}
     with tempfile.TemporaryDirectory() as folder:
         run(SAMPLE_DIR, Path(folder))
-        repository = FilesRepository(Path(folder), ROOT / "models" / "results" / "summary.json")
+        repository = FilesRepository(
+            Path(folder), ROOT / "models" / "results" / "injury_summary.json"
+        )
         settings = Settings(data_source="files", api_access_token=None, _env_file=None)
         with TestClient(create_app(settings, repository)) as client:
 
@@ -43,11 +45,13 @@ def main() -> None:
             for team in capture("/teams"):
                 team_id = team["team_id"]
                 capture(f"/teams/{team_id}/dashboard")
-                capture(f"/teams/{team_id}/alerts", "?days=30")
+                for alert in capture(f"/teams/{team_id}/alerts", "?days=30")["alerts"]:
+                    capture(f"/alerts/{alert['alert_id']}")
                 for player in capture(f"/teams/{team_id}/squad")["players"]:
                     player_id = player["player_id"]
                     capture(f"/players/{player_id}")
-                    capture(f"/players/{player_id}/series", "?days=90")
+                    capture(f"/players/{player_id}/series", "?period=3m")
+                    capture(f"/players/{player_id}/prediction")
                     capture(f"/players/{player_id}/timeline", "?days=45")
                     capture(f"/players/{player_id}/injuries")
     target = ROOT / "frontend" / "src" / "mocks" / "fixtures.json"

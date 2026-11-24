@@ -8,7 +8,7 @@ export function PlayerPicker({ players, selected }: { players: PlayerSummary[]; 
   const ordered = [...players].sort((a, b) => a.player_code.localeCompare(b.player_code));
   return (
     <label className="picker">
-      Jugadora
+      Jugador
       <select
         value={selected}
         onChange={(event) =>

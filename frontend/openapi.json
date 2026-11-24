@@ -109,7 +109,7 @@
           "equipos"
         ],
         "summary": "Squad",
-        "description": "¿Qué jugadora necesita revisión?",
+        "description": "¿Qué jugador necesita revisión?",
         "operationId": "squad_api_v1_teams__team_id__squad_get",
         "security": [
           {
@@ -271,13 +271,61 @@
         }
       }
     },
+    "/api/v1/alerts/{alert_id}": {
+      "get": {
+        "tags": [
+          "alertas"
+        ],
+        "summary": "Alert",
+        "description": "Detalle de una alerta: sus señales con valor actual, habitual, cambio y desde cuándo.",
+        "operationId": "alert_api_v1_alerts__alert_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/players/{player_id}": {
       "get": {
         "tags": [
-          "jugadoras"
+          "jugadores"
         ],
         "summary": "Player",
-        "description": "¿Qué le pasa a esta jugadora?",
+        "description": "¿Qué le pasa a este jugador?",
         "operationId": "player_api_v1_players__player_id__get",
         "security": [
           {
@@ -341,7 +389,7 @@
     "/api/v1/players/{player_id}/series": {
       "get": {
         "tags": [
-          "jugadoras"
+          "jugadores"
         ],
         "summary": "Series",
         "description": "Evolución diaria de carga y bienestar con su rango habitual.",
@@ -387,10 +435,34 @@
             "schema": {
               "type": "integer",
               "maximum": 731,
-              "minimum": 14,
+              "minimum": 7,
               "default": 120,
               "title": "Days"
             }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "7d",
+                    "28d",
+                    "3m",
+                    "season"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Periodo: 7d, 28d, 3m o temporada (tiene prioridad sobre days)",
+              "title": "Period"
+            },
+            "description": "Periodo: 7d, 28d, 3m o temporada (tiene prioridad sobre days)"
           }
         ],
         "responses": {
@@ -417,10 +489,241 @@
         }
       }
     },
+    "/api/v1/players/{player_id}/prediction": {
+      "get": {
+        "tags": [
+          "modelo"
+        ],
+        "summary": "Prediction",
+        "description": "Salida de un modelo de ML (lesión o recuperación), separada de la monitorización.",
+        "operationId": "prediction_api_v1_players__player_id__prediction_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "player_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Player Id"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fecha de consulta (ISO). Por defecto, el último día con datos.",
+              "title": "Date"
+            },
+            "description": "Fecha de consulta (ISO). Por defecto, el último día con datos."
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "injury",
+                "recovery"
+              ],
+              "type": "string",
+              "default": "injury",
+              "title": "Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerPrediction"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/players/{player_id}/prediction-history": {
+      "get": {
+        "tags": [
+          "modelo"
+        ],
+        "summary": "Prediction History",
+        "description": "Histórico de predicciones reales (solo modelo aprobado) con los eventos reales.",
+        "operationId": "prediction_history_api_v1_players__player_id__prediction_history_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "player_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Player Id"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fecha de consulta (ISO). Por defecto, el último día con datos.",
+              "title": "Date"
+            },
+            "description": "Fecha de consulta (ISO). Por defecto, el último día con datos."
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 731,
+              "minimum": 7,
+              "default": 120,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "injury",
+                "recovery"
+              ],
+              "type": "string",
+              "default": "injury",
+              "title": "Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionHistory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/players/{player_id}/injuries/{episode_id}/backtest": {
+      "get": {
+        "tags": [
+          "jugadores"
+        ],
+        "summary": "Backtest",
+        "description": "¿Qué veía el sistema en los 7 días previos a una molestia pasada?",
+        "operationId": "backtest_api_v1_players__player_id__injuries__episode_id__backtest_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "player_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Player Id"
+            }
+          },
+          {
+            "name": "episode_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Episode Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Backtest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/players/{player_id}/timeline": {
       "get": {
         "tags": [
-          "jugadoras"
+          "jugadores"
         ],
         "summary": "Timeline",
         "operationId": "timeline_api_v1_players__player_id__timeline_get",
@@ -498,7 +801,7 @@
     "/api/v1/players/{player_id}/injuries": {
       "get": {
         "tags": [
-          "jugadoras"
+          "jugadores"
         ],
         "summary": "Injuries",
         "operationId": "injuries_api_v1_players__player_id__injuries_get",
@@ -684,6 +987,28 @@
             "type": "string",
             "title": "Player Name"
           },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "position_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Label"
+          },
           "date": {
             "type": "string",
             "format": "date",
@@ -697,13 +1022,42 @@
             ],
             "title": "Level"
           },
+          "categories": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "load",
+                "wellness",
+                "complaint",
+                "illness"
+              ]
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "category_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Category Labels"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "reviewed",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
           "title": {
             "type": "string",
             "title": "Title"
-          },
-          "explanation": {
-            "type": "string",
-            "title": "Explanation"
           },
           "context": {
             "type": "string",
@@ -731,16 +1085,22 @@
           "player_id",
           "player_code",
           "player_name",
+          "photo_url",
+          "position_label",
           "date",
           "level",
+          "categories",
+          "category_labels",
+          "status",
+          "status_label",
           "title",
-          "explanation",
           "context",
           "n_signals",
           "signals",
           "rules_version"
         ],
-        "title": "Alert"
+        "title": "Alert",
+        "description": "Salida del motor de alertas: 1 alerta por jugador y día que agrupa N señales."
       },
       "AlertList": {
         "properties": {
@@ -773,6 +1133,145 @@
         ],
         "title": "AlertList"
       },
+      "Backtest": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "title": "Player Id"
+          },
+          "episode_id": {
+            "type": "string",
+            "title": "Episode Id"
+          },
+          "onset_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Onset Date"
+          },
+          "body_areas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Body Areas"
+          },
+          "severity_label": {
+            "type": "string",
+            "title": "Severity Label"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/BacktestDay"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "model_status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "experimental",
+              "rejected",
+              "none"
+            ],
+            "title": "Model Status"
+          },
+          "model_note": {
+            "type": "string",
+            "title": "Model Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "episode_id",
+          "onset_date",
+          "body_areas",
+          "severity_label",
+          "days",
+          "model_status",
+          "model_note"
+        ],
+        "title": "Backtest",
+        "description": "¿Qué veía el sistema antes de una molestia pasada? (7 días previos)."
+      },
+      "BacktestDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "daily_load": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Load"
+          },
+          "readings": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Readings"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "alert_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "attention",
+                  "priority"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Level"
+          },
+          "model_score_percentile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Score Percentile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "daily_load",
+          "readings",
+          "signals",
+          "alert_level",
+          "model_score_percentile"
+        ],
+        "title": "BacktestDay"
+      },
       "Dashboard": {
         "properties": {
           "team": {
@@ -783,8 +1282,20 @@
             "format": "date",
             "title": "Date"
           },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
           "counts": {
             "$ref": "#/components/schemas/DashboardCounts"
+          },
+          "wellness_index": {
+            "$ref": "#/components/schemas/TeamMetric"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelSnapshot"
+          },
+          "recovery": {
+            "$ref": "#/components/schemas/ModelSnapshot"
           },
           "attention_players": {
             "items": {
@@ -819,7 +1330,11 @@
         "required": [
           "team",
           "date",
+          "window",
           "counts",
+          "wellness_index",
+          "model",
+          "recovery",
           "attention_players",
           "recent_alerts",
           "wellness",
@@ -907,6 +1422,124 @@
           "nullable"
         ],
         "title": "DictionaryEntry"
+      },
+      "GpsSummary": {
+        "properties": {
+          "distance_7d_sum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance 7D Sum"
+          },
+          "hsr_7d_sum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hsr 7D Sum"
+          },
+          "sprint_7d_sum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sprint 7D Sum"
+          },
+          "accdec_7d_sum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accdec 7D Sum"
+          },
+          "max_speed_28d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Speed 28D"
+          },
+          "gps_days_7d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Days 7D"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          },
+          "last_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Distance M"
+          },
+          "last_max_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Max Speed Kmh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "distance_7d_sum",
+          "hsr_7d_sum",
+          "sprint_7d_sum",
+          "accdec_7d_sum",
+          "max_speed_28d",
+          "gps_days_7d",
+          "last_date",
+          "last_distance_m",
+          "last_max_speed_kmh"
+        ],
+        "title": "GpsSummary",
+        "description": "Carga externa (GPS) de los últimos días. None si no hay cobertura GPS."
       },
       "HTTPValidationError": {
         "properties": {
@@ -1112,6 +1745,16 @@
               }
             ],
             "title": "Days Since Last Session"
+          },
+          "gps": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GpsSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1326,6 +1969,24 @@
         ],
         "title": "MetricReading",
         "description": "Patrón de métrica: valor actual + referencia habitual + cambio + tendencia."
+      },
+      "MetricRef": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "label"
+        ],
+        "title": "MetricRef"
       },
       "ModelCandidate": {
         "properties": {
@@ -1551,6 +2212,37 @@
             "title": "Factors",
             "default": []
           },
+          "horizons": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Horizons",
+            "default": []
+          },
+          "best_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Model"
+          },
+          "registry_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registry Version"
+          },
           "cautions": {
             "items": {
               "type": "string"
@@ -1579,6 +2271,144 @@
           "conclusion"
         ],
         "title": "ModelInsights"
+      },
+      "ModelSnapshot": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "model_type": {
+            "type": "string",
+            "enum": [
+              "injury",
+              "recovery"
+            ],
+            "title": "Model Type",
+            "default": "injury"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "horizon_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon Days"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "players_scored": {
+            "type": "integer",
+            "title": "Players Scored",
+            "default": 0
+          },
+          "insufficient_data": {
+            "type": "integer",
+            "title": "Insufficient Data",
+            "default": 0
+          },
+          "elevated": {
+            "type": "integer",
+            "title": "Elevated",
+            "default": 0
+          },
+          "moderate": {
+            "type": "integer",
+            "title": "Moderate",
+            "default": 0
+          },
+          "low": {
+            "type": "integer",
+            "title": "Low",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "title": "ModelSnapshot",
+        "description": "Resumen del MODELO para el equipo en la fecha (solo si hay modelo aprobado)."
+      },
+      "MonitoringProfile": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "default",
+              "staff"
+            ],
+            "title": "Source"
+          },
+          "priority_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricRef"
+            },
+            "type": "array",
+            "title": "Priority Metrics"
+          },
+          "reference_window_days": {
+            "type": "integer",
+            "title": "Reference Window Days"
+          },
+          "custom_limits": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Custom Limits"
+          },
+          "tests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tests"
+          },
+          "rtp_phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rtp Phase"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "priority_metrics",
+          "reference_window_days",
+          "custom_limits",
+          "tests",
+          "rtp_phase"
+        ],
+        "title": "MonitoringProfile",
+        "description": "Perfil de seguimiento: qué se destaca y con qué referencia (configurable por jugador)."
       },
       "PlayerInfo": {
         "properties": {
@@ -1616,13 +2446,121 @@
             "type": "integer",
             "title": "Observed Days"
           },
-          "wellness_adherence": {
-            "type": "number",
-            "title": "Wellness Adherence"
-          },
           "past_episodes": {
             "type": "integer",
             "title": "Past Episodes"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "shirt_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shirt Number"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "position_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Label"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "dominant_foot_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dominant Foot Label"
+          },
+          "last_session_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Session Date"
+          },
+          "last_update_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Update Date"
           }
         },
         "type": "object",
@@ -1635,10 +2573,216 @@
           "first_date",
           "last_date",
           "observed_days",
-          "wellness_adherence",
-          "past_episodes"
+          "past_episodes",
+          "photo_url",
+          "shirt_number",
+          "position",
+          "position_label",
+          "age",
+          "height_cm",
+          "weight_kg",
+          "dominant_foot_label",
+          "last_session_date",
+          "last_update_date"
         ],
-        "title": "PlayerInfo"
+        "title": "PlayerInfo",
+        "description": "Ficha del jugador. Los atributos opcionales son None si la fuente no los tiene."
+      },
+      "PlayerPrediction": {
+        "properties": {
+          "model_type": {
+            "type": "string",
+            "enum": [
+              "injury",
+              "recovery"
+            ],
+            "title": "Model Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "experimental",
+              "rejected",
+              "none"
+            ],
+            "title": "Status"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "what_it_does": {
+            "type": "string",
+            "title": "What It Does"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "horizon_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon Days"
+          },
+          "output_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Date"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "moderate",
+                  "elevated",
+                  "insufficient_data"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "level_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level Label"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          },
+          "data_coverage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Coverage"
+          },
+          "data_coverage_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Coverage Label"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionFactor"
+            },
+            "type": "array",
+            "title": "Factors",
+            "default": []
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_type",
+          "status",
+          "available",
+          "status_label",
+          "title",
+          "reason",
+          "what_it_does",
+          "disclaimer"
+        ],
+        "title": "PlayerPrediction",
+        "description": "Salida de un modelo (lesión o recuperación) para un jugador. Separada de la\nmonitorización estadística y entre tipos."
       },
       "PlayerProfile": {
         "properties": {
@@ -1716,6 +2860,19 @@
           },
           "load": {
             "$ref": "#/components/schemas/LoadSummary"
+          },
+          "questionnaire": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Questionnaire"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "monitoring_profile": {
+            "$ref": "#/components/schemas/MonitoringProfile"
           }
         },
         "type": "object",
@@ -1730,7 +2887,9 @@
           "complaint_since",
           "active_alert",
           "wellness",
-          "load"
+          "load",
+          "questionnaire",
+          "monitoring_profile"
         ],
         "title": "PlayerProfile"
       },
@@ -1790,6 +2949,39 @@
           "player_name": {
             "type": "string",
             "title": "Player Name"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "position_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Label"
           },
           "attention_level": {
             "type": "string",
@@ -1886,6 +3078,13 @@
             ],
             "title": "Alert Title"
           },
+          "alert_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alert Categories"
+          },
           "last_report_date": {
             "anyOf": [
               {
@@ -1898,9 +3097,15 @@
             ],
             "title": "Last Report Date"
           },
-          "reports_last_7d": {
-            "type": "integer",
-            "title": "Reports Last 7D"
+          "questionnaire": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Questionnaire"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1908,6 +3113,9 @@
           "player_id",
           "player_code",
           "player_name",
+          "photo_url",
+          "position",
+          "position_label",
           "attention_level",
           "condition",
           "condition_label",
@@ -1922,11 +3130,162 @@
           "wellness_score_usual",
           "active_alerts",
           "alert_title",
+          "alert_categories",
           "last_report_date",
-          "reports_last_7d"
+          "questionnaire"
         ],
         "title": "PlayerSummary",
         "description": "Fila de la plantilla: estado de una jugadora en la fecha consultada."
+      },
+      "PredictionFactor": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "contribution",
+          "direction"
+        ],
+        "title": "PredictionFactor",
+        "description": "Contribución real del modelo a ESTA predicción (SHAP / coeficiente × valor)."
+      },
+      "PredictionHistory": {
+        "properties": {
+          "model_type": {
+            "type": "string",
+            "enum": [
+              "injury",
+              "recovery"
+            ],
+            "title": "Model Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "experimental",
+              "rejected",
+              "none"
+            ],
+            "title": "Status"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "events": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "event_label": {
+            "type": "string",
+            "title": "Event Label"
+          },
+          "method_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_type",
+          "status",
+          "available",
+          "points",
+          "events",
+          "event_label"
+        ],
+        "title": "PredictionHistory",
+        "description": "Histórico de predicciones REALES (solo modelo aprobado) con los eventos reales."
+      },
+      "PredictionPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "score",
+          "percentile",
+          "level"
+        ],
+        "title": "PredictionPoint"
+      },
+      "Questionnaire": {
+        "properties": {
+          "completed": {
+            "type": "integer",
+            "title": "Completed"
+          },
+          "expected": {
+            "type": "integer",
+            "title": "Expected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completed",
+          "expected"
+        ],
+        "title": "Questionnaire",
+        "description": "Registro de cuestionarios: completados / esperados en los últimos 7 días."
       },
       "RangePoint": {
         "properties": {
@@ -2128,6 +3487,39 @@
               }
             ],
             "title": "Alert Level"
+          },
+          "total_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Distance M"
+          },
+          "hsr_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hsr Distance M"
+          },
+          "max_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Speed Kmh"
           }
         },
         "type": "object",
@@ -2249,6 +3641,35 @@
           "explanation": {
             "type": "string",
             "title": "Explanation"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "load",
+              "wellness",
+              "complaint",
+              "illness"
+            ],
+            "title": "Category"
+          },
+          "category_label": {
+            "type": "string",
+            "title": "Category Label"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "up",
+                  "down"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
           }
         },
         "type": "object",
@@ -2264,7 +3685,10 @@
           "delta",
           "streak",
           "since_date",
-          "explanation"
+          "explanation",
+          "category",
+          "category_label",
+          "direction"
         ],
         "title": "Signal"
       },
@@ -2303,6 +3727,17 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "organization": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization"
           },
           "players": {
             "type": "integer",
@@ -2360,7 +3795,7 @@
             ],
             "title": "Team Mean"
           },
-          "team_usual": {
+          "team_mean_7d": {
             "anyOf": [
               {
                 "type": "number"
@@ -2369,15 +3804,22 @@
                 "type": "null"
               }
             ],
-            "title": "Team Usual"
+            "title": "Team Mean 7D"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
           },
           "n_reported": {
             "type": "integer",
             "title": "N Reported"
-          },
-          "below_usual": {
-            "type": "integer",
-            "title": "Below Usual"
           }
         },
         "type": "object",
@@ -2386,11 +3828,12 @@
           "label",
           "scale",
           "team_mean",
-          "team_usual",
-          "n_reported",
-          "below_usual"
+          "team_mean_7d",
+          "delta",
+          "n_reported"
         ],
-        "title": "TeamMetric"
+        "title": "TeamMetric",
+        "description": "Métrica de equipo: media de hoy frente a la media de los 7 días anteriores."
       },
       "TeamTrendPoint": {
         "properties": {
@@ -2576,6 +4019,30 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Window": {
+        "properties": {
+          "alert_active_days": {
+            "type": "integer",
+            "title": "Alert Active Days"
+          },
+          "no_data_days": {
+            "type": "integer",
+            "title": "No Data Days"
+          },
+          "reference_window_days": {
+            "type": "integer",
+            "title": "Reference Window Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert_active_days",
+          "no_data_days",
+          "reference_window_days"
+        ],
+        "title": "Window",
+        "description": "Ventanas de las reglas (para que la UI no escriba números fijos)."
       }
     },
     "securitySchemes": {

@@ -1,0 +1,68 @@
+# Model cards
+
+## 1. Recuperación · `recovery-high_soreness_next_day-xgboost` — **APPROVED** (en producto)
+
+| | |
+|---|---|
+| Tarea | ¿Estará mañana el dolor muscular del jugador por debajo de su rango habitual? (z(t+1) ≤ −1 frente a sus 28 días previos) |
+| Tipo | XGBoost (hiperparámetros elegidos con validación interna cronológica), 49 variables: estado de hoy, contexto de 7 días, comparaciones personales, historial |
+| Datos | 15.142 jugador-días con cuestionario hoy y mañana; 2.342 positivos (15,5 %); 49 jugadores |
+| Rendimiento | PR-AUC 0,386 temporal / 0,399 por jugador frente a 0,273 / 0,278 de la persistencia; IC 95 % de la mejora [+0,08, +0,15] / [+0,10, +0,15]; mejor en los 3 periodos |
+| Puerta v2 | C1–C4 cumplidos → APPROVED |
+| Salida | Score → percentil → Normal / Seguimiento / Atención (top 25 % / top 10 %); "Datos insuficientes" con cobertura baja; factores TreeSHAP por fila |
+| Uso previsto | Anticipar qué jugadores conviene preguntar por su recuperación mañana. No es un diagnóstico ni una probabilidad calibrada |
+| Limitaciones | Requiere el cuestionario de hoy; escalas cortas; una cohorte; autorreporte |
+
+| Histórico (walk-forward) | 17 meses, reentrenamiento mensual: PR-AUC 0,419 frente a 0,287; gana en 17 de 17 meses. Las salidas históricas las genera ese walk-forward |
+| GPS | No mejora de forma demostrable (puerta v2 frente al modelo sin GPS: REJECTED). Disposición + GPS: EXPERIMENTAL |
+
+Los modelos de disposición, fatiga y bienestar también están aprobados y registrados; el
+producto muestra solo dolor muscular para no multiplicar alertas.
+
+## 2. Lesión · `injury7d-regresion_logistica-v3` — **REJECTED**
+
+Iteración 3 con features absolutas + personales y ajuste interno: PR-AUC 0,059 / 0,110
+frente a 0,062 / 0,104 de la regla "molestia reciente"; IC de la mejora incluye el 0. No
+escribe `model_outputs`. Detalle: [injury_forecasting.md](injury_forecasting.md).
+
+## 3. Lesión (iteración 2) · `injury7d-regresion_logistica-20261123`
+
+| | |
+|---|---|
+| Estado | **Registrado, NO aprobado** (no pasa la puerta de calidad): no genera `model_outputs` |
+| Tipo | Regresión logística (`class_weight="balanced"`, C = 0,1), imputación mediana + indicador de nulo + escalado, dentro de un `Pipeline` de scikit-learn |
+| Tarea | Ordenar jugador-días según la probabilidad de que **empiece un episodio de molestias en los 7 días siguientes** |
+| Target | `injury_onset_next_7` (episodio = reportes de dolor separados por ≤ 7 días; solo inicios observados) |
+| Variables | 22: carga interna, bienestar (media 7 d y cambio frente a lo habitual), adherencia e historial de molestias. Lista exacta en `models/metadata/<versión>.json` |
+| Datos de entrenamiento | SoccerMon subjetivo, 2 equipos femeninos noruegos, 06-feb-2020 → 24-dic-2021; 23.572 jugador-días, 210 positivos, 50 jugadores (10 con positivos) |
+| Validación | Temporal con origen móvil (principal) y leave-one-player-out; IC 95 % por bootstrap de jugadores |
+| Rendimiento | PR-AUC 0,065 temporal / 0,128 por jugador (baseline "molestia reciente": 0,062 / 0,104); diferencia no significativa |
+| Umbrales de nivel | Elevado = top 10 % de las puntuaciones de validación; moderado = siguiente 15 % (en los metadatos) |
+| Explicación por predicción | Coeficiente × valor estandarizado de cada variable en esa fila |
+| Artefacto | `models/trained/<versión>.joblib` (fuera de Git; se regenera con `make ml`) |
+
+## Uso previsto
+
+Priorizar a quién revisar, como complemento de la monitorización estadística. **No** es
+un diagnóstico, **no** es una probabilidad calibrada de lesión y **no** sustituye al
+criterio del fisioterapeuta.
+
+## Limitaciones
+
+- Pocos eventos (210 positivos de ~30 inicios) y concentrados en el equipo A.
+- Molestias **autorreportadas**: sin cuestionario no hay etiqueta (sesgo de adherencia).
+- El modelo prioriza a **personas con historial**; casi no anticipa primeras molestias.
+- Una cohorte (fútbol femenino noruego, 2020–2021, COVID-19): no generalizable sin más.
+- Las probabilidades están infladas por `class_weight`: solo se usan para ordenar.
+
+## Consideraciones éticas
+
+Datos anonimizados (CC BY 4.0). El nivel del modelo no debe usarse para decisiones de
+selección o contrato. Un nivel "elevado" significa "conviene revisar", nunca "lesionado".
+
+## Cómo se aprobaría
+
+Si con más datos el IC 95 % de su mejora de PR-AUC frente al mejor baseline queda por
+encima de 0 en las dos validaciones, `train.py` lo registra como `approved: true` y la
+siguiente ejecución del pipeline escribe `model_outputs`. La aplicación lo muestra sin
+cambios de código.

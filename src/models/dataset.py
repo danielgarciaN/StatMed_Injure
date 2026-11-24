@@ -12,16 +12,56 @@ Controles anti-leakage aplicados aquí (cada uno tiene su test en tests/test_lea
    sistema); los primeros 28 días de cada jugadora no entran (sin ventanas completas).
 5. Ninguna columna de la propia lesión (zona, severidad, id de episodio) es feature.
 6. Sin variables de calendario (mes, temporada) que identifiquen el periodo.
+7. Etiqueta observable: solo días dentro del periodo de actividad SUBJETIVA del jugador
+   (primer a último registro de cuestionario/sRPE/molestia). Las molestias solo se
+   registran en el cuestionario: los jugadores con solo GPS, o los días GPS fuera de ese
+   periodo, no pueden tener un positivo y no son negativos válidos.
 """
 
 import numpy as np
 import pandas as pd
 
-HORIZONS = (1, 3, 7)
+HORIZONS = (1, 3, 5, 7, 14)
 PRIMARY_HORIZON = 7
 MIN_HISTORY_DAYS = 28
 
-# Variables de entrada, elegidas a partir del EDA (no "todas las del artículo").
+WELLNESS = [
+    "fatigue",
+    "soreness",
+    "readiness",
+    "sleep_quality",
+    "sleep_duration_h",
+    "stress",
+    "mood",
+]
+# Conjuntos declarados ANTES de los experimentos de la iteración 3.
+# Absolutas: valores tal cual (carga, sesiones, medias de bienestar, adherencia, historial).
+ABSOLUTE_FEATURES = [
+    "daily_load",
+    "load_7d_sum",
+    "ctl_28d",
+    "acwr",
+    "monotony_7d",
+    "sessions_7d",
+    "minutes_7d",
+    "rpe_mean_7d",
+    "days_since_last_session",
+    *[f"{name}_7d_mean" for name in WELLNESS],
+    "wellness_missing_7d",
+    "past_injury_count",
+    "days_since_last_injury",
+    "injury_days_28d",
+]
+# Personales: el jugador frente a sí mismo (hoy y última semana frente a su habitual).
+PERSONAL_FEATURES = [
+    "load_7d_z",
+    *[f"{name}_z" for name in WELLNESS],
+    *[f"{name}_7d_vs_usual" for name in WELLNESS],
+]
+# Conjunto principal de la iteración 3 (hipótesis del proyecto: absolutas + personales).
+FULL_FEATURES = [*ABSOLUTE_FEATURES, *PERSONAL_FEATURES]
+
+# Conjunto de las iteraciones 1-2 (se mantiene para comparar y para el modelo registrado).
 MODEL_FEATURES = [
     # Carga
     "daily_load",
@@ -51,6 +91,17 @@ MODEL_FEATURES = [
     "injury_days_28d",
 ]
 HISTORY_FEATURES = ["past_injury_count", "days_since_last_injury", "injury_days_28d"]
+# Carga externa (GPS). Solo hay datos de junio a diciembre de 2020: se evalúan aparte,
+# en las filas con cobertura GPS, frente al mismo modelo sin ellas.
+GPS_FEATURES = [
+    "distance_7d_sum",
+    "hsr_7d_sum",
+    "sprint_7d_sum",
+    "accdec_7d_sum",
+    "max_speed_28d",
+    "hsr_acwr",
+    "hsr_7d_z",
+]
 WELLNESS_FEATURES = [name for name in MODEL_FEATURES if "_7d_mean" in name or name.endswith("_z")]
 WELLNESS_FEATURES = [name for name in WELLNESS_FEATURES if not name.startswith("load")]
 
@@ -77,6 +128,31 @@ FEATURE_LABELS = {
     "past_injury_count": "Episodios previos",
     "days_since_last_injury": "Días desde la última molestia",
     "injury_days_28d": "Días con molestia en 4 semanas",
+    "distance_7d_sum": "Distancia 7 días (GPS)",
+    "hsr_7d_sum": "Alta velocidad 7 días (GPS)",
+    "sprint_7d_sum": "Sprint 7 días (GPS)",
+    "accdec_7d_sum": "Aceleraciones y deceleraciones 7 días (GPS)",
+    "max_speed_28d": "Velocidad máxima 28 días (GPS)",
+    "hsr_acwr": "Alta velocidad reciente / habitual (GPS)",
+    "hsr_7d_z": "Alta velocidad semanal frente a lo habitual (GPS)",
+    "minutes_7d": "Minutos en 7 días",
+    "rpe_mean_7d": "RPE medio 7 días",
+    "sleep_quality_z": "Calidad del sueño frente a lo habitual",
+    "sleep_duration_h_z": "Horas de sueño frente a lo habitual",
+    "stress_z": "Estrés frente a lo habitual",
+    "mood_z": "Ánimo frente a lo habitual",
+    **{
+        f"{name}_7d_vs_usual": f"{label} (7 días) frente a lo habitual"
+        for name, label in (
+            ("fatigue", "Fatiga"),
+            ("soreness", "Dolor muscular"),
+            ("readiness", "Disposición"),
+            ("sleep_quality", "Calidad del sueño"),
+            ("sleep_duration_h", "Horas de sueño"),
+            ("stress", "Estrés"),
+            ("mood", "Ánimo"),
+        )
+    },
 }
 
 
@@ -99,6 +175,27 @@ def add_targets(player_days: pd.DataFrame, episodes: pd.DataFrame) -> pd.DataFra
     return days.drop(columns="_onset")
 
 
+SUBJECTIVE_FLAGS = [
+    "has_session",
+    "wellness_reported",
+    "injury_reported",
+    "illness_reported",
+    "match_reported",
+]
+
+
+def _subjective_window(days: pd.DataFrame) -> pd.DataFrame:
+    """Marca los días dentro del periodo de actividad subjetiva de cada jugador."""
+    days = days.sort_values(["player_id", "date"]).copy()
+    active = days[[c for c in SUBJECTIVE_FLAGS if c in days]].any(axis=1)
+    dates = days["date"].where(active)
+    first = dates.groupby(days["player_id"]).transform("min")
+    last = dates.groupby(days["player_id"]).transform("max")
+    days["label_observable"] = (days["date"] >= first) & (days["date"] <= last)
+    days["subjective_days"] = (days["date"] - first).dt.days + 1
+    return days
+
+
 def build_model_table(
     player_days: pd.DataFrame,
     features: pd.DataFrame,
@@ -111,10 +208,15 @@ def build_model_table(
     los días t-2..t (lo usa el baseline "regla de monitorización").
     """
     days = add_targets(player_days, episodes)
+    days = _subjective_window(days)
     table = days.merge(
         features.drop(columns=["team_id"]), on=["player_id", "date"], validate="one_to_one"
     )
-    table["at_risk"] = (~table["in_injury_episode"]) & (table["days_observed"] > MIN_HISTORY_DAYS)
+    table["at_risk"] = (
+        (~table["in_injury_episode"])
+        & table["label_observable"]
+        & (table["subjective_days"] > MIN_HISTORY_DAYS)
+    )
     table["signals_3d"] = 0.0
     if signals is not None and len(signals):
         statistical = signals[

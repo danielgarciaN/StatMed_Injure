@@ -53,6 +53,7 @@ con ~30 eventos no hay base estadística y sería copiar el artículo sin poder 
 | Inicios no observados | Episodios en los primeros 14 días de la jugadora no cuentan como positivos; se descartan sus primeros 28 días |
 | Futuro no observado | Filas sin los 7 días siguientes observados se descartan (censura), no se asumen 0 |
 | Variables de calendario | No hay mes, temporada ni fecha entre las variables |
+| Etiqueta no observable | Solo días dentro del periodo de actividad **subjetiva**: sin cuestionario no se puede registrar una molestia (jugadores solo GPS y días GPS fuera de ese periodo quedan fuera) |
 
 ## 4. Variables de entrada (22)
 
@@ -62,130 +63,37 @@ los 7 indicadores y cambio frente a lo habitual de fatiga, dolor muscular y disp
 adherencia (cuestionarios sin responder) e historial (episodios previos, días desde la
 última molestia, días con molestia en 4 semanas). No se usan GPS (no están en esta fase).
 
-## 5. Validación, candidatos y métricas
+## 5. Validación, candidatos, resultados y decisión
 
-**Validación** (sin partición aleatoria):
-- **Temporal, origen móvil**: entrenar hasta jun-2020 / dic-2020 / jun-2021 y evaluar en el
-  semestre siguiente. Es el escenario real de uso.
-- **Leave-one-player-out**: evaluar en una jugadora nunca vista.
-- **IC 95 % por bootstrap de jugadoras** (1.000 remuestreos): las filas de una jugadora no
-  son independientes.
+Las tablas completas y actualizadas (con XGBoost, datos GPS, matriz de confusión,
+análisis de errores y selección multicriterio) están en la
+**[Entrega 03](../entregas/03_machine_learning.md)**, que es la fuente única de
+resultados. Resumen:
 
-**Candidatos** (entre ellos solo cambia el modelo; mismas filas, variables, particiones y métricas):
+- **Validación:** temporal con origen móvil (principal) y leave-one-player-out
+  (generalización); IC 95 % por bootstrap de jugadores; purga de 7 días.
+- **Candidatos:** 4 baselines (prevalencia, molestia reciente, regla de monitorización,
+  ACWR) y 3 modelos (regresión logística, Random Forest, XGBoost).
+- **Resultado (k = 7):** la regresión logística es el mejor modelo (PR-AUC 0,065 temporal /
+  0,128 por jugador) frente al baseline "molestia reciente" (0,062 / 0,104), pero el IC 95 %
+  de la diferencia incluye el 0 en las dos validaciones.
+- **Puerta de calidad:** no superada → el modelo queda **registrado y no aprobado**
+  ([model card](model_card.md)); `model_outputs` está vacía y la aplicación muestra
+  "Predicción del modelo: no disponible".
+- **Carga y bienestar** sin historial de molestias apenas superan la prevalencia; el GPS
+  añade un indicio (por jugador, 0,300 → 0,323) que no se puede confirmar con validación
+  temporal (7 positivos en el periodo con GPS).
 
-| Tipo | Candidato | Qué hace |
-|---|---|---|
-| Baseline | Prevalencia | Misma probabilidad para todas |
-| Baseline | Molestia reciente | Más puntuación cuanto más reciente su última molestia |
-| Baseline | Regla de monitorización | Nº de señales de bienestar/carga del producto en 3 días |
-| Baseline | Carga (ACWR) | Relación carga reciente / habitual |
-| Modelo | Regresión logística | `class_weight="balanced"`, C = 0,1 |
-| Modelo | Random Forest | 300 árboles, hojas ≥ 25 |
-| Modelo | Gradient boosting | `HistGradientBoosting` de scikit-learn (sin dependencias extra; admite nulos) |
+Arquitectura del flujo ML (registro, inferencia, API): [ml_pipeline.md](ml_pipeline.md).
 
-**Métricas**: PR-AUC (principal; su referencia es la prevalencia), ROC-AUC, Brier,
-precisión/recall/F1/lift **revisando el 10 % de jugadora-días con mayor puntuación**, y coste
-(no detectar un inicio = 10 × una revisión innecesaria). No se usa accuracy.
-
-## 6. Resultados fuera de entrenamiento (k = 7)
-
-| Candidato | PR-AUC temporal [IC 95 %] | PR-AUC por jugadora [IC 95 %] | ROC-AUC temporal | Recall al 10 % (temporal) | Diferencia vs mejor baseline, IC 95 % (temporal / por jugadora) |
-|---|---|---|---|---|---|
-| Baseline · prevalencia | 0,009 [0,002–0,022] | 0,005 [0,002–0,011] | 0,59 | 47 % | — |
-| **Baseline · molestia reciente** | **0,062 [0,009–0,156]** | **0,104 [0,040–0,159]** | 0,86 | 53 % | referencia |
-| Baseline · regla de monitorización | 0,007 [0,002–0,013] | 0,009 [0,003–0,017] | 0,48 | 11 % | — |
-| Baseline · carga (ACWR) | 0,006 [0,002–0,011] | 0,009 [0,003–0,022] | 0,49 | 2 % | — |
-| Regresión logística | 0,068 [0,006–0,198] | 0,129 [0,036–0,214] | 0,84 | 55 % | [−0,013, +0,062] / [−0,036, +0,108] |
-| Random Forest | 0,051 [0,007–0,142] | 0,061 [0,023–0,114] | 0,83 | 47 % | [−0,039, +0,050] / [−0,075, +0,005] |
-| Gradient boosting | 0,031 [0,006–0,107] | 0,061 [0,022–0,134] | 0,71 | 37 % | [−0,105, +0,037] / [−0,093, +0,038] |
-
-Lectura:
-
-- "Molestia reciente" multiplica por 7–12 la prevalencia: quien reportó hace poco, repite.
-- La regresión logística queda algo por encima, pero **el intervalo de la diferencia incluye
-  el 0 en las dos validaciones**. No hay evidencia de mejora.
-- Random Forest y boosting no mejoran al baseline (y son menos explicables).
-- La **regla de monitorización y el ACWR no ordenan mejor que el azar** (ROC ≈ 0,5).
-- Con k = 3 ningún modelo supera al baseline (0,024 frente a 0,018–0,019).
-- Brier: los modelos con `class_weight` inflan las probabilidades; otra razón para no
-  enseñar probabilidades.
-
-![Curvas PR temporal](img/pr_curves_rolling_origin.png)
-![Curvas PR por jugadora](img/pr_curves_leave_one_player_out.png)
-
-### Sensibilidad (PR-AUC de la regresión logística)
-
-| Variante | Temporal | Por jugadora |
-|---|---|---|
-| Todas las variables | 0,068 | 0,129 |
-| Bienestar con 1 día de retraso | 0,071 | 0,125 |
-| **Solo historial de molestias (3 variables)** | **0,067** | **0,139** |
-| Sin historial de molestias (carga + bienestar) | 0,022 | 0,042 |
-
-**Carga y bienestar no aportan señal predictiva en estos datos.** Lo único que ordena es
-quién ha reportado antes, que es justo lo que ya hace el baseline. Y no había fuga por el
-momento del cuestionario.
-
-### Análisis de errores (revisando el 10 % con mayor puntuación)
-
-| | Inicios evaluados | Con algún aviso en los 7 días previos | Falsos avisos (días) | % de falsos avisos en solo 3 jugadoras |
-|---|---|---|---|---|
-| Baseline molestia reciente (temporal) | 18 | 10 | 1.990 | 45 % |
-| Regresión logística (temporal) | 18 | 15 | 1.990 | 33 % |
-| Baseline molestia reciente (por jugadora) | 26 | 16 | 2.217 | 38 % |
-| Regresión logística (por jugadora) | 26 | 21 | 2.244 | 38 % |
-
-Para captar 10–15 inicios hay que revisar ~2.000 jugadora-días, y los avisos se concentran
-en las pocas jugadoras que ya habían reportado: el modelo señala **personas**, no **momentos**.
-Los inicios no captados son primeras molestias de jugadoras sin historial.
-
-### Explicabilidad
-
-Se usan los **coeficientes de la regresión logística** (variables estandarizadas) y la
-**importancia por permutación** del Random Forest en el último periodo de test. No se añade
-SHAP: con modelos que no superan al baseline no aporta, y evita una dependencia pesada.
-Los coeficientes mayores son de exposición reciente (llevar días sin sesión baja la
-puntuación), de indicadores de dato ausente y de historial. Entre los de bienestar solo
-destaca la calidad del sueño, y con signo contraintuitivo (mejor sueño → más puntuación):
-indicio de que el modelo capta patrones de quién y cuándo reporta más que fisiología.
-
-## 7. Selección (matriz 1–4 ponderada)
-
-Pesos: rendimiento 40 %, explicabilidad 30 %, coste de predicción 15 %, coste de reentrenamiento 15 %.
-
-| Candidato | Rendimiento | Explicabilidad | Coste predicción | Coste reentreno | **Total** |
-|---|---|---|---|---|---|
-| **Baseline · molestia reciente** | 3 | 4 | 4 | 4 | **3,60** |
-| Regresión logística | 4 | 3 | 4 | 3 | 3,55 |
-| Baseline · regla de monitorización | 2 | 4 | 4 | 4 | 3,20 |
-| Baseline · prevalencia / ACWR | 1 | 4 | 4 | 4 | 2,80 |
-| Random Forest | 3 | 2 | 2 | 2 | 2,40 |
-| Gradient boosting | 2 | 2 | 3 | 2 | 2,15 |
-
-Con resultados estadísticamente indistinguibles, gana el más simple (navaja de Ockham).
-
-## 8. Decisión y uso en el producto
-
-**Puerta de calidad:** un modelo solo sale al producto si el IC 95 % de su diferencia de
-PR-AUC frente al mejor baseline queda por encima de 0 **en las dos validaciones**. Ninguno
-la supera (`shown_in_product = false`).
-
-- El producto **no muestra puntuaciones ni probabilidades de modelo**.
-- La sección *Model insights* enseña este resultado con sus cautelas (lo sirve
-  `/api/v1/model-insights`).
-- Lo aprovechable ya está en la monitorización: el historial reciente de molestias aparece
-  como contexto en las alertas y en la ficha.
-- ¿Suficiente para el MVP? Sí: el MVP es la monitorización explicable; el ML queda como
-  experimento evaluado y documentado.
-
-## 9. Limitaciones
+## 6. Limitaciones
 
 30 inicios en 10 jugadoras; molestias autorreportadas, no diagnósticos; sesgo de adherencia
 (el día del inicio hay cuestionario el 95 % de las veces); una cohorte; sin GPS. El artículo
 de referencia (DeepHit) usa informes de lesión no públicos y variables GPS: **no intentamos
 reproducir sus resultados** y no son comparables.
 
-## 10. Qué haría falta para que un modelo tenga sentido
+## 7. Qué haría falta para que un modelo tenga sentido
 
 Lesiones diagnosticadas con fecha de alta, más eventos (más temporadas/equipos), carga
 externa (GPS agregado por sesión) y adherencia alta y homogénea al cuestionario.

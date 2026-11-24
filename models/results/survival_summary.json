@@ -1,0 +1,292 @@
+{
+  "created_at": "2026-11-23T22:02:24+00:00",
+  "dataset": {
+    "rows": 23872,
+    "events": 210,
+    "censored_before_7": 300,
+    "inputs": 464,
+    "window_days": 21,
+    "players_with_events": 10
+  },
+  "configs": {
+    "paper_256_128_64": {
+      "layers": [
+        256,
+        128,
+        64
+      ],
+      "dropout": 0.2,
+      "alpha": 0.2
+    },
+    "pequena_64_32": {
+      "layers": [
+        64,
+        32
+      ],
+      "dropout": 0.2,
+      "alpha": 0.2
+    },
+    "pequena_64_32_alpha05": {
+      "layers": [
+        64,
+        32
+      ],
+      "dropout": 0.2,
+      "alpha": 0.5
+    }
+  },
+  "chronological": {
+    "paper_256_128_64": {
+      "folds": {
+        "test hasta 2020-12-31": {
+          "test_rows": 6655,
+          "test_events": 70,
+          "censored": 0,
+          "c_index": {
+            "deephit": 0.5886430010070494,
+            "baseline_lesion_reciente": 0.8868768882175226,
+            "regresion_logistica_misma_entrada": 0.6948086606243706
+          },
+          "brier_7d": {
+            "deephit": 0.7384938305298262,
+            "prevalencia": 0.010714804101680813
+          }
+        },
+        "test hasta 2021-06-30": {
+          "test_rows": 7395,
+          "test_events": 28,
+          "censored": 12,
+          "c_index": {
+            "deephit": 0.7215215622457283,
+            "baseline_lesion_reciente": 0.878483523189585,
+            "regresion_logistica_misma_entrada": 0.8499740077750656
+          },
+          "brier_7d": {
+            "deephit": 0.6835589888145965,
+            "prevalencia": 0.003920906967945499
+          }
+        },
+        "test hasta 2021-12-31": {
+          "test_rows": 6873,
+          "test_events": 35,
+          "censored": 288,
+          "c_index": {
+            "deephit": 0.5928772585669781,
+            "baseline_lesion_reciente": 0.7923439252336448,
+            "regresion_logistica_misma_entrada": 0.60561246105919
+          },
+          "brier_7d": {
+            "deephit": 0.7289997684550954,
+            "prevalencia": 0.005313454703004251
+          }
+        }
+      },
+      "c_index_mean": {
+        "deephit": 0.634,
+        "baseline_lesion_reciente": 0.853,
+        "regresion_logistica_misma_entrada": 0.717
+      },
+      "brier_7d_mean": {
+        "deephit": 0.717,
+        "prevalencia": 0.0066
+      }
+    },
+    "pequena_64_32": {
+      "folds": {
+        "test hasta 2020-12-31": {
+          "test_rows": 6655,
+          "test_events": 70,
+          "censored": 0,
+          "c_index": {
+            "deephit": 0.6800629405840887,
+            "baseline_lesion_reciente": 0.8868768882175226,
+            "regresion_logistica_misma_entrada": 0.6948086606243706
+          },
+          "brier_7d": {
+            "deephit": 0.7034607028164966,
+            "prevalencia": 0.010714804101680813
+          }
+        },
+        "test hasta 2021-06-30": {
+          "test_rows": 7395,
+          "test_events": 28,
+          "censored": 12,
+          "c_index": {
+            "deephit": 0.7101527890787451,
+            "baseline_lesion_reciente": 0.878483523189585,
+            "regresion_logistica_misma_entrada": 0.8499740077750656
+          },
+          "brier_7d": {
+            "deephit": 0.7722727271600336,
+            "prevalencia": 0.003920906967945499
+          }
+        },
+        "test hasta 2021-12-31": {
+          "test_rows": 6873,
+          "test_events": 35,
+          "censored": 288,
+          "c_index": {
+            "deephit": 0.5889794392523364,
+            "baseline_lesion_reciente": 0.7923439252336448,
+            "regresion_logistica_misma_entrada": 0.60561246105919
+          },
+          "brier_7d": {
+            "deephit": 0.7593740495731255,
+            "prevalencia": 0.005313454703004251
+          }
+        }
+      },
+      "c_index_mean": {
+        "deephit": 0.66,
+        "baseline_lesion_reciente": 0.853,
+        "regresion_logistica_misma_entrada": 0.717
+      },
+      "brier_7d_mean": {
+        "deephit": 0.745,
+        "prevalencia": 0.0066
+      }
+    },
+    "pequena_64_32_alpha05": {
+      "folds": {
+        "test hasta 2020-12-31": {
+          "test_rows": 6655,
+          "test_events": 70,
+          "censored": 0,
+          "c_index": {
+            "deephit": 0.7652895266868076,
+            "baseline_lesion_reciente": 0.8868768882175226,
+            "regresion_logistica_misma_entrada": 0.6948086606243706
+          },
+          "brier_7d": {
+            "deephit": 0.5817382970678154,
+            "prevalencia": 0.010714804101680813
+          }
+        },
+        "test hasta 2021-06-30": {
+          "test_rows": 7395,
+          "test_events": 28,
+          "censored": 12,
+          "c_index": {
+            "deephit": 0.8112003887532773,
+            "baseline_lesion_reciente": 0.878483523189585,
+            "regresion_logistica_misma_entrada": 0.8499740077750656
+          },
+          "brier_7d": {
+            "deephit": 0.3870925428054491,
+            "prevalencia": 0.003920906967945499
+          }
+        },
+        "test hasta 2021-12-31": {
+          "test_rows": 6873,
+          "test_events": 35,
+          "censored": 288,
+          "c_index": {
+            "deephit": 0.6937819314641744,
+            "baseline_lesion_reciente": 0.7923439252336448,
+            "regresion_logistica_misma_entrada": 0.60561246105919
+          },
+          "brier_7d": {
+            "deephit": 0.6979820333770733,
+            "prevalencia": 0.005313454703004251
+          }
+        }
+      },
+      "c_index_mean": {
+        "deephit": 0.757,
+        "baseline_lesion_reciente": 0.853,
+        "regresion_logistica_misma_entrada": 0.717
+      },
+      "brier_7d_mean": {
+        "deephit": 0.5556,
+        "prevalencia": 0.0066
+      }
+    }
+  },
+  "selected_config": "pequena_64_32_alpha05",
+  "selection_rule": "mejor C-index en el primer periodo (test hasta 2020-12-31); los otros dos no se usan para elegir (el primero queda algo optimista para la configuración elegida)",
+  "player_groups_5fold": {
+    "folds": {
+      "grupo 1": {
+        "test_rows": 4891,
+        "test_events": 49,
+        "censored": 60,
+        "c_index": {
+          "deephit": 0.5551563893693667,
+          "baseline_lesion_reciente": 0.6656441113131581,
+          "regresion_logistica_misma_entrada": 0.5634526396712053
+        },
+        "brier_7d": {
+          "deephit": 0.6368774156613197,
+          "prevalencia": 0.010042708416382018
+        }
+      },
+      "grupo 2": {
+        "test_rows": 3574,
+        "test_events": 77,
+        "censored": 60,
+        "c_index": {
+          "deephit": 0.5635515272709959,
+          "baseline_lesion_reciente": 0.8485021620288011,
+          "regresion_logistica_misma_entrada": 0.567479537555241
+        },
+        "brier_7d": {
+          "deephit": 0.48952641814902553,
+          "prevalencia": 0.021668128502330127
+        }
+      },
+      "grupo 3": {
+        "test_rows": 5006,
+        "test_events": 7,
+        "censored": 60,
+        "c_index": {
+          "deephit": 0.4779063915450428,
+          "baseline_lesion_reciente": 0.43517866129843985,
+          "regresion_logistica_misma_entrada": 0.3574903539674551
+        },
+        "brier_7d": {
+          "deephit": 0.6129451161981572,
+          "prevalencia": 0.0015006075667433451
+        }
+      },
+      "grupo 4": {
+        "test_rows": 5694,
+        "test_events": 14,
+        "censored": 60,
+        "c_index": {
+          "deephit": 0.7759790044821891,
+          "baseline_lesion_reciente": 0.6656493276716207,
+          "regresion_logistica_misma_entrada": 0.5696803491389478
+        },
+        "brier_7d": {
+          "deephit": 0.7336394140888273,
+          "prevalencia": 0.0025475842730106986
+        }
+      },
+      "grupo 5": {
+        "test_rows": 4707,
+        "test_events": 63,
+        "censored": 60,
+        "c_index": {
+          "deephit": 0.6845566609600657,
+          "baseline_lesion_reciente": 0.8959223742652253,
+          "regresion_logistica_misma_entrada": 0.7874750086796203
+        },
+        "brier_7d": {
+          "deephit": 0.7266826618671479,
+          "prevalencia": 0.013407993370786641
+        }
+      }
+    },
+    "c_index_mean": {
+      "deephit": 0.611,
+      "baseline_lesion_reciente": 0.702,
+      "regresion_logistica_misma_entrada": 0.569
+    },
+    "brier_7d_mean": {
+      "deephit": 0.6399,
+      "prevalencia": 0.0098
+    }
+  },
+  "paper_reference_c_index": 0.762,
+  "note": "El C-index no es comparable con PR-AUC. El artículo usó lesiones no públicas."
+}

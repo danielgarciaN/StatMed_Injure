@@ -61,3 +61,13 @@ Las D1–D10 vienen del encargo del proyecto; las siguientes (A…) se toman dur
 
 **A18 · GPS no se integra en la recuperación.** Con los dos zips de 2020 procesados al completo, el GPS no supera la puerta v2 frente al mismo modelo sin GPS (disposición: EXPERIMENTAL). Se reevaluará cuando haya GPS de 2021. En lesión solo se describe (13 inicios con GPS).
 
+**A19 · Escalas verificadas con los datos.** El artículo de SoccerMon no era accesible (Nature con login; sin copia en PMC). La orientación se verificó con correlaciones entre ítems y con la respuesta a partidos y carga: en los siete ítems, más alto = mejor estado. La definición vive en un único módulo (`metric_definitions.py`) y la API, no el frontend, decide mejora o empeoramiento.
+
+**A20 · Sin dato ≠ descanso ≠ carga 0.** Contexto: el Gold rellenaba con 0 los días sin sesión, y 11.024 de 13.720 eran días en los que el equipo entrenó. Decisión: `day_state` en el Gold. La carga es desconocida (nula) salvo en el descanso del equipo; las ventanas exigen cobertura mínima (≥ 4 días para publicar, ≥ 6 para comparar); la referencia usa solo semanas completas y sin molestias. Coste: menos días comparables (53 %). Se acepta porque es el dato real.
+
+**A21 · Resumen del seguimiento determinista.** Frases construidas por atributos (métrica, dirección, magnitud, duración, cobertura), con variantes elegidas por hash estable, sin LLM. Cada frase lleva su procedencia (seguimiento / predicción / contexto) y nunca da órdenes clínicas.
+
+**A22 · Gestión de alertas manual y de solo inserción.** El historial del staff no se edita ni se borra; el estado es el de la última actuación. Está separado del contenido automático y no tiene clave foránea a `alerts`, para sobrevivir a la recarga del pipeline.
+
+**A23 · Histórico alineado t → t+1.** Cada salida guarda `observed_outcome` (el resultado real del día al que se refiere, con el mismo target). El evento se dibuja en el día de la predicción. Antes se comparaba con el dolor del mismo día y con otra definición.
+

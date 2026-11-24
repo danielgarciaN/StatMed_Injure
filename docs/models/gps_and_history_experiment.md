@@ -171,3 +171,37 @@ cortes originales eran todos de 2020.
   - **20 o más:** se repite el experimento de lesión de la iteración 3 (regresión logística
     con variables absolutas, mismas particiones y misma puerta). Se compara el modelo con
     las variables GPS de 7 días frente al mismo modelo sin ellas, en las filas con GPS.
+
+## Reejecución en la iteración 5 (variables de carga corregidas)
+
+En la iteración 5 se corrigió el cálculo de la carga: un día sin dato ya no cuenta como 0, y
+la referencia usa solo semanas completas y sin molestias
+([load-definitions.md](../data/load-definitions.md)). Eso cambia algunas variables de
+entrada (carga del día, sumas de 7 y 28 días, ratio 7:28, z de carga). **No cambia** ni los
+targets ni los cortes ni la puerta. Se repitieron todos los experimentos con el mismo
+código.
+
+| | Iteración 4 | Iteración 5 (carga corregida) |
+|---|---|---|
+| Recuperación · dolor muscular, XGBoost (temp. / jugador) | 0,386 / 0,399 | 0,380 / 0,391 · APPROVED |
+| Histórico walk-forward | 0,419 frente a 0,287 · 17 de 17 meses | **0,416 frente a 0,287** · IC de la mejora [+0,10, +0,16] · **17 de 17 meses** |
+| Lesión (mejor modelo) | 0,059 / 0,110 · REJECTED | 0,054 / 0,126 · REJECTED |
+
+**GPS 2020 frente al modelo sin GPS** (mismas 2.253 filas y cortes de 2020):
+
+| Target | Sin GPS | Con GPS | IC de la mejora (temp. / jugador) | Iteración 4 | Iteración 5 |
+|---|---|---|---|---|---|
+| Dolor muscular | 0,458 / 0,442 | 0,486 / 0,443 | [−0,01, +0,07] / [−0,02, +0,03] | REJECTED | **EXPERIMENTAL** |
+| Disposición | 0,475 / 0,444 | 0,488 / 0,485 | [−0,03, +0,04] / [+0,01, +0,07] | EXPERIMENTAL | EXPERIMENTAL |
+| Fatiga | 0,310 / 0,323 | 0,345 / 0,310 | [−0,01, +0,07] / [−0,04, +0,03] | REJECTED | REJECTED |
+| Bienestar | 0,233 / 0,222 | 0,208 / 0,226 | [−0,06, +0,01] / [−0,03, +0,03] | REJECTED | REJECTED |
+
+**Lectura honesta:**
+- **Dolor muscular:** pasa de REJECTED a EXPERIMENTAL. Con la carga corregida, el modelo
+  con GPS queda por encima en estimación puntual en las dos validaciones, aunque por
+  poco en la validación por jugador (0,443 frente a 0,442).
+- **Significación:** ningún target la alcanza (C1).
+- **Conclusión, igual que antes:** con el subconjunto GPS 2020 **no se demuestra** una
+  mejora consistente. No se puede decir que el GPS "no sirve".
+- **Producto:** sin cambios.
+

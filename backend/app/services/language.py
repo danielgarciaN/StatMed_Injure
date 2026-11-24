@@ -156,9 +156,12 @@ def _base_metric(feature: str) -> tuple[str, str]:
 
 
 def feature_value_text(feature: str, value: float | None, metrics: dict) -> str | None:
-    """Valor de una variable del modelo en lenguaje de staff ("RPE hoy 8 / 10")."""
+    """Valor de una variable del modelo en lenguaje de staff ("RPE hoy 8 / 10").
+
+    Sin valor (p. ej. sin sesión registrada): "Sin dato". El modelo también usa la
+    ausencia de dato, por eso el factor puede aparecer igualmente."""
     if value is None:
-        return None
+        return "Sin dato"
     base, suffix = _base_metric(feature)
     definition = metrics.get(base)
     if definition and suffix in ("_z_today", "_z", "_7d_vs_usual"):
@@ -198,10 +201,14 @@ def percentile_text(percentile: int | None) -> str | None:
     if percentile is None:
         return None
     top = 100 - percentile
-    if percentile >= 50:
-        lead = f"Esta estimación está entre el {max(top, 1)} % de puntuaciones más altas"
+    if percentile >= 75:
+        lead = (
+            f"Esta estimación está entre el {max(top, 1)} % de puntuaciones más altas "
+            "generadas durante la validación."
+        )
     else:
-        lead = f"Esta estimación está en el {percentile} % de puntuaciones más bajas"
-    return (
-        f"{lead} generadas durante la validación. No significa un {percentile} % de probabilidad."
-    )
+        lead = (
+            f"{percentile} de cada 100 estimaciones de la validación fueron iguales o más "
+            "bajas que esta."
+        )
+    return f"{lead} No significa un {percentile} % de probabilidad."

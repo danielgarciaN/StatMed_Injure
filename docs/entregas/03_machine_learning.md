@@ -338,6 +338,23 @@ jugador-días con GPS, de junio a diciembre de 2020.
   gana en **17 de 17 meses**. Este histórico sustituye al calculado con el modelo final,
   que era optimista.
 
+### Iteración 5: carga corregida y presentación
+
+- **Variables:** se corrigió el cálculo de la carga (un día sin dato ya no es 0; la
+  referencia usa solo semanas completas y sin molestias) y se repitieron todos los
+  experimentos con el mismo protocolo.
+- **Recuperación:** 0,380 / 0,391, APPROVED. Walk-forward **0,416 frente a 0,287, 17 de
+  17 meses**.
+- **Lesión:** REJECTED.
+- **GPS 2020:** dolor muscular y disposición quedan EXPERIMENTAL; fatiga y bienestar,
+  REJECTED. Ver [gps_and_history_experiment.md](../models/gps_and_history_experiment.md).
+- **Producto:**
+  - nueva página **Predicciones**;
+  - el percentil se explica sin presentarlo como probabilidad;
+  - los factores llevan su valor real;
+  - el histórico compara la predicción de t con el resultado real de t+1
+    ([prediction-definitions.md](../models/prediction-definitions.md)).
+
 ## 5. Decisión y uso en el producto
 
 **Puerta de calidad v2**, prerregistrada (commit `d70ba73`, anterior a los resultados):

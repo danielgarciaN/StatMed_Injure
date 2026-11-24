@@ -86,6 +86,13 @@ baja: "Datos insuficientes", sin nivel), factores SHAP del día y el histórico 
 predicción de 90 días con los días reales por debajo de lo habitual. Dashboard: recuento de
 jugadores en Atención / Seguimiento mañana. **No es un diagnóstico.**
 
+## Iteración 5: variables de carga corregidas
+
+Tras corregir la carga (sin dato ≠ 0), el modelo de producto queda en **0,380 / 0,391**
+(antes 0,386 / 0,399) frente a 0,273 / 0,278 de la persistencia, con un IC de la mejora
+de [+0,08, +0,14]. Sigue APPROVED y los cuatro targets siguen aprobados. Histórico
+walk-forward: **0,416 frente a 0,287**, 17 de 17 meses.
+
 ## Histórico honesto (walk-forward, iteración 4)
 
 El histórico que ve el staff ya no lo calcula el modelo final, sino un modelo reentrenado

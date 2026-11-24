@@ -201,7 +201,15 @@ def gps_note(block: dict | None) -> str | None:
     if not block or not block.get("targets"):
         return None
     readiness = block["targets"].get("low_readiness_next_day") or {}
-    experimental = any(v["status"] == "experimental" for v in block["targets"].values())
+    names = {
+        "high_soreness_next_day": "dolor muscular",
+        "low_readiness_next_day": "disposición",
+        "high_fatigue_next_day": "fatiga",
+        "wellness_drop_next_day": "bienestar",
+    }
+    experimental = [
+        names.get(t, t) for t, v in block["targets"].items() if v["status"] == "experimental"
+    ]
     approved = [t for t, v in block["targets"].items() if v["status"] == "approved"]
     period = readiness.get("date_range") or ["?", "?"]
     text = (
@@ -213,7 +221,12 @@ def gps_note(block: dict | None) -> str | None:
     return (
         text
         + "no se demuestra una mejora consistente al añadir carga externa. "
-        + ("Disposición + GPS queda como experimental. " if experimental else "")
+        + (
+            f"Con GPS quedan como experimentales (mejor en estimación puntual, sin "
+            f"significación): {', '.join(experimental)}. "
+            if experimental
+            else ""
+        )
         + "No significa que el GPS no sirva: hace falta más periodo para comprobarlo."
     )
 

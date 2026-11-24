@@ -143,3 +143,31 @@ la monitorización, **no una evidencia**. No se ha entrenado ningún modelo.
   - De enero a julio de 2020 no hay histórico.
   - El gráfico del perfil explica el método y la cifra real de acierto. El texto de la
     API cambia solo si un día el modelo dejara de ganar.
+
+## Adenda prerregistrada · GPS 2021 (antes de descargar los datos)
+
+Escrita el 24-nov-2026 **antes** de disponer de `objective-TeamA-2021.zip` y
+`objective-TeamB-2021.zip`, y guardada en un commit propio. Se mantiene el diseño del
+experimento 1 (mismos targets, variables, modelo, `fit_tuned`, métricas y puerta v2 sin
+cambios, con el modelo SIN GPS como referencia). Solo se amplía el periodo, porque los
+cortes originales eran todos de 2020.
+
+- **Filas:** filas de recuperación con `has_gps(t)`, en 2020 y 2021.
+- **Validación temporal:** 3 cortes, para que C2 ("mejor en ≥ 2 de 3 periodos") conserve su
+  significado. Purga de 1 día:
+  - train ≤ 30-sep-2020 → test 1-oct a 31-dic-2020;
+  - train ≤ 31-dic-2020 → test 1-ene a 30-jun-2021;
+  - train ≤ 30-jun-2021 → test 1-jul a 31-dic-2021.
+
+  Además, validación por jugador (LOPO) con todas las filas GPS.
+- **Pregunta principal: disposición + GPS.** Se informa de la diferencia de PR-AUC y de su
+  IC 95 % en cada validación y en cada corte. El estado lo decide la misma puerta: no
+  hay umbral especial para este target.
+- **Compatibilidad 2020/2021:** antes de unir los datos se comprueban columnas, unidades,
+  frecuencia de muestreo, IDs de jugador y fechas. Si algo no coincide, se documenta y no
+  se une hasta resolverlo.
+- **Lesión + GPS:** se vuelven a contar los inicios observados con GPS la víspera.
+  - **Menos de 20:** solo descripción (igual que en 2020).
+  - **20 o más:** se repite el experimento de lesión de la iteración 3 (regresión logística
+    con variables absolutas, mismas particiones y misma puerta). Se compara el modelo con
+    las variables GPS de 7 días frente al mismo modelo sin ellas, en las filas con GPS.

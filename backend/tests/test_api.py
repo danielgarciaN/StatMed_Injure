@@ -200,3 +200,13 @@ def test_backtest_shows_the_week_before_an_onset(client, team):
             assert all(day["date"] < body["onset_date"] for day in body["days"])
             assert client.get(url.replace(episode["episode_id"], "nada")).status_code == 404
             return
+
+
+def test_history_note_is_honest_when_model_loses():
+    from app.services.monitoring import MonitoringService
+
+    worse = {"history": {"first_month": "2020-09", "pr_auc": 0.25, "baseline_pr_auc": 0.3}}
+    better = {"history": {"first_month": "2020-09", "pr_auc": 0.4, "baseline_pr_auc": 0.3}}
+    assert "NO ordena mejor" in MonitoringService._history_note(worse)
+    assert "ordena mejor" in MonitoringService._history_note(better)
+    assert MonitoringService._history_note({}) is None

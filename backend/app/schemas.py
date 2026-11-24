@@ -425,6 +425,7 @@ class PredictionHistory(BaseModel):
     points: list[PredictionPoint]
     events: list[date]
     event_label: str
+    method_note: str | None = None
 
 
 class BacktestDay(BaseModel):

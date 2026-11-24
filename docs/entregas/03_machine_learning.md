@@ -314,6 +314,30 @@ la prevalencia. Aquí las features personales **sí** son decisivas (dolor muscu
 solo absolutas frente a 0,386). Se elige **XGBoost** por tener SHAP exacto por fila,
 decisión tomada tras ver los resultados y por explicabilidad, no por rendimiento.
 
+### Iteración 4: GPS completo e histórico walk-forward
+
+Diseño prerregistrado ([gps_and_history_experiment.md](../models/gps_and_history_experiment.md),
+commit `d59e996`). Los dos zips de 2020 ya estaban procesados al completo: 4.151
+jugador-días con GPS, de junio a diciembre de 2020.
+
+- **GPS en la recuperación:** se comparó el mismo XGBoost con y sin 15 variables GPS (carga
+  del día y de 7 días) en los 2.253 días con GPS, con cortes temporales dentro de 2020 y
+  por jugador. **No mejora de forma demostrable:**
+  - **dolor muscular:** 0,478 frente a 0,466 en temporal y 0,442 frente a 0,449 por
+    jugador → REJECTED;
+  - **disposición:** 0,505 frente a 0,453, con un IC temporal que roza el 0 → EXPERIMENTAL;
+  - **fatiga y bienestar:** REJECTED.
+
+  Dentro de esa ventana, el modelo sin GPS sigue muy por encima de la persistencia
+  (0,466 frente a 0,314): una confirmación independiente del modelo de producto.
+- **Lesión + GPS:** 13 inicios con GPS la víspera, así que solo se describen. Su carga de
+  7 días estaba por encima de su mediana personal (percentil mediano 62–85, con sprint
+  como el más alto). Es una pista, no una evidencia.
+- **Histórico honesto:** hay 17 modelos mensuales entrenados solo con el pasado. La PR-AUC
+  es de **0,419 frente a 0,287** de la persistencia (IC de la mejora [+0,10, +0,16]), y
+  gana en **17 de 17 meses**. Este histórico sustituye al calculado con el modelo final,
+  que era optimista.
+
 ## 5. Decisión y uso en el producto
 
 **Puerta de calidad v2**, prerregistrada (commit `d70ba73`, anterior a los resultados):
@@ -351,7 +375,7 @@ escriben filas.
 **La configuración del staff no toca los modelos:** los perfiles de seguimiento cambian lo
 que destaca la monitorización, nunca las variables ni los umbrales de un modelo registrado.
 
-**Recomendación:** la mejor funcionalidad de ML real hoy es la **recuperación prevista**.
+**Recomendación:** la mejor funcionalidad de ML real hoy es la **recuperación prevista** (confirmada mes a mes en el histórico walk-forward).
 Tiene datos suficientes, mejora con claridad a reglas razonables y responde una pregunta
 diaria del staff. La predicción de lesión necesita más eventos (lesiones diagnosticadas,
 más temporadas, GPS de 2021) antes de volver a evaluarse.

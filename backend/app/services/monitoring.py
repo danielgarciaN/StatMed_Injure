@@ -966,6 +966,21 @@ class MonitoringService:
             ],
             events=events,
             event_label=vocabulary.HISTORY_EVENT_LABELS[model_type],
+            method_note=self._history_note(status),
+        )
+
+    @staticmethod
+    def _history_note(status: dict) -> str | None:
+        history = status.get("history")
+        if not history:
+            return None
+        better = history["pr_auc"] > history["baseline_pr_auc"]
+        comparison = vocabulary.HISTORY_COMPARISON[better].format(
+            pr_auc=f"{history['pr_auc']:.2f}".replace(".", ","),
+            baseline=f"{history['baseline_pr_auc']:.2f}".replace(".", ","),
+        )
+        return vocabulary.HISTORY_METHOD_NOTE.format(
+            first_month=history["first_month"], comparison=comparison
         )
 
     def backtest(self, player_id: str, episode_id: str) -> schemas.Backtest:

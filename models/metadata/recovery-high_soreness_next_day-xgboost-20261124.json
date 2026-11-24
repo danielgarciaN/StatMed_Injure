@@ -249,5 +249,14 @@
     0.959017299413681,
     0.9801287055015564
   ],
-  "artifact": "models/trained/recovery-high_soreness_next_day-xgboost-20261124.joblib"
+  "artifact": "models/trained/recovery-high_soreness_next_day-xgboost-20261124.joblib",
+  "walk_forward_outputs": "models/results/recovery_walk_forward_outputs.parquet",
+  "walk_forward": {
+    "rule": "Reentrenamiento mensual con filas de fecha <= inicio del mes - 2 días",
+    "min_train_rows": 2000,
+    "first_month": "2020-08",
+    "pr_auc": 0.419,
+    "baseline_pr_auc": 0.2871,
+    "thresholds_note": "Umbrales de nivel del modelo registrado (único elemento con todo el periodo)."
+  }
 }

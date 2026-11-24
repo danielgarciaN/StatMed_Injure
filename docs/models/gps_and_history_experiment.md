@@ -73,4 +73,73 @@ previos a cada inicio observado, comparada con la distribución habitual del pro
 
 ## Resultados
 
-*(Pendiente: se completa tras la ejecución.)*
+Ejecución del 24-nov-2026 · código: [`src/models/gps_history_experiment.py`](../../src/models/gps_history_experiment.py)
+· resultados: `models/results/gps_history_summary.json`.
+
+### 1 · GPS en la recuperación → **no aporta de forma demostrable**
+
+PR-AUC en validación temporal dentro de la ventana GPS / por jugador. Son las mismas
+2.253 filas en los cuatro targets, con 33 jugadores.
+
+| Target | Persistencia | XGBoost sin GPS | XGBoost con GPS | IC 95 % de la mejora del GPS (temp. / jugador) | Puerta v2 |
+|---|---|---|---|---|---|
+| Dolor muscular | 0,314 / 0,321 | 0,466 / 0,449 | 0,478 / 0,442 | [−0,02, +0,05] / [−0,03, +0,02] | REJECTED |
+| Disposición | 0,140 / 0,145 | 0,453 / 0,442 | **0,505 / 0,497** | [−0,003, +0,10] / [+0,01, +0,09] | **EXPERIMENTAL** |
+| Fatiga | 0,170 / 0,176 | 0,333 / 0,312 | 0,359 / 0,312 | [−0,02, +0,06] / [−0,04, +0,05] | REJECTED |
+| Bienestar | 0,164 / 0,185 | 0,231 / 0,209 | 0,225 / 0,213 | [−0,03, +0,02] / [−0,02, +0,03] | REJECTED |
+
+- **Disposición** es el único caso prometedor:
+  - el GPS mejora en los 3 periodos y en la validación por jugador;
+  - el IC temporal roza el 0 (−0,003), así que no cumple C1.
+  - Queda EXPERIMENTAL y se revisará cuando haya GPS de 2021.
+- **Peso del GPS en el modelo de dolor muscular:** el 21 % de la importancia SHAP total.
+  Las variables GPS que más pesan son los minutos activos, la distancia y la distancia
+  por minuto del día. Eso coincide en buena parte con lo que ya recoge la carga
+  subjetiva (RPE × minutos).
+- **Lectura importante:** dentro de la ventana GPS, el modelo de recuperación **sin GPS**
+  sigue muy por encima de la persistencia (dolor muscular 0,466 frente a 0,314). Con esto,
+  el modelo de producto queda confirmado en otro periodo y otra partición.
+- **Decisión:** el producto no cambia (regla prerregistrada).
+
+### 2 · Carga GPS antes de una lesión (descriptivo)
+
+En la ventana GPS hay 14 inicios observados, 13 de ellos con GPS la víspera. Para cada
+uno se calculó el percentil de su carga de los 7 días previos frente a todos sus días con
+GPS:
+
+| Carga de 7 días | Mediana del percentil personal |
+|---|---|
+| Alta velocidad | 62,5 |
+| Distancia | 66,7 |
+| Aceleraciones y deceleraciones | 67,2 |
+| Sprint | 85,2 |
+
+Si la carga no tuviera ninguna relación con el inicio, cabría esperar alrededor de 50. La
+carga previa tiende a estar algo por encima de lo habitual del jugador, sobre todo en
+sprint. Son 13 casos, sin contraste estadístico (regla prerregistrada): es una pista para
+la monitorización, **no una evidencia**. No se ha entrenado ningún modelo.
+
+### 3 · Histórico walk-forward → **el modelo aguanta mes a mes**
+
+- **Modelos:** 17 modelos mensuales, de agosto de 2020 a diciembre de 2021. Agosto de 2020
+  es el primer mes con ≥ 2.000 filas de entrenamiento.
+- **Evaluación:** 10.897 jugador-días con etiqueta, 1.646 positivos, 49 jugadores.
+
+| | Persistencia | Walk-forward (XGBoost) |
+|---|---|---|
+| PR-AUC | 0,287 | **0,419** (IC 95 % de la mejora [+0,10, +0,16]) |
+| ROC-AUC | 0,617 | 0,805 |
+| Recall al 10 % | 0,29 | 0,32 |
+| Revisiones por acierto (top 10 %) | 2,32 | 2,05 |
+| Meses en los que gana | — | **17 de 17** |
+
+- **Coherencia:** estas cifras coinciden con la validación de la iteración 3 (0,386 /
+  0,399). El modelo no se degrada al usarlo como en la realidad, reentrenando con lo que
+  se conoce en cada momento.
+- **Producto:**
+  - `model_outputs` de recuperación = 13.556 salidas walk-forward, en lugar de las 17.008
+    "in-sample" de antes. Cada una lleva el modelo mensual que la generó en
+    `model_version` (`…-wf-AAAA-MM`).
+  - De enero a julio de 2020 no hay histórico.
+  - El gráfico del perfil explica el método y la cifra real de acierto. El texto de la
+    API cambia solo si un día el modelo dejara de ganar.

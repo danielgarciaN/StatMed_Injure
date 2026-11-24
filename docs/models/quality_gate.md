@@ -46,4 +46,4 @@ puntual (temporal y LOPO) ∧ C3 ∧ C4 · **REJECTED** = el resto.
 | Lesión · regresión logística / Random Forest / XGBoost | REJECTED (C1 no se cumple) |
 | Recuperación · dolor muscular, disposición, fatiga, bienestar (RF y XGBoost) | APPROVED |
 | Recuperación · regresión logística | approved (disposición, bienestar), experimental (fatiga), rejected (dolor muscular) |
-
+| Recuperación + GPS frente a recuperación sin GPS (iteración 4) | REJECTED (dolor muscular, fatiga, bienestar), EXPERIMENTAL (disposición) |

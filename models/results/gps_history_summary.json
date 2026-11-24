@@ -1,0 +1,1428 @@
+{
+  "created_at": "2026-11-24T09:57:28+00:00",
+  "injury_gps_description": {
+    "rule": "Menos de 20 inicios en la ventana GPS: solo descripción, sin modelo ni contraste.",
+    "observed_onsets_in_window": 14,
+    "onsets_with_gps_day_before": 13,
+    "median_personal_percentile_day_before": {
+      "hsr_7d_sum": 62.5,
+      "distance_7d_sum": 66.7,
+      "accdec_7d_sum": 67.2,
+      "sprint_7d_sum": 85.2
+    },
+    "onsets": [
+      {
+        "episode_id": "A05-E04",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 87.2,
+        "distance_7d_sum_personal_percentile": 89.7,
+        "accdec_7d_sum_personal_percentile": 94.9,
+        "sprint_7d_sum_personal_percentile": 84.6
+      },
+      {
+        "episode_id": "A05-E05",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 53.8,
+        "distance_7d_sum_personal_percentile": 53.8,
+        "accdec_7d_sum_personal_percentile": 53.8,
+        "sprint_7d_sum_personal_percentile": 53.8
+      },
+      {
+        "episode_id": "A05-E06",
+        "gps_before_onset": false
+      },
+      {
+        "episode_id": "A06-E02",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 91.2,
+        "distance_7d_sum_personal_percentile": 75.9,
+        "accdec_7d_sum_personal_percentile": 71.3,
+        "sprint_7d_sum_personal_percentile": 92.1
+      },
+      {
+        "episode_id": "A06-E03",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 66.7,
+        "distance_7d_sum_personal_percentile": 63.0,
+        "accdec_7d_sum_personal_percentile": 63.0,
+        "sprint_7d_sum_personal_percentile": 85.2
+      },
+      {
+        "episode_id": "A06-E04",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 79.6,
+        "distance_7d_sum_personal_percentile": 69.9,
+        "accdec_7d_sum_personal_percentile": 63.9,
+        "sprint_7d_sum_personal_percentile": 85.2
+      },
+      {
+        "episode_id": "A06-E05",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 46.3,
+        "distance_7d_sum_personal_percentile": 17.1,
+        "accdec_7d_sum_personal_percentile": 17.6,
+        "sprint_7d_sum_personal_percentile": 85.2
+      },
+      {
+        "episode_id": "A06-E06",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 41.7,
+        "distance_7d_sum_personal_percentile": 25.0,
+        "accdec_7d_sum_personal_percentile": 30.1,
+        "sprint_7d_sum_personal_percentile": 85.2
+      },
+      {
+        "episode_id": "A06-E07",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 51.9,
+        "distance_7d_sum_personal_percentile": 99.5,
+        "accdec_7d_sum_personal_percentile": 99.5,
+        "sprint_7d_sum_personal_percentile": 85.2
+      },
+      {
+        "episode_id": "A07-E03",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 18.4,
+        "distance_7d_sum_personal_percentile": 15.1,
+        "accdec_7d_sum_personal_percentile": 15.1,
+        "sprint_7d_sum_personal_percentile": 49.1
+      },
+      {
+        "episode_id": "A09-E01",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 58.7,
+        "distance_7d_sum_personal_percentile": 62.0,
+        "accdec_7d_sum_personal_percentile": 67.3,
+        "sprint_7d_sum_personal_percentile": 49.0
+      },
+      {
+        "episode_id": "A09-E02",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 62.5,
+        "distance_7d_sum_personal_percentile": 73.6,
+        "accdec_7d_sum_personal_percentile": 86.1,
+        "sprint_7d_sum_personal_percentile": 45.7
+      },
+      {
+        "episode_id": "A10-E03",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 92.6,
+        "distance_7d_sum_personal_percentile": 100.0,
+        "accdec_7d_sum_personal_percentile": 99.5,
+        "sprint_7d_sum_personal_percentile": 90.3
+      },
+      {
+        "episode_id": "A16-E01",
+        "gps_before_onset": true,
+        "hsr_7d_sum_personal_percentile": 71.3,
+        "distance_7d_sum_personal_percentile": 66.7,
+        "accdec_7d_sum_personal_percentile": 67.2,
+        "sprint_7d_sum_personal_percentile": 54.0
+      }
+    ]
+  },
+  "walk_forward": {
+    "months": [
+      {
+        "month": "2020-01",
+        "train_rows": 0,
+        "scored": 0
+      },
+      {
+        "month": "2020-02",
+        "train_rows": 0,
+        "scored": 0
+      },
+      {
+        "month": "2020-03",
+        "train_rows": 125,
+        "scored": 0
+      },
+      {
+        "month": "2020-04",
+        "train_rows": 378,
+        "scored": 0
+      },
+      {
+        "month": "2020-05",
+        "train_rows": 777,
+        "scored": 0
+      },
+      {
+        "month": "2020-06",
+        "train_rows": 1332,
+        "scored": 0
+      },
+      {
+        "month": "2020-07",
+        "train_rows": 1963,
+        "scored": 0
+      },
+      {
+        "month": "2020-08",
+        "train_rows": 2597,
+        "train_until": "2020-07-30",
+        "scored": 850,
+        "params": {
+          "max_depth": 3,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2020-09",
+        "train_rows": 3384,
+        "train_until": "2020-08-30",
+        "scored": 825,
+        "params": {
+          "max_depth": 3,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2020-10",
+        "train_rows": 4164,
+        "train_until": "2020-09-29",
+        "scored": 823,
+        "params": {
+          "max_depth": 4,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2020-11",
+        "train_rows": 4982,
+        "train_until": "2020-10-30",
+        "scored": 741,
+        "params": {
+          "max_depth": 2,
+          "learning_rate": 0.05
+        }
+      },
+      {
+        "month": "2020-12",
+        "train_rows": 5705,
+        "train_until": "2020-11-29",
+        "scored": 394,
+        "params": {
+          "max_depth": 3,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-01",
+        "train_rows": 6089,
+        "train_until": "2020-12-30",
+        "scored": 771,
+        "params": {
+          "max_depth": 3,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-02",
+        "train_rows": 6596,
+        "train_until": "2021-01-30",
+        "scored": 861,
+        "params": {
+          "max_depth": 3,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-03",
+        "train_rows": 7419,
+        "train_until": "2021-02-27",
+        "scored": 1001,
+        "params": {
+          "max_depth": 4,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-04",
+        "train_rows": 8381,
+        "train_until": "2021-03-30",
+        "scored": 774,
+        "params": {
+          "max_depth": 3,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-05",
+        "train_rows": 9121,
+        "train_until": "2021-04-29",
+        "scored": 865,
+        "params": {
+          "max_depth": 4,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-06",
+        "train_rows": 9956,
+        "train_until": "2021-05-30",
+        "scored": 817,
+        "params": {
+          "max_depth": 3,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-07",
+        "train_rows": 10694,
+        "train_until": "2021-06-29",
+        "scored": 781,
+        "params": {
+          "max_depth": 4,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-08",
+        "train_rows": 11401,
+        "train_until": "2021-07-30",
+        "scored": 1098,
+        "params": {
+          "max_depth": 4,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-09",
+        "train_rows": 12325,
+        "train_until": "2021-08-30",
+        "scored": 1019,
+        "params": {
+          "max_depth": 3,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-10",
+        "train_rows": 13287,
+        "train_until": "2021-09-29",
+        "scored": 972,
+        "params": {
+          "max_depth": 4,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-11",
+        "train_rows": 14231,
+        "train_until": "2021-10-30",
+        "scored": 579,
+        "params": {
+          "max_depth": 4,
+          "learning_rate": 0.03
+        }
+      },
+      {
+        "month": "2021-12",
+        "train_rows": 14794,
+        "train_until": "2021-11-29",
+        "scored": 385,
+        "params": {
+          "max_depth": 4,
+          "learning_rate": 0.03
+        }
+      }
+    ],
+    "evaluation": {
+      "rows": 10897,
+      "positives": 1646,
+      "players": 49,
+      "date_range": [
+        "2020-08-01",
+        "2021-12-30"
+      ],
+      "metrics": {
+        "baseline_persistencia": {
+          "n": 10897,
+          "positives": 1646,
+          "pr_auc": 0.28714871100549555,
+          "roc_auc": 0.6167723748100924,
+          "precision_at_5": 0.3963302752293578,
+          "recall_at_5": 0.13122721749696234,
+          "reviews_per_hit_at_5": 2.5231481481481484,
+          "precision_at_10": 0.43119266055045874,
+          "recall_at_10": 0.28554070473876064,
+          "reviews_per_hit_at_10": 2.3191489361702127
+        },
+        "walk_forward": {
+          "n": 10897,
+          "positives": 1646,
+          "pr_auc": 0.4189840196808342,
+          "roc_auc": 0.8053855266114872,
+          "precision_at_5": 0.5192660550458715,
+          "recall_at_5": 0.17193195625759417,
+          "reviews_per_hit_at_5": 1.9257950530035335,
+          "precision_at_10": 0.48807339449541287,
+          "recall_at_10": 0.32320777642770354,
+          "reviews_per_hit_at_10": 2.0488721804511276
+        }
+      },
+      "bootstrap": {
+        "baseline_persistencia": {
+          "pr_auc_ci95": [
+            0.25096736634287703,
+            0.329109817658274
+          ],
+          "diff_vs_reference_ci95": [
+            0.0,
+            0.0
+          ],
+          "share_boot_better_than_reference": 0.0
+        },
+        "walk_forward": {
+          "pr_auc_ci95": [
+            0.37430165644898183,
+            0.4653529412336205
+          ],
+          "diff_vs_reference_ci95": [
+            0.09897382363859081,
+            0.16192482267730618
+          ],
+          "share_boot_better_than_reference": 1.0
+        }
+      },
+      "monthly": [
+        {
+          "month": "2020-08",
+          "rows": 733,
+          "positives": 106,
+          "baseline_persistencia": 0.2992,
+          "walk_forward": 0.4184
+        },
+        {
+          "month": "2020-09",
+          "rows": 695,
+          "positives": 90,
+          "baseline_persistencia": 0.2414,
+          "walk_forward": 0.4252
+        },
+        {
+          "month": "2020-10",
+          "rows": 700,
+          "positives": 114,
+          "baseline_persistencia": 0.3585,
+          "walk_forward": 0.4528
+        },
+        {
+          "month": "2020-11",
+          "rows": 604,
+          "positives": 110,
+          "baseline_persistencia": 0.444,
+          "walk_forward": 0.5931
+        },
+        {
+          "month": "2020-12",
+          "rows": 299,
+          "positives": 53,
+          "baseline_persistencia": 0.4518,
+          "walk_forward": 0.5246
+        },
+        {
+          "month": "2021-01",
+          "rows": 491,
+          "positives": 78,
+          "baseline_persistencia": 0.3141,
+          "walk_forward": 0.4534
+        },
+        {
+          "month": "2021-02",
+          "rows": 721,
+          "positives": 110,
+          "baseline_persistencia": 0.3045,
+          "walk_forward": 0.4087
+        },
+        {
+          "month": "2021-03",
+          "rows": 814,
+          "positives": 81,
+          "baseline_persistencia": 0.2712,
+          "walk_forward": 0.3802
+        },
+        {
+          "month": "2021-04",
+          "rows": 608,
+          "positives": 104,
+          "baseline_persistencia": 0.3008,
+          "walk_forward": 0.4434
+        },
+        {
+          "month": "2021-05",
+          "rows": 693,
+          "positives": 93,
+          "baseline_persistencia": 0.2484,
+          "walk_forward": 0.3688
+        },
+        {
+          "month": "2021-06",
+          "rows": 632,
+          "positives": 105,
+          "baseline_persistencia": 0.2516,
+          "walk_forward": 0.4347
+        },
+        {
+          "month": "2021-07",
+          "rows": 627,
+          "positives": 80,
+          "baseline_persistencia": 0.2078,
+          "walk_forward": 0.338
+        },
+        {
+          "month": "2021-08",
+          "rows": 848,
+          "positives": 149,
+          "baseline_persistencia": 0.3124,
+          "walk_forward": 0.4631
+        },
+        {
+          "month": "2021-09",
+          "rows": 843,
+          "positives": 115,
+          "baseline_persistencia": 0.2439,
+          "walk_forward": 0.3665
+        },
+        {
+          "month": "2021-10",
+          "rows": 823,
+          "positives": 124,
+          "baseline_persistencia": 0.3059,
+          "walk_forward": 0.4482
+        },
+        {
+          "month": "2021-11",
+          "rows": 471,
+          "positives": 69,
+          "baseline_persistencia": 0.2599,
+          "walk_forward": 0.3895
+        },
+        {
+          "month": "2021-12",
+          "rows": 295,
+          "positives": 65,
+          "baseline_persistencia": 0.4246,
+          "walk_forward": 0.4381
+        }
+      ],
+      "months_better": 17
+    }
+  },
+  "gps_recovery": {
+    "high_soreness_next_day": {
+      "dataset": {
+        "rows": 2253,
+        "positives": 356,
+        "players": 33,
+        "date_range": [
+          "2020-06-01",
+          "2020-12-12"
+        ]
+      },
+      "temporal_gps": {
+        "metrics": {
+          "baseline_persistencia": {
+            "n": 1315,
+            "positives": 211,
+            "pr_auc": 0.3144363601468392,
+            "roc_auc": 0.5736657737481972,
+            "precision_at_5": 0.5606060606060606,
+            "recall_at_5": 0.17535545023696683,
+            "reviews_per_hit_at_5": 1.7837837837837838,
+            "precision_at_10": 0.553030303030303,
+            "recall_at_10": 0.3459715639810427,
+            "reviews_per_hit_at_10": 1.8082191780821917
+          },
+          "xgboost_sin_gps": {
+            "n": 1315,
+            "positives": 211,
+            "pr_auc": 0.46637837586516095,
+            "roc_auc": 0.8085934816951713,
+            "precision_at_5": 0.6060606060606061,
+            "recall_at_5": 0.1895734597156398,
+            "reviews_per_hit_at_5": 1.65,
+            "precision_at_10": 0.5075757575757576,
+            "recall_at_10": 0.3175355450236967,
+            "reviews_per_hit_at_10": 1.9701492537313432
+          },
+          "xgboost_con_gps": {
+            "n": 1315,
+            "positives": 211,
+            "pr_auc": 0.47786197099505223,
+            "roc_auc": 0.8134616045058041,
+            "precision_at_5": 0.6363636363636364,
+            "recall_at_5": 0.1990521327014218,
+            "reviews_per_hit_at_5": 1.5714285714285714,
+            "precision_at_10": 0.5757575757575758,
+            "recall_at_10": 0.36018957345971564,
+            "reviews_per_hit_at_10": 1.736842105263158
+          }
+        },
+        "test_positives": 211,
+        "bootstrap": {
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.23789821820905824,
+              0.3935243424761282
+            ],
+            "diff_vs_reference_ci95": [
+              -0.22160638856212372,
+              -0.06957980140141011
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_sin_gps": {
+            "pr_auc_ci95": [
+              0.39611016402054616,
+              0.5323350855401187
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_con_gps": {
+            "pr_auc_ci95": [
+              0.40781746697999777,
+              0.5504745649770773
+            ],
+            "diff_vs_reference_ci95": [
+              -0.022085268113158862,
+              0.04822952322098477
+            ],
+            "share_boot_better_than_reference": 0.774
+          }
+        },
+        "per_fold": {
+          "test hasta 2020-09-20": {
+            "baseline_persistencia": 0.22344009598408096,
+            "xgboost_sin_gps": 0.36680943738517535,
+            "xgboost_con_gps": 0.419318335724483
+          },
+          "test hasta 2020-10-25": {
+            "baseline_persistencia": 0.35367585753927855,
+            "xgboost_sin_gps": 0.4843497964261745,
+            "xgboost_con_gps": 0.5132496957753665
+          },
+          "test hasta 2020-12-31": {
+            "baseline_persistencia": 0.39569728269551,
+            "xgboost_sin_gps": 0.5739699811109488,
+            "xgboost_con_gps": 0.5419152621912292
+          }
+        }
+      },
+      "leave_one_player_out": {
+        "metrics": {
+          "baseline_persistencia": {
+            "n": 2253,
+            "positives": 356,
+            "pr_auc": 0.32086655211114673,
+            "roc_auc": 0.5981613487884477,
+            "precision_at_5": 0.5575221238938053,
+            "recall_at_5": 0.17696629213483145,
+            "reviews_per_hit_at_5": 1.7936507936507937,
+            "precision_at_10": 0.5911111111111111,
+            "recall_at_10": 0.37359550561797755,
+            "reviews_per_hit_at_10": 1.6917293233082706
+          },
+          "xgboost_sin_gps": {
+            "n": 2253,
+            "positives": 356,
+            "pr_auc": 0.44944853138311924,
+            "roc_auc": 0.8092552996155964,
+            "precision_at_5": 0.5752212389380531,
+            "recall_at_5": 0.18258426966292135,
+            "reviews_per_hit_at_5": 1.7384615384615385,
+            "precision_at_10": 0.5377777777777778,
+            "recall_at_10": 0.3398876404494382,
+            "reviews_per_hit_at_10": 1.859504132231405
+          },
+          "xgboost_con_gps": {
+            "n": 2253,
+            "positives": 356,
+            "pr_auc": 0.4420443184521245,
+            "roc_auc": 0.8018722643085179,
+            "precision_at_5": 0.5486725663716814,
+            "recall_at_5": 0.17415730337078653,
+            "reviews_per_hit_at_5": 1.8225806451612903,
+            "precision_at_10": 0.5555555555555556,
+            "recall_at_10": 0.351123595505618,
+            "reviews_per_hit_at_10": 1.8
+          }
+        },
+        "test_positives": 356,
+        "bootstrap": {
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.24978220682193059,
+              0.39376179121245103
+            ],
+            "diff_vs_reference_ci95": [
+              -0.17377119671069527,
+              -0.08160838477418822
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_sin_gps": {
+            "pr_auc_ci95": [
+              0.39927814997556244,
+              0.5010094295393671
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_con_gps": {
+            "pr_auc_ci95": [
+              0.3964460612780341,
+              0.4901922336716536
+            ],
+            "diff_vs_reference_ci95": [
+              -0.03135344573986635,
+              0.022583383578117316
+            ],
+            "share_boot_better_than_reference": 0.318
+          }
+        },
+        "per_fold": null
+      },
+      "gate_gps_vs_sin_gps": {
+        "gate_version": "v2-2026-11-23",
+        "status": "rejected",
+        "criteria": {
+          "C1_mejora_significativa": false,
+          "C2_estabilidad": true,
+          "C3_carga_falsas_alertas": true,
+          "C4_utilidad_operativa": true,
+          "mejor_en_estimacion_puntual": false
+        },
+        "evidence": {
+          "diff_ci_low_temporal": -0.022085268113158862,
+          "diff_ci_low_lopo": -0.03135344573986635,
+          "pr_auc_temporal": 0.47786197099505223,
+          "pr_auc_lopo": 0.4420443184521245,
+          "baseline_pr_auc_temporal": 0.46637837586516095,
+          "baseline_pr_auc_lopo": 0.44944853138311924,
+          "folds_better": 2,
+          "reviews_per_hit": 1.736842105263158,
+          "baseline_reviews_per_hit": 1.9701492537313432,
+          "recall_at_budget": 0.36018957345971564,
+          "baseline_recall_at_budget": 0.3175355450236967
+        }
+      },
+      "explainability": {
+        "method": "TreeSHAP exacto",
+        "global": [
+          {
+            "feature": "soreness_z_today",
+            "label": "Dolor muscular hoy frente a lo habitual",
+            "mean_abs": 0.6891
+          },
+          {
+            "feature": "soreness_7d_mean",
+            "label": "Dolor muscular (media 7 días)",
+            "mean_abs": 0.3387
+          },
+          {
+            "feature": "soreness_7d_vs_usual",
+            "label": "Dolor muscular (7 días) frente a lo habitual",
+            "mean_abs": 0.1549
+          },
+          {
+            "feature": "daily_load",
+            "label": "Carga del día",
+            "mean_abs": 0.1527
+          },
+          {
+            "feature": "ctl_28d",
+            "label": "Carga media 4 semanas",
+            "mean_abs": 0.1466
+          },
+          {
+            "feature": "gps_active_min",
+            "label": "Minutos activos hoy (GPS)",
+            "mean_abs": 0.13
+          },
+          {
+            "feature": "soreness_z",
+            "label": "Dolor muscular frente a lo habitual",
+            "mean_abs": 0.1226
+          },
+          {
+            "feature": "total_distance_m",
+            "label": "Distancia hoy (GPS)",
+            "mean_abs": 0.1029
+          },
+          {
+            "feature": "fatigue_7d_mean",
+            "label": "Fatiga (media 7 días)",
+            "mean_abs": 0.0996
+          },
+          {
+            "feature": "readiness_7d_mean",
+            "label": "Disposición (media 7 días)",
+            "mean_abs": 0.0946
+          },
+          {
+            "feature": "distance_per_min",
+            "label": "Distancia por minuto hoy (GPS)",
+            "mean_abs": 0.0821
+          },
+          {
+            "feature": "stress_7d_vs_usual",
+            "label": "Estrés (7 días) frente a lo habitual",
+            "mean_abs": 0.0677
+          }
+        ],
+        "individual_example": {
+          "player_id": "TeamA-78f2ae2c-caf7-47eb-9e84-521f7820182e",
+          "date": "2020-10-07",
+          "factors": [
+            {
+              "label": "Dolor muscular hoy frente a lo habitual",
+              "contribution": 1.0473
+            },
+            {
+              "label": "Distancia por minuto hoy (GPS)",
+              "contribution": 0.2404
+            },
+            {
+              "label": "Carga media 4 semanas",
+              "contribution": -0.2163
+            },
+            {
+              "label": "Dolor muscular frente a lo habitual",
+              "contribution": 0.1969
+            },
+            {
+              "label": "Dolor muscular (media 7 días)",
+              "contribution": 0.1725
+            }
+          ]
+        }
+      },
+      "gps_share_of_mean_abs_shap": 0.2088
+    },
+    "low_readiness_next_day": {
+      "dataset": {
+        "rows": 2252,
+        "positives": 298,
+        "players": 33,
+        "date_range": [
+          "2020-06-01",
+          "2020-12-12"
+        ]
+      },
+      "temporal_gps": {
+        "metrics": {
+          "baseline_persistencia": {
+            "n": 1314,
+            "positives": 169,
+            "pr_auc": 0.14035050132378762,
+            "roc_auc": 0.439112684426759,
+            "precision_at_5": 0.24242424242424243,
+            "recall_at_5": 0.09467455621301775,
+            "reviews_per_hit_at_5": 4.125,
+            "precision_at_10": 0.19083969465648856,
+            "recall_at_10": 0.14792899408284024,
+            "reviews_per_hit_at_10": 5.24
+          },
+          "xgboost_sin_gps": {
+            "n": 1314,
+            "positives": 169,
+            "pr_auc": 0.4530385537612009,
+            "roc_auc": 0.8004806077362343,
+            "precision_at_5": 0.6363636363636364,
+            "recall_at_5": 0.2485207100591716,
+            "reviews_per_hit_at_5": 1.5714285714285714,
+            "precision_at_10": 0.5038167938931297,
+            "recall_at_10": 0.3905325443786982,
+            "reviews_per_hit_at_10": 1.9848484848484849
+          },
+          "xgboost_con_gps": {
+            "n": 1314,
+            "positives": 169,
+            "pr_auc": 0.504892921833387,
+            "roc_auc": 0.8147438050696364,
+            "precision_at_5": 0.7121212121212122,
+            "recall_at_5": 0.2781065088757396,
+            "reviews_per_hit_at_5": 1.4042553191489362,
+            "precision_at_10": 0.5419847328244275,
+            "recall_at_10": 0.42011834319526625,
+            "reviews_per_hit_at_10": 1.8450704225352113
+          }
+        },
+        "test_positives": 169,
+        "bootstrap": {
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.10493955803714082,
+              0.1946532470668229
+            ],
+            "diff_vs_reference_ci95": [
+              -0.4298245706051839,
+              -0.1771888504765103
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_sin_gps": {
+            "pr_auc_ci95": [
+              0.3109484662910427,
+              0.5770740490847803
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_con_gps": {
+            "pr_auc_ci95": [
+              0.3469267109419325,
+              0.6377161543024469
+            ],
+            "diff_vs_reference_ci95": [
+              -0.0034702097553237264,
+              0.10225616361012937
+            ],
+            "share_boot_better_than_reference": 0.972
+          }
+        },
+        "per_fold": {
+          "test hasta 2020-09-20": {
+            "baseline_persistencia": 0.1501861513702753,
+            "xgboost_sin_gps": 0.5880827243634187,
+            "xgboost_con_gps": 0.6011886407246753
+          },
+          "test hasta 2020-10-25": {
+            "baseline_persistencia": 0.15427456377069285,
+            "xgboost_sin_gps": 0.4619831178106888,
+            "xgboost_con_gps": 0.5379474068986769
+          },
+          "test hasta 2020-12-31": {
+            "baseline_persistencia": 0.14652370294642247,
+            "xgboost_sin_gps": 0.33418637310992055,
+            "xgboost_con_gps": 0.36658314368381
+          }
+        }
+      },
+      "leave_one_player_out": {
+        "metrics": {
+          "baseline_persistencia": {
+            "n": 2252,
+            "positives": 298,
+            "pr_auc": 0.14494861438583073,
+            "roc_auc": 0.4451022854512856,
+            "precision_at_5": 0.26548672566371684,
+            "recall_at_5": 0.10067114093959731,
+            "reviews_per_hit_at_5": 3.7666666666666666,
+            "precision_at_10": 0.17333333333333334,
+            "recall_at_10": 0.13087248322147652,
+            "reviews_per_hit_at_10": 5.769230769230769
+          },
+          "xgboost_sin_gps": {
+            "n": 2252,
+            "positives": 298,
+            "pr_auc": 0.4420628391861383,
+            "roc_auc": 0.7975809387729867,
+            "precision_at_5": 0.6548672566371682,
+            "recall_at_5": 0.2483221476510067,
+            "reviews_per_hit_at_5": 1.527027027027027,
+            "precision_at_10": 0.5288888888888889,
+            "recall_at_10": 0.39932885906040266,
+            "reviews_per_hit_at_10": 1.8907563025210083
+          },
+          "xgboost_con_gps": {
+            "n": 2252,
+            "positives": 298,
+            "pr_auc": 0.49655247486669607,
+            "roc_auc": 0.8096247243650951,
+            "precision_at_5": 0.6637168141592921,
+            "recall_at_5": 0.2516778523489933,
+            "reviews_per_hit_at_5": 1.5066666666666666,
+            "precision_at_10": 0.6133333333333333,
+            "recall_at_10": 0.46308724832214765,
+            "reviews_per_hit_at_10": 1.6304347826086956
+          }
+        },
+        "test_positives": 298,
+        "bootstrap": {
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.1192867551030179,
+              0.1761660253318752
+            ],
+            "diff_vs_reference_ci95": [
+              -0.3992833877289172,
+              -0.18471272397820954
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_sin_gps": {
+            "pr_auc_ci95": [
+              0.33224247250334726,
+              0.5523204784786739
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_con_gps": {
+            "pr_auc_ci95": [
+              0.3669861746829028,
+              0.6072854525893262
+            ],
+            "diff_vs_reference_ci95": [
+              0.013195090243967164,
+              0.09195848622701877
+            ],
+            "share_boot_better_than_reference": 0.996
+          }
+        },
+        "per_fold": null
+      },
+      "gate_gps_vs_sin_gps": {
+        "gate_version": "v2-2026-11-23",
+        "status": "experimental",
+        "criteria": {
+          "C1_mejora_significativa": false,
+          "C2_estabilidad": true,
+          "C3_carga_falsas_alertas": true,
+          "C4_utilidad_operativa": true,
+          "mejor_en_estimacion_puntual": true
+        },
+        "evidence": {
+          "diff_ci_low_temporal": -0.0034702097553237264,
+          "diff_ci_low_lopo": 0.013195090243967164,
+          "pr_auc_temporal": 0.504892921833387,
+          "pr_auc_lopo": 0.49655247486669607,
+          "baseline_pr_auc_temporal": 0.4530385537612009,
+          "baseline_pr_auc_lopo": 0.4420628391861383,
+          "folds_better": 3,
+          "reviews_per_hit": 1.8450704225352113,
+          "baseline_reviews_per_hit": 1.9848484848484849,
+          "recall_at_budget": 0.42011834319526625,
+          "baseline_recall_at_budget": 0.3905325443786982
+        }
+      }
+    },
+    "high_fatigue_next_day": {
+      "dataset": {
+        "rows": 2253,
+        "positives": 325,
+        "players": 33,
+        "date_range": [
+          "2020-06-01",
+          "2020-12-12"
+        ]
+      },
+      "temporal_gps": {
+        "metrics": {
+          "baseline_persistencia": {
+            "n": 1315,
+            "positives": 186,
+            "pr_auc": 0.17015318101393986,
+            "roc_auc": 0.4749207120203434,
+            "precision_at_5": 0.3333333333333333,
+            "recall_at_5": 0.11827956989247312,
+            "reviews_per_hit_at_5": 3.0,
+            "precision_at_10": 0.2878787878787879,
+            "recall_at_10": 0.20430107526881722,
+            "reviews_per_hit_at_10": 3.473684210526316
+          },
+          "xgboost_sin_gps": {
+            "n": 1315,
+            "positives": 186,
+            "pr_auc": 0.33294457760794943,
+            "roc_auc": 0.7289160642685029,
+            "precision_at_5": 0.4696969696969697,
+            "recall_at_5": 0.16666666666666666,
+            "reviews_per_hit_at_5": 2.129032258064516,
+            "precision_at_10": 0.44696969696969696,
+            "recall_at_10": 0.3172043010752688,
+            "reviews_per_hit_at_10": 2.23728813559322
+          },
+          "xgboost_con_gps": {
+            "n": 1315,
+            "positives": 186,
+            "pr_auc": 0.35886633113273564,
+            "roc_auc": 0.7384401459089307,
+            "precision_at_5": 0.5151515151515151,
+            "recall_at_5": 0.1827956989247312,
+            "reviews_per_hit_at_5": 1.9411764705882353,
+            "precision_at_10": 0.4393939393939394,
+            "recall_at_10": 0.3118279569892473,
+            "reviews_per_hit_at_10": 2.2758620689655173
+          }
+        },
+        "test_positives": 186,
+        "bootstrap": {
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.12967319296588878,
+              0.22389347828296205
+            ],
+            "diff_vs_reference_ci95": [
+              -0.2547648500660698,
+              -0.07911004048094816
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_sin_gps": {
+            "pr_auc_ci95": [
+              0.2593133282936079,
+              0.41669436717322444
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_con_gps": {
+            "pr_auc_ci95": [
+              0.2699922464940375,
+              0.44785851978975116
+            ],
+            "diff_vs_reference_ci95": [
+              -0.01779721206328344,
+              0.06441592073733576
+            ],
+            "share_boot_better_than_reference": 0.85
+          }
+        },
+        "per_fold": {
+          "test hasta 2020-09-20": {
+            "baseline_persistencia": 0.19979062897433236,
+            "xgboost_sin_gps": 0.3228640082689113,
+            "xgboost_con_gps": 0.3606338898815986
+          },
+          "test hasta 2020-10-25": {
+            "baseline_persistencia": 0.22453916109633987,
+            "xgboost_sin_gps": 0.44040551578295406,
+            "xgboost_con_gps": 0.46220467793416264
+          },
+          "test hasta 2020-12-31": {
+            "baseline_persistencia": 0.11916399857623178,
+            "xgboost_sin_gps": 0.2686415845673424,
+            "xgboost_con_gps": 0.29151855574484714
+          }
+        }
+      },
+      "leave_one_player_out": {
+        "metrics": {
+          "baseline_persistencia": {
+            "n": 2253,
+            "positives": 325,
+            "pr_auc": 0.1764536597642628,
+            "roc_auc": 0.4857030003191829,
+            "precision_at_5": 0.3185840707964602,
+            "recall_at_5": 0.11076923076923077,
+            "reviews_per_hit_at_5": 3.138888888888889,
+            "precision_at_10": 0.31555555555555553,
+            "recall_at_10": 0.21846153846153846,
+            "reviews_per_hit_at_10": 3.1690140845070425
+          },
+          "xgboost_sin_gps": {
+            "n": 2253,
+            "positives": 325,
+            "pr_auc": 0.3115637347469976,
+            "roc_auc": 0.714468560485158,
+            "precision_at_5": 0.45132743362831856,
+            "recall_at_5": 0.15692307692307692,
+            "reviews_per_hit_at_5": 2.215686274509804,
+            "precision_at_10": 0.4088888888888889,
+            "recall_at_10": 0.28307692307692306,
+            "reviews_per_hit_at_10": 2.4456521739130435
+          },
+          "xgboost_con_gps": {
+            "n": 2253,
+            "positives": 325,
+            "pr_auc": 0.31173374214909405,
+            "roc_auc": 0.7072614107883818,
+            "precision_at_5": 0.4336283185840708,
+            "recall_at_5": 0.15076923076923077,
+            "reviews_per_hit_at_5": 2.306122448979592,
+            "precision_at_10": 0.38222222222222224,
+            "recall_at_10": 0.26461538461538464,
+            "reviews_per_hit_at_10": 2.616279069767442
+          }
+        },
+        "test_positives": 325,
+        "bootstrap": {
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.13696279718401147,
+              0.22920200180607853
+            ],
+            "diff_vs_reference_ci95": [
+              -0.2161884701045533,
+              -0.06627384549830338
+            ],
+            "share_boot_better_than_reference": 0.002
+          },
+          "xgboost_sin_gps": {
+            "pr_auc_ci95": [
+              0.24406520131307996,
+              0.38440813812365815
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_con_gps": {
+            "pr_auc_ci95": [
+              0.2179119652274637,
+              0.4074825521777686
+            ],
+            "diff_vs_reference_ci95": [
+              -0.04369194080694921,
+              0.04658203494703583
+            ],
+            "share_boot_better_than_reference": 0.47
+          }
+        },
+        "per_fold": null
+      },
+      "gate_gps_vs_sin_gps": {
+        "gate_version": "v2-2026-11-23",
+        "status": "rejected",
+        "criteria": {
+          "C1_mejora_significativa": false,
+          "C2_estabilidad": true,
+          "C3_carga_falsas_alertas": false,
+          "C4_utilidad_operativa": false,
+          "mejor_en_estimacion_puntual": true
+        },
+        "evidence": {
+          "diff_ci_low_temporal": -0.01779721206328344,
+          "diff_ci_low_lopo": -0.04369194080694921,
+          "pr_auc_temporal": 0.35886633113273564,
+          "pr_auc_lopo": 0.31173374214909405,
+          "baseline_pr_auc_temporal": 0.33294457760794943,
+          "baseline_pr_auc_lopo": 0.3115637347469976,
+          "folds_better": 3,
+          "reviews_per_hit": 2.2758620689655173,
+          "baseline_reviews_per_hit": 2.23728813559322,
+          "recall_at_budget": 0.3118279569892473,
+          "baseline_recall_at_budget": 0.3172043010752688
+        }
+      }
+    },
+    "wellness_drop_next_day": {
+      "dataset": {
+        "rows": 2253,
+        "positives": 290,
+        "players": 33,
+        "date_range": [
+          "2020-06-01",
+          "2020-12-12"
+        ]
+      },
+      "temporal_gps": {
+        "metrics": {
+          "baseline_persistencia": {
+            "n": 1315,
+            "positives": 161,
+            "pr_auc": 0.1641780704206253,
+            "roc_auc": 0.5539764470327353,
+            "precision_at_5": 0.24242424242424243,
+            "recall_at_5": 0.09937888198757763,
+            "reviews_per_hit_at_5": 4.125,
+            "precision_at_10": 0.20454545454545456,
+            "recall_at_10": 0.16770186335403728,
+            "reviews_per_hit_at_10": 4.888888888888889
+          },
+          "xgboost_sin_gps": {
+            "n": 1315,
+            "positives": 161,
+            "pr_auc": 0.23064027221393624,
+            "roc_auc": 0.6933377827055771,
+            "precision_at_5": 0.3333333333333333,
+            "recall_at_5": 0.13664596273291926,
+            "reviews_per_hit_at_5": 3.0,
+            "precision_at_10": 0.2878787878787879,
+            "recall_at_10": 0.2360248447204969,
+            "reviews_per_hit_at_10": 3.473684210526316
+          },
+          "xgboost_con_gps": {
+            "n": 1315,
+            "positives": 161,
+            "pr_auc": 0.22534231275886035,
+            "roc_auc": 0.7089841437290763,
+            "precision_at_5": 0.25757575757575757,
+            "recall_at_5": 0.10559006211180125,
+            "reviews_per_hit_at_5": 3.8823529411764706,
+            "precision_at_10": 0.26515151515151514,
+            "recall_at_10": 0.21739130434782608,
+            "reviews_per_hit_at_10": 3.7714285714285714
+          }
+        },
+        "test_positives": 161,
+        "bootstrap": {
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.12662350341604975,
+              0.21876720598055605
+            ],
+            "diff_vs_reference_ci95": [
+              -0.11914547857934046,
+              -0.012312916555184232
+            ],
+            "share_boot_better_than_reference": 0.008
+          },
+          "xgboost_sin_gps": {
+            "pr_auc_ci95": [
+              0.19479420882379214,
+              0.2769697794607146
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_con_gps": {
+            "pr_auc_ci95": [
+              0.19060755063860452,
+              0.2757414911761715
+            ],
+            "diff_vs_reference_ci95": [
+              -0.03081508337148678,
+              0.02121502819022308
+            ],
+            "share_boot_better_than_reference": 0.35
+          }
+        },
+        "per_fold": {
+          "test hasta 2020-09-20": {
+            "baseline_persistencia": 0.12501282797464755,
+            "xgboost_sin_gps": 0.20066087758273032,
+            "xgboost_con_gps": 0.18902106858870238
+          },
+          "test hasta 2020-10-25": {
+            "baseline_persistencia": 0.19240260847064294,
+            "xgboost_sin_gps": 0.3071756853907516,
+            "xgboost_con_gps": 0.275304475088422
+          },
+          "test hasta 2020-12-31": {
+            "baseline_persistencia": 0.19727360296303817,
+            "xgboost_sin_gps": 0.2623484515699589,
+            "xgboost_con_gps": 0.25149051469447203
+          }
+        }
+      },
+      "leave_one_player_out": {
+        "metrics": {
+          "baseline_persistencia": {
+            "n": 2253,
+            "positives": 290,
+            "pr_auc": 0.18537718159767316,
+            "roc_auc": 0.5699799743531189,
+            "precision_at_5": 0.2920353982300885,
+            "recall_at_5": 0.11379310344827587,
+            "reviews_per_hit_at_5": 3.4242424242424243,
+            "precision_at_10": 0.24444444444444444,
+            "recall_at_10": 0.1896551724137931,
+            "reviews_per_hit_at_10": 4.090909090909091
+          },
+          "xgboost_sin_gps": {
+            "n": 2253,
+            "positives": 290,
+            "pr_auc": 0.20861029333285125,
+            "roc_auc": 0.6515458394083651,
+            "precision_at_5": 0.25663716814159293,
+            "recall_at_5": 0.1,
+            "reviews_per_hit_at_5": 3.896551724137931,
+            "precision_at_10": 0.26222222222222225,
+            "recall_at_10": 0.20344827586206896,
+            "reviews_per_hit_at_10": 3.8135593220338984
+          },
+          "xgboost_con_gps": {
+            "n": 2253,
+            "positives": 290,
+            "pr_auc": 0.21284479722911176,
+            "roc_auc": 0.6619582974686878,
+            "precision_at_5": 0.25663716814159293,
+            "recall_at_5": 0.1,
+            "reviews_per_hit_at_5": 3.896551724137931,
+            "precision_at_10": 0.24,
+            "recall_at_10": 0.18620689655172415,
+            "reviews_per_hit_at_10": 4.166666666666667
+          }
+        },
+        "test_positives": 290,
+        "bootstrap": {
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.1494930106019382,
+              0.22317964318740655
+            ],
+            "diff_vs_reference_ci95": [
+              -0.0690635714076417,
+              0.016580077862685522
+            ],
+            "share_boot_better_than_reference": 0.124
+          },
+          "xgboost_sin_gps": {
+            "pr_auc_ci95": [
+              0.16246560298192897,
+              0.2653657621880228
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "xgboost_con_gps": {
+            "pr_auc_ci95": [
+              0.16901862355357045,
+              0.25913129779428573
+            ],
+            "diff_vs_reference_ci95": [
+              -0.01856954287737462,
+              0.027732607552239927
+            ],
+            "share_boot_better_than_reference": 0.62
+          }
+        },
+        "per_fold": null
+      },
+      "gate_gps_vs_sin_gps": {
+        "gate_version": "v2-2026-11-23",
+        "status": "rejected",
+        "criteria": {
+          "C1_mejora_significativa": false,
+          "C2_estabilidad": false,
+          "C3_carga_falsas_alertas": false,
+          "C4_utilidad_operativa": false,
+          "mejor_en_estimacion_puntual": false
+        },
+        "evidence": {
+          "diff_ci_low_temporal": -0.03081508337148678,
+          "diff_ci_low_lopo": -0.01856954287737462,
+          "pr_auc_temporal": 0.22534231275886035,
+          "pr_auc_lopo": 0.21284479722911176,
+          "baseline_pr_auc_temporal": 0.23064027221393624,
+          "baseline_pr_auc_lopo": 0.20861029333285125,
+          "folds_better": 0,
+          "reviews_per_hit": 3.7714285714285714,
+          "baseline_reviews_per_hit": 3.473684210526316,
+          "recall_at_budget": 0.21739130434782608,
+          "baseline_recall_at_budget": 0.2360248447204969
+        }
+      }
+    }
+  }
+}

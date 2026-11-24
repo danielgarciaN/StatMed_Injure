@@ -86,6 +86,15 @@ baja: "Datos insuficientes", sin nivel), factores SHAP del día y el histórico 
 predicción de 90 días con los días reales por debajo de lo habitual. Dashboard: recuento de
 jugadores en Atención / Seguimiento mañana. **No es un diagnóstico.**
 
+## Histórico honesto (walk-forward, iteración 4)
+
+El histórico que ve el staff ya no lo calcula el modelo final, sino un modelo reentrenado
+cada mes con datos estrictamente anteriores. Así ninguna predicción pasada ha visto su
+respuesta. En 17 meses (agosto de 2020 a diciembre de 2021), la PR-AUC es de **0,419
+frente a 0,287** de la persistencia, con un IC de la mejora de [+0,10, +0,16], y gana en
+**17 de 17 meses**. Añadir GPS no mejora de forma demostrable (disposición: EXPERIMENTAL).
+Detalle: [gps_and_history_experiment.md](gps_and_history_experiment.md).
+
 ## Limitaciones
 
 Autorreporte (sin cuestionario mañana no hay etiqueta, y sin cuestionario hoy no hay

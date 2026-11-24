@@ -76,6 +76,16 @@ HISTORY_EVENT_LABELS = {
     "injury": "Inicio de molestia",
     "recovery": "Dolor muscular por debajo de lo habitual",
 }
+HISTORY_METHOD_NOTE = (
+    "Histórico honesto: cada día lo puntuó un modelo reentrenado cada mes solo con datos "
+    "anteriores (desde {first_month}); nunca había visto ese día. {comparison}"
+)
+HISTORY_COMPARISON = {
+    True: "En ese histórico ordena mejor que repetir el estado de hoy: PR-AUC {pr_auc} "
+    "frente a {baseline} de la persistencia.",
+    False: "En ese histórico NO ordena mejor que repetir el estado de hoy: PR-AUC {pr_auc} "
+    "frente a {baseline} de la persistencia.",
+}
 BACKTEST_MODEL_NOTE = {
     "approved": "Percentil del modelo de lesión aprobado en cada día.",
     "experimental": (

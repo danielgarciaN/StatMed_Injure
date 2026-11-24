@@ -81,6 +81,12 @@ def model_status(metadata_dir: Path = METADATA_DIR, model_type: str = "injury") 
         "label": metadata.get("label"),
         "horizon_days": metadata["horizon_days"],
         "created_at": metadata["created_at"],
+        # Cómo se generó el histórico (walk-forward) y cuánto acertó; None si no existe.
+        # Solo si el fichero existe: sin él, la inferencia usa el modelo final y la nota
+        # de "histórico honesto" sería falsa.
+        "history": metadata.get("walk_forward")
+        if _walk_forward_history(metadata) is not None
+        else None,
     }
     if status != "approved":
         return {"available": False, "reason": f"gate_{status}", **base}
@@ -138,8 +144,16 @@ def _factors(model, name, matrix, columns, labels) -> list[list[dict]]:
     return out
 
 
-def _score(data: pd.DataFrame, metadata: dict, model_type: str) -> pd.DataFrame:
-    model = joblib.load(_artifact_path(metadata))
+def _score(
+    data: pd.DataFrame,
+    metadata: dict,
+    model_type: str,
+    model=None,
+    version: str | None = None,
+) -> pd.DataFrame:
+    """Puntúa filas. ``model``/``version`` permiten usar un modelo mensual del walk-forward
+    (mismas variables y umbrales que el modelo registrado)."""
+    model = model if model is not None else joblib.load(_artifact_path(metadata))
     columns = metadata["features"]
     matrix = data[columns].to_numpy(dtype=float)
     scores = model.predict_proba(matrix)[:, 1]
@@ -155,7 +169,7 @@ def _score(data: pd.DataFrame, metadata: dict, model_type: str) -> pd.DataFrame:
     outputs = data[["player_id", "date"]].copy()
     outputs["model_type"] = model_type
     outputs["model_name"] = metadata["model"]
-    outputs["model_version"] = metadata["version"]
+    outputs["model_version"] = version or metadata["version"]
     outputs["target"] = metadata["target"]
     outputs["horizon_days"] = metadata["horizon_days"]
     outputs["score"] = scores
@@ -194,7 +208,36 @@ def build_model_outputs(
         recovery_rows = add_recovery_targets(data)
         recovery_rows["team_match_day"] = recovery_rows["team_match_day"].astype(float)
         recovery_rows = recovery_rows[recovery_rows["wellness_reported"].astype(bool)]
-        parts.append(_score(recovery_rows.reset_index(drop=True), metadata, "recovery"))
+        history = _walk_forward_history(metadata)
+        if history is None:
+            parts.append(_score(recovery_rows.reset_index(drop=True), metadata, "recovery"))
+        else:
+            parts.append(_merge_history(recovery_rows, metadata, history))
     if not parts:
         return pd.DataFrame(columns=OUTPUT_COLUMNS)
+    return pd.concat(parts, ignore_index=True)
+
+
+def _walk_forward_history(metadata: dict) -> pd.DataFrame | None:
+    """Salidas walk-forward (cada día puntuado por un modelo que NO lo había visto)."""
+    path = metadata.get("walk_forward_outputs")
+    if not path:
+        return None
+    path = Path(path) if Path(path).is_absolute() else ROOT / path
+    if not path.exists():
+        return None
+    history = pd.read_parquet(path)
+    history["date"] = pd.to_datetime(history["date"])
+    return history
+
+
+def _merge_history(rows: pd.DataFrame, metadata: dict, history: pd.DataFrame) -> pd.DataFrame:
+    """Días cubiertos por el walk-forward → su salida. Días posteriores al último mes del
+    walk-forward → modelo registrado (es "hoy"). Meses de arranque → sin salida."""
+    keys = rows[["player_id", "date"]].drop_duplicates()
+    covered = history.merge(keys, on=["player_id", "date"], how="inner")
+    later = rows[rows["date"] > history["date"].max()]
+    parts = [covered[OUTPUT_COLUMNS]]
+    if not later.empty:
+        parts.append(_score(later.reset_index(drop=True), metadata, "recovery"))
     return pd.concat(parts, ignore_index=True)

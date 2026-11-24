@@ -3207,6 +3207,17 @@
           "event_label": {
             "type": "string",
             "title": "Event Label"
+          },
+          "method_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method Note"
           }
         },
         "type": "object",

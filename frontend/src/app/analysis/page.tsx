@@ -446,9 +446,12 @@ export default async function AnalysisPage({
       {recoveryHistory.data?.available && (
         <Section
           title="Histórico de predicción · 90 días"
-          help="Percentil del modelo de recuperación cada día (solo predicciones reales del modelo aprobado). Barras rojas: días en los que el jugador estuvo por debajo de su rango habitual en dolor muscular; la predicción útil es la de la víspera."
+          help="Percentil del modelo de recuperación cada día (solo predicciones reales del modelo aprobado, hechas sin haber visto ese día). Barras rojas: días en los que el jugador estuvo por debajo de su rango habitual en dolor muscular; la predicción útil es la de la víspera."
         >
           <PredictionHistoryChart history={recoveryHistory.data} />
+          {recoveryHistory.data.method_note && (
+            <p className="stat-note">{recoveryHistory.data.method_note}</p>
+          )}
         </Section>
       )}
 

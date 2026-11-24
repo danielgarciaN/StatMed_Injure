@@ -20,6 +20,7 @@
 | 17 · Documentación y entregas 02/03/04 | Hecho | [docs/entregas/](docs/entregas/) |
 | GPS 2020 (equipos A y B) en el pipeline | Hecho | 4.151 jugador-días agregados en streaming; [gold-schema.md](docs/data/gold-schema.md) |
 | Entrega 03 · Machine Learning completa | Hecho | [03_machine_learning.md](docs/entregas/03_machine_learning.md), [model card](docs/models/model_card.md), registro en `models/` |
+| ML iteración 4: GPS + histórico walk-forward | Hecho | GPS no aporta de forma demostrable a la recuperación (disposición EXPERIMENTAL); histórico walk-forward 0,42 frente a 0,29 de la persistencia, 17 de 17 meses ([detalle](docs/models/gps_and_history_experiment.md)) |
 | ML iteración 3: lesión ampliada, DeepHit, recuperación | Hecho | Recuperación APROBADA y en producto; lesión y DeepHit rechazados ([Entrega 03](docs/entregas/03_machine_learning.md)) |
 | Iteración perfil + alertas + ML (reglas v3) | Hecho | Perfil con avatar y ficha, alertas resumen→detalle, perfil de seguimiento, área de modelo, benchmark, linaje |
 

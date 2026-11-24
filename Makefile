@@ -17,11 +17,12 @@ load:             ## Pipeline + carga en Supabase (requiere PIPELINE_DATABASE_UR
 models:           ## Entrena y evalúa baselines y modelos (experimento)
 	$(PY) -m src.models.train
 
-ml:               ## Flujo ML completo: datos -> perfilado -> lesión -> recuperación -> inferencia
+ml:               ## Flujo ML completo: datos -> perfilado -> lesión -> recuperación -> GPS + histórico walk-forward -> inferencia
 	$(PY) -m pipeline.run
 	$(PY) -m src.models.profiling
 	$(PY) -m src.models.injury_experiment
 	$(PY) -m src.models.recovery_experiment
+	$(PY) -m src.models.gps_history_experiment
 	$(PY) -m pipeline.run
 
 survival:         ## Experimento DeepHit (opcional; requiere pip install -e ".[survival]")

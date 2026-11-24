@@ -57,3 +57,7 @@ Las D1–D10 vienen del encargo del proyecto; las siguientes (A…) se toman dur
 
 **A16 · DeepHit como comparación, no como modelo.** Implementado en PyTorch con censura correcta; la regla simple lo supera en C-index y está mal calibrado. No se usa en producto.
 
+**A17 · Histórico de predicción walk-forward.** Las salidas históricas las generaba el modelo final, que había visto esos días, así que el histórico era optimista. Ahora las genera un modelo reentrenado cada mes solo con datos anteriores (prerregistrado en `d59e996`). Los meses de arranque se quedan sin histórico. Los umbrales de nivel siguen siendo los del modelo registrado, y queda documentado.
+
+**A18 · GPS no se integra en la recuperación.** Con los dos zips de 2020 procesados al completo, el GPS no supera la puerta v2 frente al mismo modelo sin GPS (disposición: EXPERIMENTAL). Se reevaluará cuando haya GPS de 2021. En lesión solo se describe (13 inicios con GPS).
+

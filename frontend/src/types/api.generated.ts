@@ -1039,6 +1039,8 @@ export interface components {
             events: string[];
             /** Event Label */
             event_label: string;
+            /** Method Note */
+            method_note?: string | null;
         };
         /** PredictionPoint */
         PredictionPoint: {

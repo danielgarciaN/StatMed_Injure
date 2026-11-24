@@ -19,7 +19,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatDay, formatNumber, formatWeekday } from "@/lib/format";
-import type { SeriesPoint, TeamTrendPoint } from "@/types";
+import type { PredictionHistory, SeriesPoint, TeamTrendPoint } from "@/types";
 
 const BLUE = "#017CBF";
 const ORANGE = "#C2410C";
@@ -314,4 +314,32 @@ export function WellnessChart({
   domain?: [number, number];
 }) {
   return <RangeChart data={wellnessData(points, metric)} name={name} domain={domain} episodes={points} />;
+}
+
+/**
+ * Histórico de predicción: percentil del modelo APROBADO en el tiempo, con los eventos
+ * reales superpuestos (backtesting visual). Solo se usa con salidas reales.
+ */
+export function PredictionHistoryChart({ history }: { history: PredictionHistory }) {
+  const events = new Set(history.events);
+  const byDate = new Map<string, { date: string; percentile: number | null; event: number | null }>();
+  for (const point of history.points)
+    byDate.set(point.date, { date: point.date, percentile: point.percentile ?? null, event: null });
+  for (const date of history.events)
+    byDate.set(date, { ...(byDate.get(date) ?? { date, percentile: null }), event: 100 });
+  const data = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  return (
+    <Frame height={240}>
+      <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+        <CartesianGrid stroke={GRID} vertical={false} />
+        <XAxis dataKey="date" tickFormatter={tickDay} tick={axis} minTickGap={48} tickLine={false} />
+        <YAxis tick={axis} tickLine={false} axisLine={false} width={40} domain={[0, 100]} />
+        <Tooltip content={<ChartTooltip />} />
+        <Legend iconType="plainline" wrapperStyle={{ fontSize: 13 }} />
+        <ReferenceLine y={90} stroke={INK} strokeDasharray="5 4" strokeOpacity={0.6} label={{ value: "Atención (top 10 %)", position: "insideTopRight", fontSize: 11, fill: INK }} />
+        <Line dataKey="percentile" name="Percentil del modelo" stroke={BLUE} strokeWidth={1.8} dot={false} connectNulls isAnimationActive={false} />
+        <Bar dataKey="event" name={history.event_label} fill="#AE3340" fillOpacity={events.size ? 0.35 : 0} barSize={3} isAnimationActive={false} />
+      </ComposedChart>
+    </Frame>
+  );
 }

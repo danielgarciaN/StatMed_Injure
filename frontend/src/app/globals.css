@@ -1516,3 +1516,11 @@ figcaption {
   color: var(--green);
   font-weight: 500;
 }
+
+.dual-status.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.area-title .badge {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 13px;
+}

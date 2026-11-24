@@ -139,21 +139,25 @@ class FilesRepository:
         found = self._profiles.get(player_id) or self._profiles.get(player["player_code"])
         return {"player_id": player_id, **found} if found else None
 
-    def team_model_outputs(self, team_id: str, day: date) -> list[Row]:
-        if self._outputs.empty:
+    def _outputs_of(self, model_type: str) -> pd.DataFrame:
+        if self._outputs.empty or "model_type" not in self._outputs:
+            return pd.DataFrame()
+        return self._outputs[self._outputs["model_type"] == model_type]
+
+    def team_model_outputs(self, team_id: str, day: date, model_type: str = "injury") -> list[Row]:
+        outputs = self._outputs_of(model_type)
+        if outputs.empty:
             return []
         team = set(self._players.loc[self._players["team_id"] == team_id, "player_id"])
-        frame = self._outputs[
-            (self._outputs["date"] == pd.Timestamp(day)) & self._outputs["player_id"].isin(team)
-        ]
+        frame = outputs[(outputs["date"] == pd.Timestamp(day)) & outputs["player_id"].isin(team)]
         return _rows(frame)
 
-    def model_output(self, player_id: str, day: date) -> Row | None:
-        if self._outputs.empty:
-            return None
-        frame = self._filter(self._outputs, None, day, None, player_id)
-        rows = _rows(frame.sort_values("date"))
-        return rows[-1] if rows else None
+    def model_outputs(self, player_id, date_from, date_to, model_type="injury") -> list[Row]:
+        outputs = self._outputs_of(model_type)
+        if outputs.empty:
+            return []
+        frame = self._filter(outputs, date_from, date_to, None, player_id)
+        return _rows(frame.sort_values("date"))
 
     def pipeline_run(self) -> Row | None:
         return self._run

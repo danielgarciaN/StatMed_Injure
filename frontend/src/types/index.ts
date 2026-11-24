@@ -27,3 +27,5 @@ export type PlayerPrediction = Schemas["PlayerPrediction"];
 export type MonitoringProfile = Schemas["MonitoringProfile"];
 export type Questionnaire = Schemas["Questionnaire"];
 export type PlayerInfo = Schemas["PlayerInfo"];
+export type PredictionHistory = Schemas["PredictionHistory"];
+export type Backtest = Schemas["Backtest"];

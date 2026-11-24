@@ -1,0 +1,8 @@
+{
+  "target": "high_soreness_next_day",
+  "version": "recovery-high_soreness_next_day-xgboost-20261124",
+  "model": "xgboost",
+  "status": "approved",
+  "approved": true,
+  "artifact": "models/trained/recovery-high_soreness_next_day-xgboost-20261124.joblib"
+}

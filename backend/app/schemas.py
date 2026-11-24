@@ -153,9 +153,12 @@ class ModelSnapshot(BaseModel):
     """Resumen del MODELO para el equipo en la fecha (solo si hay modelo aprobado)."""
 
     available: bool
+    model_type: Literal["injury", "recovery"] = "injury"
+    title: str | None = None
     horizon_days: int | None = None
     model_version: str | None = None
     players_scored: int = 0
+    insufficient_data: int = 0
     elevated: int = 0
     moderate: int = 0
     low: int = 0
@@ -186,6 +189,7 @@ class Dashboard(BaseModel):
     counts: DashboardCounts
     wellness_index: TeamMetric
     model: ModelSnapshot
+    recovery: ModelSnapshot
     attention_players: list[PlayerSummary]
     recent_alerts: list[Alert]
     wellness: list[TeamMetric]
@@ -376,11 +380,19 @@ class PredictionFactor(BaseModel):
     direction: Literal["up", "down"]
 
 
-class PlayerPrediction(BaseModel):
-    """Salida del modelo para un jugador. Separada de la monitorización estadística."""
+ModelType = Literal["injury", "recovery"]
+ModelStatus = Literal["approved", "experimental", "rejected", "none"]
 
+
+class PlayerPrediction(BaseModel):
+    """Salida de un modelo (lesión o recuperación) para un jugador. Separada de la
+    monitorización estadística y entre tipos."""
+
+    model_type: ModelType
+    status: ModelStatus
     available: bool
     status_label: str
+    title: str
     reason: str | None
     what_it_does: str
     model_name: str | None = None
@@ -388,11 +400,53 @@ class PlayerPrediction(BaseModel):
     target: str | None = None
     horizon_days: int | None = None
     output_date: date | None = None
-    level: Literal["low", "moderate", "elevated"] | None = None
+    level: Literal["low", "moderate", "elevated", "insufficient_data"] | None = None
     level_label: str | None = None
     percentile: int | None = None
+    data_coverage: Literal["high", "medium", "low"] | None = None
+    data_coverage_label: str | None = None
     factors: list[PredictionFactor] = []
     disclaimer: str
+
+
+class PredictionPoint(BaseModel):
+    date: date
+    score: float
+    percentile: int | None
+    level: str
+
+
+class PredictionHistory(BaseModel):
+    """Histórico de predicciones REALES (solo modelo aprobado) con los eventos reales."""
+
+    model_type: ModelType
+    status: ModelStatus
+    available: bool
+    points: list[PredictionPoint]
+    events: list[date]
+    event_label: str
+
+
+class BacktestDay(BaseModel):
+    date: date
+    daily_load: float | None
+    readings: dict[str, float | None]
+    signals: list[str]
+    alert_level: Literal["attention", "priority"] | None
+    model_score_percentile: int | None
+
+
+class Backtest(BaseModel):
+    """¿Qué veía el sistema antes de una molestia pasada? (7 días previos)."""
+
+    player_id: str
+    episode_id: str
+    onset_date: date
+    body_areas: list[str]
+    severity_label: str
+    days: list[BacktestDay]
+    model_status: ModelStatus
+    model_note: str
 
 
 class ModelCandidate(BaseModel):

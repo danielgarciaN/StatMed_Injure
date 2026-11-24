@@ -21,11 +21,47 @@ Controles anti-leakage aplicados aquí (cada uno tiene su test en tests/test_lea
 import numpy as np
 import pandas as pd
 
-HORIZONS = (1, 3, 7, 14)
+HORIZONS = (1, 3, 5, 7, 14)
 PRIMARY_HORIZON = 7
 MIN_HISTORY_DAYS = 28
 
-# Variables de entrada, elegidas a partir del EDA (no "todas las del artículo").
+WELLNESS = [
+    "fatigue",
+    "soreness",
+    "readiness",
+    "sleep_quality",
+    "sleep_duration_h",
+    "stress",
+    "mood",
+]
+# Conjuntos declarados ANTES de los experimentos de la iteración 3.
+# Absolutas: valores tal cual (carga, sesiones, medias de bienestar, adherencia, historial).
+ABSOLUTE_FEATURES = [
+    "daily_load",
+    "load_7d_sum",
+    "ctl_28d",
+    "acwr",
+    "monotony_7d",
+    "sessions_7d",
+    "minutes_7d",
+    "rpe_mean_7d",
+    "days_since_last_session",
+    *[f"{name}_7d_mean" for name in WELLNESS],
+    "wellness_missing_7d",
+    "past_injury_count",
+    "days_since_last_injury",
+    "injury_days_28d",
+]
+# Personales: el jugador frente a sí mismo (hoy y última semana frente a su habitual).
+PERSONAL_FEATURES = [
+    "load_7d_z",
+    *[f"{name}_z" for name in WELLNESS],
+    *[f"{name}_7d_vs_usual" for name in WELLNESS],
+]
+# Conjunto principal de la iteración 3 (hipótesis del proyecto: absolutas + personales).
+FULL_FEATURES = [*ABSOLUTE_FEATURES, *PERSONAL_FEATURES]
+
+# Conjunto de las iteraciones 1-2 (se mantiene para comparar y para el modelo registrado).
 MODEL_FEATURES = [
     # Carga
     "daily_load",
@@ -64,6 +100,7 @@ GPS_FEATURES = [
     "accdec_7d_sum",
     "max_speed_28d",
     "hsr_acwr",
+    "hsr_7d_z",
 ]
 WELLNESS_FEATURES = [name for name in MODEL_FEATURES if "_7d_mean" in name or name.endswith("_z")]
 WELLNESS_FEATURES = [name for name in WELLNESS_FEATURES if not name.startswith("load")]
@@ -97,6 +134,25 @@ FEATURE_LABELS = {
     "accdec_7d_sum": "Aceleraciones y deceleraciones 7 días (GPS)",
     "max_speed_28d": "Velocidad máxima 28 días (GPS)",
     "hsr_acwr": "Alta velocidad reciente / habitual (GPS)",
+    "hsr_7d_z": "Alta velocidad semanal frente a lo habitual (GPS)",
+    "minutes_7d": "Minutos en 7 días",
+    "rpe_mean_7d": "RPE medio 7 días",
+    "sleep_quality_z": "Calidad del sueño frente a lo habitual",
+    "sleep_duration_h_z": "Horas de sueño frente a lo habitual",
+    "stress_z": "Estrés frente a lo habitual",
+    "mood_z": "Ánimo frente a lo habitual",
+    **{
+        f"{name}_7d_vs_usual": f"{label} (7 días) frente a lo habitual"
+        for name, label in (
+            ("fatigue", "Fatiga"),
+            ("soreness", "Dolor muscular"),
+            ("readiness", "Disposición"),
+            ("sleep_quality", "Calidad del sueño"),
+            ("sleep_duration_h", "Horas de sueño"),
+            ("stress", "Estrés"),
+            ("mood", "Ánimo"),
+        )
+    },
 }
 
 

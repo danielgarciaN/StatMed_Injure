@@ -20,6 +20,7 @@
 | 17 · Documentación y entregas 02/03/04 | Hecho | [docs/entregas/](docs/entregas/) |
 | GPS 2020 (equipos A y B) en el pipeline | Hecho | 4.151 jugador-días agregados en streaming; [gold-schema.md](docs/data/gold-schema.md) |
 | Entrega 03 · Machine Learning completa | Hecho | [03_machine_learning.md](docs/entregas/03_machine_learning.md), [model card](docs/models/model_card.md), registro en `models/` |
+| ML iteración 3: lesión ampliada, DeepHit, recuperación | Hecho | Recuperación APROBADA y en producto; lesión y DeepHit rechazados ([Entrega 03](docs/entregas/03_machine_learning.md)) |
 | Iteración perfil + alertas + ML (reglas v3) | Hecho | Perfil con avatar y ficha, alertas resumen→detalle, perfil de seguimiento, área de modelo, benchmark, linaje |
 
 ## Pendiente
@@ -27,7 +28,7 @@
 - **16 · Validación con el fisioterapeuta** (sesión sin explicar el diseño).
 - **Supabase está pausado.** Al reactivarlo: aplicar las migraciones `20261123180000_threshold_signals.sql` y
   `20261124100000_player_profile_alert_engine_ml.sql` y recargar con `python -m pipeline.run --load`.
-- Aplicar también la migración `20261124200000_gps_and_model_outputs.sql` antes de `--load`.
+- Aplicar también las migraciones `20261124200000_gps_and_model_outputs.sql` y `20261124300000_model_outputs_types.sql` antes de `--load`.
 - Incorporar GPS de 2021 (`objective-Team*-2021.zip`, 59 GB en Zenodo) y repetir el experimento.
 - UI de edición del perfil de seguimiento y de revisión de alertas (tablas y API de lectura listas).
 - Opcional: GPS agregado por sesión.

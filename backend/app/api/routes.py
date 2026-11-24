@@ -84,10 +84,39 @@ def series(
     "/players/{player_id}/prediction", response_model=schemas.PlayerPrediction, tags=["modelo"]
 )
 def prediction(
-    player_id: str, date: date | None = DateParam, svc: MonitoringService = Depends(service)
+    player_id: str,
+    date: date | None = DateParam,
+    type: Literal["injury", "recovery"] = "injury",
+    svc: MonitoringService = Depends(service),
 ):
-    """Salida del modelo de ML (separada de la monitorización). Hoy: no disponible."""
-    return svc.prediction(player_id, date)
+    """Salida de un modelo de ML (lesión o recuperación), separada de la monitorización."""
+    return svc.prediction(player_id, date, type)
+
+
+@router.get(
+    "/players/{player_id}/prediction-history",
+    response_model=schemas.PredictionHistory,
+    tags=["modelo"],
+)
+def prediction_history(
+    player_id: str,
+    date: date | None = DateParam,
+    days: int = Query(120, ge=7, le=731),
+    type: Literal["injury", "recovery"] = "injury",
+    svc: MonitoringService = Depends(service),
+):
+    """Histórico de predicciones reales (solo modelo aprobado) con los eventos reales."""
+    return svc.prediction_history(player_id, date, days, type)
+
+
+@router.get(
+    "/players/{player_id}/injuries/{episode_id}/backtest",
+    response_model=schemas.Backtest,
+    tags=["jugadores"],
+)
+def backtest(player_id: str, episode_id: str, svc: MonitoringService = Depends(service)):
+    """¿Qué veía el sistema en los 7 días previos a una molestia pasada?"""
+    return svc.backtest(player_id, episode_id)
 
 
 @router.get("/players/{player_id}/timeline", response_model=schemas.Timeline, tags=["jugadores"])

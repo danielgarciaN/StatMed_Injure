@@ -29,7 +29,9 @@ def main() -> None:
     fixtures: dict[str, object] = {}
     with tempfile.TemporaryDirectory() as folder:
         run(SAMPLE_DIR, Path(folder))
-        repository = FilesRepository(Path(folder), ROOT / "models" / "results" / "summary.json")
+        repository = FilesRepository(
+            Path(folder), ROOT / "models" / "results" / "injury_summary.json"
+        )
         settings = Settings(data_source="files", api_access_token=None, _env_file=None)
         with TestClient(create_app(settings, repository)) as client:
 

@@ -39,6 +39,52 @@ POSITION_LABELS = {
 FOOT_LABELS = {"right": "Derecha", "left": "Izquierda", "both": "Ambas"}
 
 PREDICTION_LEVEL_LABELS = {"low": "Bajo", "moderate": "Moderado", "elevated": "Elevado"}
+# Etiquetas de nivel por tipo de modelo (sin lenguaje diagnóstico).
+LEVEL_LABELS = {
+    "injury": {
+        "low": "Bajo",
+        "moderate": "Moderado",
+        "elevated": "Elevado",
+        "insufficient_data": "Datos insuficientes",
+    },
+    "recovery": {
+        "low": "Normal",
+        "moderate": "Seguimiento",
+        "elevated": "Atención",
+        "insufficient_data": "Datos insuficientes",
+    },
+}
+MODEL_TITLES = {"injury": "Modelo de lesión", "recovery": "Recuperación prevista"}
+MODEL_WHAT_IT_DOES = {
+    "injury": (
+        "Analiza el histórico reciente del jugador y estima si su patrón actual se parece a "
+        "los que precedieron molestias en los datos de entrenamiento."
+    ),
+    "recovery": (
+        "Con los datos de hoy (cuestionario, carga y contexto), estima si mañana el jugador "
+        "estará por debajo de su rango habitual."
+    ),
+}
+MODEL_STATUS_LABELS = {
+    "approved": "Aprobado",
+    "experimental": "Experimental · no disponible para uso operativo",
+    "rejected": "No disponible",
+    "none": "No disponible",
+}
+COVERAGE_LABELS = {"high": "Alta", "medium": "Media", "low": "Baja"}
+HISTORY_EVENT_LABELS = {
+    "injury": "Inicio de molestia",
+    "recovery": "Dolor muscular por debajo de lo habitual",
+}
+BACKTEST_MODEL_NOTE = {
+    "approved": "Percentil del modelo de lesión aprobado en cada día.",
+    "experimental": (
+        "El modelo de lesión es experimental: no se muestran sus puntuaciones. "
+        "Se ven los datos, señales y alertas del seguimiento diario."
+    ),
+    "rejected": "No hay un modelo de lesión aprobado: se ven los datos, señales y alertas.",
+    "none": "No hay un modelo de lesión aprobado: se ven los datos, señales y alertas.",
+}
 PREDICTION_WHAT_IT_DOES = (
     "Analiza el histórico reciente del jugador y estima si su patrón actual se parece a los "
     "que precedieron molestias en los datos de entrenamiento."
@@ -50,7 +96,19 @@ PREDICTION_REASONS = {
         "El modelo no ha superado a la regla simple de referencia en la validación, así "
         "que no se muestran predicciones operativas. El experimento completo está abajo."
     ),
+    "gate_experimental": (
+        "Mejora a la referencia en la validación, pero sin evidencia estadística suficiente "
+        "(puerta de calidad v2). Se documenta como experimental y no se muestran puntuaciones."
+    ),
+    "gate_rejected": (
+        "No mejora de forma fiable a la referencia en la validación (puerta de calidad v2). "
+        "No se muestran predicciones."
+    ),
     "artifact_missing": "El modelo aprobado no está disponible en este entorno.",
+    "no_output_recovery": (
+        "Sin predicción hoy: el jugador no respondió el cuestionario de hoy y el modelo "
+        "necesita su estado de hoy para estimar el de mañana."
+    ),
     "no_output": (
         "Sin predicción en esta fecha (el modelo no puntúa días con una molestia abierta "
         "ni jugadores sin histórico suficiente)."

@@ -155,26 +155,31 @@ class PostgresRepository:
         )
         return rows[0] if rows else None
 
-    def team_model_outputs(self, team_id: str, day: date) -> list[Row]:
+    def team_model_outputs(self, team_id: str, day: date, model_type: str = "injury") -> list[Row]:
         return self._optional_query(
             """
             select o.* from public.model_outputs o
             join public.players p using (player_id)
-            where p.team_id = %(team_id)s and o.date = %(day)s
+            where p.team_id = %(team_id)s and o.date = %(day)s and o.model_type = %(type)s
             """,
-            {"team_id": team_id, "day": day},
+            {"team_id": team_id, "day": day, "type": model_type},
         )
 
-    def model_output(self, player_id: str, day: date) -> Row | None:
-        rows = self._optional_query(
+    def model_outputs(self, player_id, date_from, date_to, model_type="injury") -> list[Row]:
+        return self._optional_query(
             """
             select * from public.model_outputs
-            where player_id = %(player_id)s and date <= %(day)s
-            order by date desc limit 1
+            where player_id = %(player_id)s and model_type = %(type)s
+              and date between %(date_from)s and %(date_to)s
+            order by date
             """,
-            {"player_id": player_id, "day": day},
+            {
+                "player_id": player_id,
+                "type": model_type,
+                "date_from": date_from,
+                "date_to": date_to,
+            },
         )
-        return rows[0] if rows else None
 
     def pipeline_run(self) -> Row | None:
         rows = self._query("select summary from public.pipeline_runs order by run_id desc limit 1")

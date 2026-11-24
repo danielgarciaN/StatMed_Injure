@@ -21,6 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+survival = ["torch>=2.5"]
 dev = [
     "pytest>=8",
     "httpx>=0.28,<1",

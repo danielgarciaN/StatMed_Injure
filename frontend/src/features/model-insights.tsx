@@ -11,27 +11,59 @@ import { EmptyState } from "@/components/ui";
 import { formatDay, formatNumber } from "@/lib/format";
 import type { ModelInsights, PlayerPrediction } from "@/types";
 
-const LEVEL_TONE = { low: "normal", moderate: "attention", elevated: "priority" } as const;
+const LEVEL_TONE: Record<string, string> = {
+  low: "normal",
+  moderate: "attention",
+  elevated: "priority",
+  insufficient_data: "no_data",
+};
+const STATUS_TONE: Record<string, string> = {
+  approved: "normal",
+  experimental: "attention",
+  rejected: "no_data",
+  none: "no_data",
+};
 
-/** Resumen de una línea para la comparación "Seguimiento vs Modelo". */
+function horizonText(prediction: PlayerPrediction) {
+  if (prediction.horizon_days === 1) return "Mañana";
+  return prediction.horizon_days ? `Próximos ${prediction.horizon_days} días` : "";
+}
+
+/** Estado del modelo (aprobado / experimental / no disponible): siempre visible. */
+export function ModelStatusBadge({ prediction }: { prediction: PlayerPrediction }) {
+  return (
+    <span className={`badge badge-${STATUS_TONE[prediction.status] ?? "no_data"}`}>
+      <span className="dot" aria-hidden />
+      {prediction.status === "approved" ? "Modelo aprobado" : prediction.status_label}
+    </span>
+  );
+}
+
+/** Resumen de una línea para las tarjetas de la cabecera del perfil. */
 export function PredictionSummary({ prediction }: { prediction: PlayerPrediction }) {
-  if (!prediction.available)
+  if (!prediction.available && prediction.status === "approved")
     return (
       <div className="dual-value">
         <span className="badge badge-no_data">
           <span className="dot" aria-hidden />
-          {prediction.status_label}
+          Sin predicción hoy
         </span>
-        <span className="muted">Sin predicción operativa</span>
+        <span className="muted">Modelo aprobado</span>
+      </div>
+    );
+  if (!prediction.available)
+    return (
+      <div className="dual-value">
+        <ModelStatusBadge prediction={prediction} />
       </div>
     );
   return (
     <div className="dual-value">
-      <span className={`badge badge-${prediction.level ? LEVEL_TONE[prediction.level] : "no_data"}`}>
+      <span className={`badge badge-${LEVEL_TONE[prediction.level ?? ""] ?? "no_data"}`}>
         <span className="dot" aria-hidden />
         {prediction.level_label}
       </span>
-      <span className="muted">Próximos {prediction.horizon_days} días</span>
+      <span className="muted">{horizonText(prediction)}</span>
     </div>
   );
 }
@@ -41,18 +73,24 @@ export function PredictionPanel({ prediction }: { prediction: PlayerPrediction }
     <div className="prediction">
       <p className="prediction-what">{prediction.what_it_does}</p>
       {!prediction.available ? (
-        <EmptyState title={`Predicción ${prediction.status_label.toLowerCase()}`}>{prediction.reason}</EmptyState>
+        <EmptyState title={prediction.status_label}>{prediction.reason}</EmptyState>
       ) : (
         <>
           <dl className="facts prediction-facts">
             <div className="fact">
               <dt>Horizonte</dt>
-              <dd>Próximos {prediction.horizon_days} días</dd>
+              <dd>{horizonText(prediction)}</dd>
             </div>
+            {prediction.target && (
+              <div className="fact">
+                <dt>Qué estima</dt>
+                <dd>{prediction.target}</dd>
+              </div>
+            )}
             <div className="fact">
               <dt>Nivel estimado</dt>
               <dd>
-                <span className={`badge badge-${prediction.level ? LEVEL_TONE[prediction.level] : "no_data"}`}>
+                <span className={`badge badge-${LEVEL_TONE[prediction.level ?? ""] ?? "no_data"}`}>
                   <span className="dot" aria-hidden />
                   {prediction.level_label}
                 </span>
@@ -64,6 +102,12 @@ export function PredictionPanel({ prediction }: { prediction: PlayerPrediction }
                 <dd>Percentil {prediction.percentile} de las predicciones de validación</dd>
               </div>
             )}
+            {prediction.data_coverage_label && (
+              <div className="fact">
+                <dt>Cobertura de datos</dt>
+                <dd>{prediction.data_coverage_label}</dd>
+              </div>
+            )}
             {prediction.output_date && (
               <div className="fact">
                 <dt>Última inferencia</dt>
@@ -71,14 +115,14 @@ export function PredictionPanel({ prediction }: { prediction: PlayerPrediction }
               </div>
             )}
           </dl>
-          {prediction.factors.length > 0 && (
+          {prediction.factors.length > 0 && prediction.level !== "insufficient_data" && (
             <>
               <h3>Factores que más influyen en esta estimación</h3>
               <ul className="factor-list">
                 {prediction.factors.map((factor) => (
                   <li key={factor.label}>
                     <span className={factor.direction === "up" ? "factor-up" : "factor-down"}>
-                      {factor.direction === "up" ? "↑ sube" : "↓ baja"}
+                      {factor.direction === "up" ? "↑ empuja hacia arriba" : "↓ empuja hacia abajo"}
                     </span>{" "}
                     {factor.label}
                   </li>
@@ -127,7 +171,7 @@ export function ModelInsightsSection({ insights }: { insights: ModelInsights }) 
                 {insights.horizons.map((row) => (
                   <tr key={String(row.horizon_days)}>
                     <td>{String(row.horizon_days)} días</td>
-                    <td className="num">{formatNumber(Number(row.positives), 0)}</td>
+                    <td className="num">{row.positives == null ? "—" : formatNumber(Number(row.positives), 0)}</td>
                     <td>{String(row.best_baseline)}</td>
                     <td className="num">{formatNumber(Number(row.best_baseline_pr_auc), 3)}</td>
                     <td>{String(row.best_model)}</td>

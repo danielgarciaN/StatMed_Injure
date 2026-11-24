@@ -117,3 +117,42 @@ def fit_model(name: str, train: pd.DataFrame, columns: list[str]) -> Pipeline:
     model = make_models()[name]
     model.fit(train[columns].to_numpy(dtype=float), train["target"].to_numpy())
     return model
+
+
+# --- Ajuste de hiperparámetros DENTRO del entrenamiento --------------------------
+# Rejilla pequeña y razonada. La validación interna es cronológica: el último 25 % de
+# fechas del propio train (con purga del horizonte). El test exterior NUNCA se mira.
+PARAM_GRID: dict[str, list[dict]] = {
+    "regresion_logistica": [{"logisticregression__C": c} for c in (0.03, 0.1, 0.3)],
+    "random_forest": [{"randomforestclassifier__min_samples_leaf": m} for m in (10, 25, 50)],
+    "xgboost": [
+        {"xgbclassifier__max_depth": d, "xgbclassifier__learning_rate": lr}
+        for d, lr in ((2, 0.05), (3, 0.03), (4, 0.03))
+    ],
+}
+
+
+def fit_tuned(
+    name: str, train: pd.DataFrame, columns: list[str], horizon: int = 7
+) -> tuple[Pipeline, dict]:
+    """Elige hiperparámetros con validación interna cronológica y reajusta con todo train."""
+    from sklearn.metrics import average_precision_score
+
+    dates = train["date"]
+    cut = dates.quantile(0.75)
+    inner_train = train[dates <= cut - pd.Timedelta(days=horizon)]
+    inner_valid = train[dates > cut]
+    best, best_score = PARAM_GRID[name][0], -1.0
+    if inner_train["target"].sum() > 0 and inner_valid["target"].sum() > 0:
+        for params in PARAM_GRID[name]:
+            model = make_models()[name].set_params(**params)
+            model.fit(inner_train[columns].to_numpy(dtype=float), inner_train["target"].to_numpy())
+            score = average_precision_score(
+                inner_valid["target"],
+                model.predict_proba(inner_valid[columns].to_numpy(dtype=float))[:, 1],
+            )
+            if score > best_score:
+                best, best_score = params, score
+    model = make_models()[name].set_params(**best)
+    model.fit(train[columns].to_numpy(dtype=float), train["target"].to_numpy())
+    return model, best

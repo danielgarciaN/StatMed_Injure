@@ -51,3 +51,9 @@ Las D1–D10 vienen del encargo del proyecto; las siguientes (A…) se toman dur
 
 **A13 · Modelo registrado pero no desplegado.** Contexto: la regresión logística mejora ligeramente al baseline (PR-AUC 0,065/0,128 frente a 0,062/0,104; 14 frente a 10 de 18 inicios anticipados) sin significación. Decisión: mantener la puerta de calidad de v1 sin cambios, registrar el modelo como no aprobado y mostrar en la app el área de modelo con su estado real. Descartado: relajar la puerta tras ver los resultados.
 
+**A14 · Puerta de calidad v2 prerregistrada.** Antes de los experimentos de la iteración 3 se fijó (commit `d70ba73`) una puerta con cuatro criterios (mejora significativa, estabilidad, carga de falsas alertas, utilidad operativa) y tres estados (approved / experimental / rejected). No se modificó tras ver resultados.
+
+**A15 · Segunda línea de ML: recuperación.** Contexto: la lesión tiene ~30 inicios. Decisión: predecir si mañana el jugador estará por debajo de su rango habitual (definición personal elegida en el perfilado, antes de entrenar; el percentil se descartó por los empates de las escalas 1–5). Resultado: los cuatro targets aprobados; en producto, dolor muscular con XGBoost (elegido entre aprobados por tener SHAP exacto; decisión posterior a los resultados, por explicabilidad).
+
+**A16 · DeepHit como comparación, no como modelo.** Implementado en PyTorch con censura correcta; la regla simple lo supera en C-index y está mal calibrado. No se usa en producto.
+

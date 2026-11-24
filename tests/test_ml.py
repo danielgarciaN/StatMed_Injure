@@ -129,8 +129,8 @@ def _fake_registry(tmp_path, approved: bool):
 def test_no_outputs_without_approved_model(tmp_path):
     days, feats = _fake_registry(tmp_path, approved=False)
     status = model_status(tmp_path)
-    assert status["available"] is False and status["reason"] == "quality_gate_not_passed"
-    out = build_model_outputs(days, feats, status, tmp_path)
+    assert status["available"] is False and status["reason"] == "gate_rejected"
+    out = build_model_outputs(days, feats, {"injury": status}, tmp_path)
     assert out.empty and list(out.columns) == OUTPUT_COLUMNS
 
 
@@ -138,9 +138,11 @@ def test_inference_writes_real_scores_levels_and_factors(tmp_path):
     days, feats = _fake_registry(tmp_path, approved=True)
     status = model_status(tmp_path)
     assert status["available"] is True
-    out = build_model_outputs(days, feats, status, tmp_path)
+    out = build_model_outputs(days, feats, {"injury": status}, tmp_path)
     assert len(out) == 2  # el día dentro de un episodio no se puntúa
-    assert set(out["level"]) <= {"low", "moderate", "elevated"}
+    assert set(out["level"]) <= {"low", "moderate", "elevated", "insufficient_data"}
+    assert set(out["data_coverage"]) <= {"high", "medium", "low"}
+    assert (out["model_type"] == "injury").all()
     assert out["percentile"].between(0, 100).all()
     high = out.set_index("player_id").loc["p1"]
     factors = json.loads(high["factors"])

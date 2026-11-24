@@ -28,7 +28,7 @@ from src.features.monitoring_features import build_features, team_reference_band
 from src.ingestion.bronze import ingest, objective_manifest
 from src.ingestion.gps import build_gps
 from src.ingestion.player_attributes import attach_player_attributes
-from src.models.inference import build_model_outputs, model_status
+from src.models.inference import build_model_outputs, model_statuses
 from src.monitoring.config import RULES_VERSION, product_catalog
 from src.monitoring.signals import build_signals
 from src.transformation.gold import build_gold, data_dictionary
@@ -95,15 +95,16 @@ def run(source: Path, data_dir: Path = DATA_DIR, objective_zips: list[Path] | No
     )
 
     # Modelo: salidas solo si un modelo aprobado existe; si no, tabla vacía con su esquema.
-    status = model_status()
-    outputs = build_model_outputs(gold["player_days"], features, status)
+    statuses = model_statuses()
+    outputs = build_model_outputs(gold["player_days"], features, statuses)
     summary["models"] = _save({"model_outputs": outputs}, layer_dir("models", data_dir))
 
     summary["catalog"] = {
         **product_catalog(),
         "team_references": team_reference_bands(features),
         "organization": ORGANIZATION,
-        "model_status": status,
+        "model_status": statuses["injury"],
+        "model_statuses": statuses,
     }
     summary["source_info"] = {**SOURCE, "bronze_manifest_ingested_at": manifest["ingested_at"]}
     summary["finished_at"] = datetime.now(UTC).isoformat(timespec="seconds")

@@ -1,4 +1,28 @@
-# Model card · `injury7d-regresion_logistica-20261123`
+# Model cards
+
+## 1. Recuperación · `recovery-high_soreness_next_day-xgboost` — **APPROVED** (en producto)
+
+| | |
+|---|---|
+| Tarea | ¿Estará mañana el dolor muscular del jugador por debajo de su rango habitual? (z(t+1) ≤ −1 frente a sus 28 días previos) |
+| Tipo | XGBoost (hiperparámetros elegidos con validación interna cronológica), 49 variables: estado de hoy, contexto de 7 días, comparaciones personales, historial |
+| Datos | 15.142 jugador-días con cuestionario hoy y mañana; 2.342 positivos (15,5 %); 49 jugadores |
+| Rendimiento | PR-AUC 0,386 temporal / 0,399 por jugador frente a 0,273 / 0,278 de la persistencia; IC 95 % de la mejora [+0,08, +0,15] / [+0,10, +0,15]; mejor en los 3 periodos |
+| Puerta v2 | C1–C4 cumplidos → APPROVED |
+| Salida | Score → percentil → Normal / Seguimiento / Atención (top 25 % / top 10 %); "Datos insuficientes" con cobertura baja; factores TreeSHAP por fila |
+| Uso previsto | Anticipar qué jugadores conviene preguntar por su recuperación mañana. No es un diagnóstico ni una probabilidad calibrada |
+| Limitaciones | Requiere el cuestionario de hoy; escalas cortas; una cohorte; autorreporte |
+
+Los modelos de disposición, fatiga y bienestar también están aprobados y registrados; el
+producto muestra solo dolor muscular para no multiplicar alertas.
+
+## 2. Lesión · `injury7d-regresion_logistica-v3` — **REJECTED**
+
+Iteración 3 con features absolutas + personales y ajuste interno: PR-AUC 0,059 / 0,110
+frente a 0,062 / 0,104 de la regla "molestia reciente"; IC de la mejora incluye el 0. No
+escribe `model_outputs`. Detalle: [injury_forecasting.md](injury_forecasting.md).
+
+## 3. Lesión (iteración 2) · `injury7d-regresion_logistica-20261123`
 
 | | |
 |---|---|

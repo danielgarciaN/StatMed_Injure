@@ -46,7 +46,9 @@ def create_app(settings: Settings | None = None, repository: Repository | None =
         elif repo is None:
             from app.repositories.files import FilesRepository
 
-            repo = FilesRepository(settings.data_dir, ROOT / "models" / "results" / "summary.json")
+            repo = FilesRepository(
+                settings.data_dir, ROOT / "models" / "results" / "injury_summary.json"
+            )
         app.state.service = MonitoringService(repo)
         try:
             yield

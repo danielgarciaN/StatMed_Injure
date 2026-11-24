@@ -105,6 +105,8 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
         out[f"{variable}_usual_std"] = spread
         out[f"{variable}_z"] = (value - usual) / spread
         out[f"{variable}_7d_mean"] = _rolling(value, keys, ACUTE_DAYS, RECENT_MIN_REPORTS, "mean")
+        # Tendencia personal: media de la última semana frente a su valor habitual.
+        out[f"{variable}_7d_vs_usual"] = out[f"{variable}_7d_mean"] - usual
 
     # ---- Carga externa (GPS) ----------------------------------------------------------
     # Dentro del periodo con GPS, un día sin registro suma 0 (no entrenó con GPS). Si en
@@ -129,6 +131,12 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
         hsr_28 = _rolling(days["hsr_distance_m"].fillna(0.0), keys, CHRONIC_DAYS, 1, "sum")
         # Alta velocidad reciente frente a su media semanal de las últimas 4 semanas.
         out["hsr_acwr"] = (out["hsr_7d_sum"] / (hsr_28 / 4)).where(covered & (hsr_28 > 0))
+        # Alta velocidad semanal frente a SUS semanas previas (como load_7d_z).
+        previous_hsr = out["hsr_7d_sum"].groupby(keys, sort=False).shift(ACUTE_DAYS)
+        hsr_usual = _rolling(previous_hsr, keys, LOAD_BASELINE_DAYS, LOAD_BASELINE_MIN_DAYS, "mean")
+        hsr_std = _rolling(previous_hsr, keys, LOAD_BASELINE_DAYS, LOAD_BASELINE_MIN_DAYS, "std")
+        hsr_std = np.maximum(hsr_std, LOAD_STD_FLOOR_SHARE * hsr_usual)
+        out["hsr_7d_z"] = ((out["hsr_7d_sum"] - hsr_usual) / hsr_std).where(hsr_std > 0)
 
     # ---- Adherencia al cuestionario ------------------------------------------------
     reported = days["wellness_reported"].astype(float)
@@ -175,7 +183,7 @@ FEATURE_GROUPS = {
     "bienestar": [
         f"{variable}_{suffix}"
         for variable in WELLNESS_VARS
-        for suffix in ("usual", "usual_std", "z", "7d_mean")
+        for suffix in ("usual", "usual_std", "z", "7d_mean", "7d_vs_usual")
     ],
     "gps": [
         "distance_7d_sum",
@@ -185,6 +193,7 @@ FEATURE_GROUPS = {
         "max_speed_28d",
         "gps_days_7d",
         "hsr_acwr",
+        "hsr_7d_z",
     ],
     "adherencia": [
         "wellness_missing_7d",

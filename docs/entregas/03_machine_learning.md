@@ -2,15 +2,26 @@
 
 **Proyecto:** StatMed Injury · **Autor:** Daniel García Nilo · TFM Data Science / IA (Evolve)
 
-> **Resumen.** Se diseñó, entrenó y evaluó un modelo para **ordenar a los jugadores según
-> la probabilidad de que empiece un episodio de molestias en los 7 días siguientes**.
-> Se compararon 4 baselines con regresión logística, Random Forest y XGBoost, con
-> validación temporal y por jugador, sobre el Gold de SoccerMon ampliado con datos GPS. El
-> mejor modelo (regresión logística) iguala o mejora ligeramente a la regla simple
-> "molestia reciente", pero **la mejora no es estadísticamente significativa**. Por eso
-> **no se despliega una predicción operativa**: la aplicación muestra el área de modelo
-> con su estado real y el experimento, y el staff sigue apoyándose en la monitorización
-> estadística.
+> **Resumen.** El ML del proyecto se evaluó para **dos decisiones distintas**, siempre
+> separadas de la monitorización estadística:
+>
+> 1. **Riesgo de lesión (7 días)**: ordenar a los jugadores según la probabilidad de que
+>    empiece un episodio de molestias. Se probaron baselines, regresión logística, Random
+>    Forest, XGBoost y un experimento de supervivencia (DeepHit). **Ningún modelo supera de
+>    forma fiable a la regla "molestia reciente"** → REJECTED, no se despliega.
+> 2. **Recuperación prevista (mañana)**: estimar si el jugador estará mañana por debajo de
+>    su rango habitual (dolor muscular, disposición, fatiga, bienestar). Con miles de
+>    eventos, **XGBoost supera con claridad a los baselines de persistencia** en las dos
+>    validaciones y en todos los periodos → **APPROVED** y en producto (dolor muscular).
+>
+> Ambas decisiones las toma una puerta de calidad **prerregistrada antes de ver los
+> resultados** ([quality_gate.md](../models/quality_gate.md)).
+
+Detalle: [injury_forecasting.md](../models/injury_forecasting.md) ·
+[recovery_forecasting.md](../models/recovery_forecasting.md) ·
+[deephit_experiment.md](../models/deephit_experiment.md). Las secciones 1–4 describen el
+experimento de lesión de la iteración 2 (mismo protocolo); la sección 4 añade los
+resultados de la iteración 3 y la 5 la decisión final de las tres capas.
 
 Código: [`src/models/`](../../src/models/), [`src/evaluation/`](../../src/evaluation/) ·
 Resultados: [`models/results/summary.json`](../../models/results/summary.json) · Lectura
@@ -260,44 +271,87 @@ fuga por la hora del reporte.
 - En producción, cada predicción llevaría sus **factores reales por fila** (SHAP o
   coeficiente × valor), nunca escritos a mano.
 
+### Iteración 3: lesión ampliada, supervivencia y recuperación
+
+**Protocolo añadido:** hiperparámetros ajustados dentro de cada train con validación
+interna cronológica; evaluación por **episodio**, como **ranking** (Recall@5/10 %) y por
+**presupuesto de alertas**; puerta de calidad v2 con cuatro criterios (mejora
+significativa, estabilidad, carga de falsas alertas y utilidad operativa).
+
+**Lesión (k = 7; datos sin cambios: 210 positivos, 30 inicios, 10 jugadores):**
+
+| Candidato | PR-AUC temp. / jugador | Recall@10 % | Episodios anticipados (temp.) | Revisiones por episodio (2 jug./día) |
+|---|---|---|---|---|
+| Molestia reciente | 0,062 / 0,104 | 0,53 | 10 de 19 | 212 |
+| Regresión logística | 0,059 / 0,110 | 0,54 | 11 de 19 | 177 |
+| XGBoost | 0,032 / 0,101 | 0,38 | 10 de 19 | — |
+
+- **Horizontes 1/3/5/7 días:** mismos 30 episodios; ninguno mejora la conclusión.
+- **Features personales:** no ayudan en lesión (solo absolutas: 0,069 / 0,133).
+- **Imputación:** ninguna variante causal cambia el resultado. La interpolación lineal
+  usa el futuro y no es utilizable.
+- **Missingness del cuestionario:** quitarla apenas cambia nada; aun así sería un proxy
+  de adherencia, no una causa.
+- **Puerta v2: REJECTED** (C1 no se cumple en ningún modelo).
+
+**DeepHit** (21 días de histórico, horizonte 7, censura correcta de 300 filas): C-index
+temporal de 0,757 con la mejor configuración, frente a **0,853 de la regla simple**. Por
+grupos de jugadores, 0,611 frente a 0,702. Además está muy mal calibrado (Brier a 7 días
+de 0,56). No aporta.
+
+**Recuperación (mañana, definición personal z ≤ −1; 15.100 filas, 11–16 % positivos, 49
+jugadores):**
+
+| Target | Mejor baseline (PR-AUC temp. / jugador) | XGBoost | IC 95 % de la mejora (temp.) | Estado |
+|---|---|---|---|---|
+| **Dolor muscular** | persistencia 0,273 / 0,278 | **0,386 / 0,399** | [+0,08, +0,15] | APPROVED |
+| Disposición | persistencia 0,206 / 0,207 | 0,332 / 0,388 | [+0,07, +0,18] | APPROVED |
+| Fatiga | frecuencia personal 0,209 / 0,209 | 0,298 / 0,341 | [+0,07, +0,11] | APPROVED |
+| Bienestar | persistencia 0,171 / 0,176 | 0,216 / 0,243 | [+0,03, +0,06] | APPROVED |
+
+Auditoría de fuga superada: el futuro no altera ninguna variable y la etiqueta barajada da
+la prevalencia. Aquí las features personales **sí** son decisivas (dolor muscular: 0,264
+solo absolutas frente a 0,386). Se elige **XGBoost** por tener SHAP exacto por fila,
+decisión tomada tras ver los resultados y por explicabilidad, no por rendimiento.
+
 ## 5. Decisión y uso en el producto
 
-**Puerta de calidad**, fijada antes del experimento y sin cambios desde la v1: un modelo
-solo llega al producto si el IC 95 % de su mejora de PR-AUC frente al mejor baseline queda
-**por encima de 0 en las dos validaciones**.
+**Puerta de calidad v2**, prerregistrada (commit `d70ba73`, anterior a los resultados):
+**APPROVED** = mejora significativa en las dos validaciones + estabilidad (≥ 2 de 3
+periodos) + no más revisiones por acierto que el baseline + recall al 10 % ≥ baseline;
+**EXPERIMENTAL** = mejor en estimación puntual sin significación; **REJECTED** = el resto.
 
-> **Decisión: no desplegar una predicción operativa.** La regresión logística es
-> prometedora (mejor PR-AUC en ambas validaciones y 14 de 18 inicios frente a 10), pero su
-> ventaja no es estadísticamente distinguible del azar con 210 positivos en 10 jugadores.
-> Mostrar niveles de riesgo sería afirmar más de lo que los datos permiten.
+| Capa | Qué responde | Origen | Estado | En la app |
+|---|---|---|---|---|
+| 1 · Seguimiento actual | ¿Qué está pasando? | Estadística individual (señales y alertas) | — | Siempre |
+| 2 · Recuperación prevista | ¿Cómo puede responder mañana? | XGBoost, dolor muscular de mañana | **APPROVED** | Nivel Normal / Seguimiento / Atención, percentil, cobertura, factores SHAP, histórico de predicción; dashboard: N jugadores en atención mañana |
+| 3 · Modelo de lesión | ¿Hay un patrón asociado a lesión próxima? | Regresión logística (mejor candidato) | **REJECTED** | "Modelo de lesión · No disponible", con el motivo y el experimento; sin puntuaciones ni SHAP |
 
-**Qué ve el usuario hoy:**
-1. **Perfil del jugador**, arriba: dos tarjetas lado a lado.
-   - **Seguimiento diario · estadística individual:** "¿Qué está ocurriendo ahora?", con su
-     nivel de seguimiento.
-   - **Predicción del modelo · Machine Learning:** "¿Qué estima el modelo a corto plazo?",
-     con "No disponible".
-2. **Sección "Predicción del modelo"**, abajo: qué hace el modelo, motivo exacto de que no
-   haya predicción y versión registrada. Debajo, el experimento: horizontes, candidatos y
-   cautelas.
-3. **Dashboard:** el bloque "Predicción del modelo" **no aparece** (solo con un modelo
-   aprobado).
+**Qué ve el usuario:**
+1. **Perfil del jugador:** tres tarjetas arriba (Seguimiento actual · Recuperación prevista ·
+   Modelo de lesión), cada una con su origen y su estado. Debajo, una sección por capa.
+2. **Backtesting:** en el histórico de molestias, "¿Qué veía el sistema?" muestra los 7
+   días previos a cada molestia (carga, bienestar, señales y alertas; el percentil del
+   modelo de lesión solo si estuviera aprobado).
+3. **Dashboard:** "Recuperación prevista · mañana" con el recuento por nivel. El bloque de
+   lesión no aparece.
+4. **Cobertura de datos:** cada predicción lleva cobertura alta, media o baja. Con
+   cobertura baja se muestra "Datos insuficientes" y no un nivel.
 
-![Perfil con seguimiento diario frente a predicción del modelo y carga externa GPS (15-oct-2020)](img/07_perfil_gps_2020.png)
+![Recuperación prevista en el perfil (nivel, percentil, cobertura y factores SHAP)](img/09_recuperacion_prevista.png)
+![Histórico de predicción: percentil del modelo y días reales por debajo de lo habitual](img/10_historico_prediccion.png)
+![Backtesting: qué veía el sistema en los 7 días previos a una molestia](img/11_backtesting.png)
 
-**Qué verá cuando un modelo se apruebe** (la ruta está construida y probada con tests):
-- **Inferencia:** `pipeline.run` escribe `model_outputs`.
-- **Perfil:** nivel (Bajo / Moderado / Elevado), horizonte de 7 días, percentil frente a
-  las predicciones de validación, última inferencia, versión, factores reales y el aviso
-  "Estimación basada en patrones históricos. No constituye un diagnóstico".
-- **Dashboard:** "N jugadores con nivel elevado".
+**Contrato con el frontend:** `model_outputs` (`model_type` injury/recovery, `score`,
+`percentile`, `level`, `data_coverage`, `factors` con contribuciones SHAP reales, versión
+y fecha) → `GET /players/{id}/prediction?type=…`, `/prediction-history`,
+`/injuries/{episodio}/backtest` y el bloque del dashboard. Solo los modelos aprobados
+escriben filas.
 
-**La configuración del staff no toca el modelo:** los perfiles de seguimiento cambian
-qué métricas destaca la monitorización, nunca las variables ni los umbrales del modelo
-registrado.
+**La configuración del staff no toca los modelos:** los perfiles de seguimiento cambian lo
+que destaca la monitorización, nunca las variables ni los umbrales de un modelo registrado.
 
-**Siguiente paso para que el modelo tenga sentido:**
-1. Incorporar las temporadas de 2021 (GPS de 2021).
-2. Conseguir lesiones diagnosticadas con fecha de alta.
-3. Repetir el experimento de GPS con validación temporal suficiente.
-4. Recalibrar las probabilidades si un modelo pasa la puerta de calidad.
+**Recomendación:** la mejor funcionalidad de ML real hoy es la **recuperación prevista**.
+Tiene datos suficientes, mejora con claridad a reglas razonables y responde una pregunta
+diaria del staff. La predicción de lesión necesita más eventos (lesiones diagnosticadas,
+más temporadas, GPS de 2021) antes de volver a evaluarse.

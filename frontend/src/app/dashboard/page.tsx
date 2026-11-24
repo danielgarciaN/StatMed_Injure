@@ -132,6 +132,25 @@ export default async function DashboardPage() {
         </Section>
       </div>
 
+      {data.recovery.available && (
+        <Section
+          id="recuperacion"
+          title="Recuperación prevista · mañana"
+          actions={<span className="source-chip model">Machine Learning · modelo aprobado</span>}
+          help="Modelo de recuperación: estima qué jugadores estarán mañana por debajo de su rango habitual de dolor muscular. Independiente de las alertas y del modelo de lesión. No es un diagnóstico."
+        >
+          <div className="stat-row narrow">
+            <StatTile label="Atención" value={data.recovery.elevated} tone="priority" />
+            <StatTile label="Seguimiento" value={data.recovery.moderate} tone="attention" />
+            <StatTile label="Normal" value={data.recovery.low} tone="normal" />
+            <StatTile label="Datos insuficientes" value={data.recovery.insufficient_data} tone="no_data" />
+          </div>
+          <p className="muted">
+            {data.recovery.players_scored} jugadores con cuestionario hoy · modelo {data.recovery.model_version}
+          </p>
+        </Section>
+      )}
+
       {data.model.available && (
         <Section
           id="modelo"

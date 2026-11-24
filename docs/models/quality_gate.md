@@ -38,3 +38,12 @@ puntual (temporal y LOPO) ∧ C3 ∧ C4 · **REJECTED** = el resto.
 |---|---|---|
 | v1 | 16-nov-2026 | Solo C1 |
 | v2 | 23-nov-2026 | Añade C2–C4 y los tres estados. Definida antes de ver los resultados nuevos |
+
+## Resultados al aplicarla (iteración 3)
+
+| Modelo | Estado |
+|---|---|
+| Lesión · regresión logística / Random Forest / XGBoost | REJECTED (C1 no se cumple) |
+| Recuperación · dolor muscular, disposición, fatiga, bienestar (RF y XGBoost) | APPROVED |
+| Recuperación · regresión logística | approved (disposición, bienestar), experimental (fatiga), rejected (dolor muscular) |
+

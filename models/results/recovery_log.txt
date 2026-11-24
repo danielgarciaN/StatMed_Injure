@@ -1,0 +1,10 @@
+high_soreness_next_day rolling_origin {'baseline_prevalencia': 0.153, 'baseline_persistencia': 0.273, 'baseline_frecuencia_personal': 0.203, 'regresion_logistica': 0.289, 'random_forest': 0.397, 'xgboost': 0.386}
+high_soreness_next_day leave_one_player_out {'baseline_prevalencia': 0.116, 'baseline_persistencia': 0.278, 'baseline_frecuencia_personal': 0.211, 'regresion_logistica': 0.279, 'random_forest': 0.399, 'xgboost': 0.399}
+low_readiness_next_day rolling_origin {'baseline_prevalencia': 0.11, 'baseline_persistencia': 0.206, 'baseline_frecuencia_personal': 0.136, 'regresion_logistica': 0.315, 'random_forest': 0.357, 'xgboost': 0.332}
+low_readiness_next_day leave_one_player_out {'baseline_prevalencia': 0.084, 'baseline_persistencia': 0.207, 'baseline_frecuencia_personal': 0.137, 'regresion_logistica': 0.332, 'random_forest': 0.367, 'xgboost': 0.388}
+high_fatigue_next_day rolling_origin {'baseline_prevalencia': 0.134, 'baseline_persistencia': 0.172, 'baseline_frecuencia_personal': 0.209, 'regresion_logistica': 0.234, 'random_forest': 0.31, 'xgboost': 0.298}
+high_fatigue_next_day leave_one_player_out {'baseline_prevalencia': 0.097, 'baseline_persistencia': 0.176, 'baseline_frecuencia_personal': 0.209, 'regresion_logistica': 0.234, 'random_forest': 0.333, 'xgboost': 0.341}
+wellness_drop_next_day rolling_origin {'baseline_prevalencia': 0.114, 'baseline_persistencia': 0.171, 'baseline_frecuencia_personal': 0.142, 'regresion_logistica': 0.211, 'random_forest': 0.226, 'xgboost': 0.216}
+wellness_drop_next_day leave_one_player_out {'baseline_prevalencia': 0.085, 'baseline_persistencia': 0.176, 'baseline_frecuencia_personal': 0.144, 'regresion_logistica': 0.233, 'random_forest': 0.244, 'xgboost': 0.243}
+{'high_soreness_next_day': ('random_forest', 'approved'), 'low_readiness_next_day': ('random_forest', 'approved'), 'high_fatigue_next_day': ('random_forest', 'approved'), 'wellness_drop_next_day': ('random_forest', 'approved')} elegido: high_soreness_next_day
+exit 0

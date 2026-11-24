@@ -1,0 +1,6175 @@
+{
+  "created_at": "2026-11-23T22:32:45+00:00",
+  "definition": "personal",
+  "horizon_days": 1,
+  "features": [
+    "fatigue",
+    "soreness",
+    "readiness",
+    "sleep_quality",
+    "sleep_duration_h",
+    "stress",
+    "mood",
+    "wellness_index",
+    "fatigue_z_today",
+    "soreness_z_today",
+    "readiness_z_today",
+    "wellness_index_z_today",
+    "daily_load",
+    "rpe_mean",
+    "session_minutes",
+    "team_match_day",
+    "load_7d_sum",
+    "ctl_28d",
+    "acwr",
+    "monotony_7d",
+    "sessions_7d",
+    "minutes_7d",
+    "rpe_mean_7d",
+    "days_since_last_session",
+    "fatigue_7d_mean",
+    "soreness_7d_mean",
+    "readiness_7d_mean",
+    "sleep_quality_7d_mean",
+    "sleep_duration_h_7d_mean",
+    "stress_7d_mean",
+    "mood_7d_mean",
+    "wellness_missing_7d",
+    "past_injury_count",
+    "days_since_last_injury",
+    "injury_days_28d",
+    "load_7d_z",
+    "fatigue_z",
+    "soreness_z",
+    "readiness_z",
+    "sleep_quality_z",
+    "sleep_duration_h_z",
+    "stress_z",
+    "mood_z",
+    "fatigue_7d_vs_usual",
+    "soreness_7d_vs_usual",
+    "readiness_7d_vs_usual",
+    "sleep_quality_7d_vs_usual",
+    "sleep_duration_h_7d_vs_usual",
+    "stress_7d_vs_usual",
+    "mood_7d_vs_usual"
+  ],
+  "targets": {
+    "high_soreness_next_day": {
+      "label": "Dolor muscular alto mañana",
+      "definition": "z(t+1) <= -1 frente a sus 28 días previos",
+      "dataset": {
+        "rows": 15142,
+        "positives": 2342,
+        "prevalence": 0.1547,
+        "players": 49
+      },
+      "rolling_origin": {
+        "metrics": {
+          "baseline_prevalencia": {
+            "n": 13160,
+            "positives": 1994,
+            "pr_auc": 0.1532308913112996,
+            "roc_auc": 0.5028408483555629,
+            "precision_at_5": 0.14893617021276595,
+            "recall_at_5": 0.04914744232698094,
+            "reviews_per_hit_at_5": 6.714285714285714,
+            "precision_at_10": 0.1413373860182371,
+            "recall_at_10": 0.09327983951855567,
+            "reviews_per_hit_at_10": 7.075268817204301
+          },
+          "baseline_persistencia": {
+            "n": 13160,
+            "positives": 1994,
+            "pr_auc": 0.27271161740933336,
+            "roc_auc": 0.6006547988942648,
+            "precision_at_5": 0.4072948328267477,
+            "recall_at_5": 0.13440320962888666,
+            "reviews_per_hit_at_5": 2.455223880597015,
+            "precision_at_10": 0.44224924012158057,
+            "recall_at_10": 0.29187562688064195,
+            "reviews_per_hit_at_10": 2.261168384879725
+          },
+          "baseline_frecuencia_personal": {
+            "n": 13160,
+            "positives": 1994,
+            "pr_auc": 0.2026872099454475,
+            "roc_auc": 0.6419532195008812,
+            "precision_at_5": 0.1762917933130699,
+            "recall_at_5": 0.058174523570712136,
+            "reviews_per_hit_at_5": 5.672413793103448,
+            "precision_at_10": 0.20288753799392098,
+            "recall_at_10": 0.13390170511534605,
+            "reviews_per_hit_at_10": 4.928838951310861
+          },
+          "regresion_logistica": {
+            "n": 13160,
+            "positives": 1994,
+            "pr_auc": 0.2888108151739145,
+            "roc_auc": 0.6862731306942501,
+            "precision_at_5": 0.4012158054711246,
+            "recall_at_5": 0.13239719157472418,
+            "reviews_per_hit_at_5": 2.492424242424242,
+            "precision_at_10": 0.3617021276595745,
+            "recall_at_10": 0.238716148445336,
+            "reviews_per_hit_at_10": 2.764705882352941
+          },
+          "random_forest": {
+            "n": 13160,
+            "positives": 1994,
+            "pr_auc": 0.3966584916264792,
+            "roc_auc": 0.7826482537348746,
+            "precision_at_5": 0.5182370820668692,
+            "recall_at_5": 0.17101303911735205,
+            "reviews_per_hit_at_5": 1.9296187683284458,
+            "precision_at_10": 0.4870820668693009,
+            "recall_at_10": 0.3214643931795386,
+            "reviews_per_hit_at_10": 2.0530421216848675
+          },
+          "xgboost": {
+            "n": 13160,
+            "positives": 1994,
+            "pr_auc": 0.3862402790455371,
+            "roc_auc": 0.778972125942578,
+            "precision_at_5": 0.5075987841945289,
+            "recall_at_5": 0.1675025075225677,
+            "reviews_per_hit_at_5": 1.970059880239521,
+            "precision_at_10": 0.4787234042553192,
+            "recall_at_10": 0.3159478435305918,
+            "reviews_per_hit_at_10": 2.088888888888889
+          }
+        },
+        "best_baseline": "baseline_persistencia",
+        "bootstrap": {
+          "baseline_prevalencia": {
+            "pr_auc_ci95": [
+              0.13045679649859818,
+              0.17781847575356083
+            ],
+            "diff_vs_reference_ci95": [
+              -0.15368023820469995,
+              -0.0915496890671684
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.24012959464295802,
+              0.31131130540315505
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_frecuencia_personal": {
+            "pr_auc_ci95": [
+              0.18727560383892214,
+              0.21787370639366574
+            ],
+            "diff_vs_reference_ci95": [
+              -0.10508700023702414,
+              -0.039714364421453305
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "regresion_logistica": {
+            "pr_auc_ci95": [
+              0.2535652465733104,
+              0.3300075769610475
+            ],
+            "diff_vs_reference_ci95": [
+              -0.014593616900345895,
+              0.0464477945955091
+            ],
+            "share_boot_better_than_reference": 0.84
+          },
+          "random_forest": {
+            "pr_auc_ci95": [
+              0.35298981229024157,
+              0.438651391673678
+            ],
+            "diff_vs_reference_ci95": [
+              0.09738588164157198,
+              0.14666267395708432
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "xgboost": {
+            "pr_auc_ci95": [
+              0.3449039765408808,
+              0.4313614673468215
+            ],
+            "diff_vs_reference_ci95": [
+              0.08438703958521658,
+              0.1451107063412213
+            ],
+            "share_boot_better_than_reference": 1.0
+          }
+        },
+        "per_fold": {
+          "test hasta 2020-12-31": {
+            "baseline_prevalencia": 0.1582401555663588,
+            "baseline_persistencia": 0.315713112830695,
+            "baseline_frecuencia_personal": 0.21668805926423718,
+            "regresion_logistica": 0.3274310706681409,
+            "random_forest": 0.4383833122566234,
+            "xgboost": 0.4156126044798342
+          },
+          "test hasta 2021-06-30": {
+            "baseline_prevalencia": 0.14279542017714408,
+            "baseline_persistencia": 0.2528926190546358,
+            "baseline_frecuencia_personal": 0.18183220723334934,
+            "regresion_logistica": 0.25872381235754155,
+            "random_forest": 0.3779109680221853,
+            "xgboost": 0.37075358733854397
+          },
+          "test hasta 2021-12-31": {
+            "baseline_prevalencia": 0.154403441249717,
+            "baseline_persistencia": 0.2631148274146466,
+            "baseline_frecuencia_personal": 0.21046585912699375,
+            "regresion_logistica": 0.2864437946191214,
+            "random_forest": 0.3926827770658597,
+            "xgboost": 0.38674577673338567
+          }
+        }
+      },
+      "leave_one_player_out": {
+        "metrics": {
+          "baseline_prevalencia": {
+            "n": 15142,
+            "positives": 2342,
+            "pr_auc": 0.11637004603540074,
+            "roc_auc": 0.37209981786400514,
+            "precision_at_5": 0.08058124174372523,
+            "recall_at_5": 0.02604611443210931,
+            "reviews_per_hit_at_5": 12.40983606557377,
+            "precision_at_10": 0.062087186261558784,
+            "recall_at_10": 0.04013663535439795,
+            "reviews_per_hit_at_10": 16.106382978723403
+          },
+          "baseline_persistencia": {
+            "n": 15142,
+            "positives": 2342,
+            "pr_auc": 0.2777936101565084,
+            "roc_auc": 0.60352376441076,
+            "precision_at_5": 0.40686922060766184,
+            "recall_at_5": 0.13151152860802734,
+            "reviews_per_hit_at_5": 2.457792207792208,
+            "precision_at_10": 0.4478203434610304,
+            "recall_at_10": 0.28949615713065757,
+            "reviews_per_hit_at_10": 2.2330383480825957
+          },
+          "baseline_frecuencia_personal": {
+            "n": 15142,
+            "positives": 2342,
+            "pr_auc": 0.2108187613219586,
+            "roc_auc": 0.645402383779889,
+            "precision_at_5": 0.19418758256274768,
+            "recall_at_5": 0.0627668659265585,
+            "reviews_per_hit_at_5": 5.149659863945578,
+            "precision_at_10": 0.22324966974900926,
+            "recall_at_10": 0.1443210930828352,
+            "reviews_per_hit_at_10": 4.479289940828402
+          },
+          "regresion_logistica": {
+            "n": 15142,
+            "positives": 2342,
+            "pr_auc": 0.27942619445634187,
+            "roc_auc": 0.6684829672822374,
+            "precision_at_5": 0.39365918097754293,
+            "recall_at_5": 0.12724167378309137,
+            "reviews_per_hit_at_5": 2.540268456375839,
+            "precision_at_10": 0.34081902245706736,
+            "recall_at_10": 0.22032450896669514,
+            "reviews_per_hit_at_10": 2.934108527131783
+          },
+          "random_forest": {
+            "n": 15142,
+            "positives": 2342,
+            "pr_auc": 0.3988119489371159,
+            "roc_auc": 0.7807108307536293,
+            "precision_at_5": 0.5468956406869221,
+            "recall_at_5": 0.17677198975234842,
+            "reviews_per_hit_at_5": 1.828502415458937,
+            "precision_at_10": 0.48877146631439894,
+            "recall_at_10": 0.31596925704526047,
+            "reviews_per_hit_at_10": 2.045945945945946
+          },
+          "xgboost": {
+            "n": 15142,
+            "positives": 2342,
+            "pr_auc": 0.39904554047937074,
+            "roc_auc": 0.7863640518253628,
+            "precision_at_5": 0.5363276089828269,
+            "recall_at_5": 0.17335610589239966,
+            "reviews_per_hit_at_5": 1.8645320197044335,
+            "precision_at_10": 0.476221928665786,
+            "recall_at_10": 0.30785653287788217,
+            "reviews_per_hit_at_10": 2.099861303744799
+          }
+        },
+        "best_baseline": "baseline_persistencia",
+        "bootstrap": {
+          "baseline_prevalencia": {
+            "pr_auc_ci95": [
+              0.10150349955803224,
+              0.13823222523683862
+            ],
+            "diff_vs_reference_ci95": [
+              -0.19312213528462102,
+              -0.12847106039799283
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.245556428586818,
+              0.3186603567825206
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_frecuencia_personal": {
+            "pr_auc_ci95": [
+              0.19425003797968435,
+              0.22432780809255093
+            ],
+            "diff_vs_reference_ci95": [
+              -0.10203088842323906,
+              -0.03734898319526472
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "regresion_logistica": {
+            "pr_auc_ci95": [
+              0.25168550196145156,
+              0.31168630906602185
+            ],
+            "diff_vs_reference_ci95": [
+              -0.03001602827600673,
+              0.03461473165468572
+            ],
+            "share_boot_better_than_reference": 0.58
+          },
+          "random_forest": {
+            "pr_auc_ci95": [
+              0.35520071527252206,
+              0.44131273982104113
+            ],
+            "diff_vs_reference_ci95": [
+              0.09795819887499432,
+              0.13918126040624254
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "xgboost": {
+            "pr_auc_ci95": [
+              0.3649405750584068,
+              0.43464218947354283
+            ],
+            "diff_vs_reference_ci95": [
+              0.09633511903101695,
+              0.1449906783030535
+            ],
+            "share_boot_better_than_reference": 1.0
+          }
+        },
+        "per_fold": null
+      },
+      "gates": {
+        "regresion_logistica": {
+          "gate_version": "v2-2026-11-23",
+          "status": "rejected",
+          "criteria": {
+            "C1_mejora_significativa": false,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": false,
+            "C4_utilidad_operativa": false,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": -0.014593616900345895,
+            "diff_ci_low_lopo": -0.03001602827600673,
+            "pr_auc_temporal": 0.2888108151739145,
+            "pr_auc_lopo": 0.27942619445634187,
+            "baseline_pr_auc_temporal": 0.27271161740933336,
+            "baseline_pr_auc_lopo": 0.2777936101565084,
+            "folds_better": 3,
+            "reviews_per_hit": 2.764705882352941,
+            "baseline_reviews_per_hit": 2.261168384879725,
+            "recall_at_budget": 0.238716148445336,
+            "baseline_recall_at_budget": 0.29187562688064195
+          }
+        },
+        "random_forest": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.09738588164157198,
+            "diff_ci_low_lopo": 0.09795819887499432,
+            "pr_auc_temporal": 0.3966584916264792,
+            "pr_auc_lopo": 0.3988119489371159,
+            "baseline_pr_auc_temporal": 0.27271161740933336,
+            "baseline_pr_auc_lopo": 0.2777936101565084,
+            "folds_better": 3,
+            "reviews_per_hit": 2.0530421216848675,
+            "baseline_reviews_per_hit": 2.261168384879725,
+            "recall_at_budget": 0.3214643931795386,
+            "baseline_recall_at_budget": 0.29187562688064195
+          }
+        },
+        "xgboost": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.08438703958521658,
+            "diff_ci_low_lopo": 0.09633511903101695,
+            "pr_auc_temporal": 0.3862402790455371,
+            "pr_auc_lopo": 0.39904554047937074,
+            "baseline_pr_auc_temporal": 0.27271161740933336,
+            "baseline_pr_auc_lopo": 0.2777936101565084,
+            "folds_better": 3,
+            "reviews_per_hit": 2.088888888888889,
+            "baseline_reviews_per_hit": 2.261168384879725,
+            "recall_at_budget": 0.3159478435305918,
+            "baseline_recall_at_budget": 0.29187562688064195
+          }
+        }
+      },
+      "best_model": "random_forest",
+      "alert_budget": {
+        "baseline_persistencia": [
+          {
+            "budget": "1 jugador/día",
+            "reviews": 1040,
+            "reviews_per_team_day": 1.0,
+            "positive_days_flagged": 328,
+            "false_alerts": 712,
+            "recall": 0.164,
+            "reviews_per_hit": 3.17
+          },
+          {
+            "budget": "2 jugadores/día",
+            "reviews": 2035,
+            "reviews_per_team_day": 1.96,
+            "positive_days_flagged": 562,
+            "false_alerts": 1473,
+            "recall": 0.282,
+            "reviews_per_hit": 3.62
+          },
+          {
+            "budget": "top 5 %",
+            "reviews": 658,
+            "reviews_per_team_day": 0.63,
+            "positive_days_flagged": 268,
+            "false_alerts": 390,
+            "recall": 0.134,
+            "reviews_per_hit": 2.46
+          },
+          {
+            "budget": "top 10 %",
+            "reviews": 1316,
+            "reviews_per_team_day": 1.27,
+            "positive_days_flagged": 582,
+            "false_alerts": 734,
+            "recall": 0.292,
+            "reviews_per_hit": 2.26
+          }
+        ],
+        "random_forest": [
+          {
+            "budget": "1 jugador/día",
+            "reviews": 1040,
+            "reviews_per_team_day": 1.0,
+            "positive_days_flagged": 417,
+            "false_alerts": 623,
+            "recall": 0.209,
+            "reviews_per_hit": 2.49
+          },
+          {
+            "budget": "2 jugadores/día",
+            "reviews": 2035,
+            "reviews_per_team_day": 1.96,
+            "positive_days_flagged": 711,
+            "false_alerts": 1324,
+            "recall": 0.357,
+            "reviews_per_hit": 2.86
+          },
+          {
+            "budget": "top 5 %",
+            "reviews": 658,
+            "reviews_per_team_day": 0.63,
+            "positive_days_flagged": 341,
+            "false_alerts": 317,
+            "recall": 0.171,
+            "reviews_per_hit": 1.93
+          },
+          {
+            "budget": "top 10 %",
+            "reviews": 1316,
+            "reviews_per_team_day": 1.27,
+            "positive_days_flagged": 641,
+            "false_alerts": 675,
+            "recall": 0.321,
+            "reviews_per_hit": 2.05
+          }
+        ]
+      },
+      "explainability": {
+        "method": "coeficiente × valor estandarizado",
+        "global": [
+          {
+            "feature": "fatigue",
+            "label": "Fatiga hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "soreness",
+            "label": "Dolor muscular hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "readiness",
+            "label": "Disposición hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "sleep_quality",
+            "label": "Calidad del sueño hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "sleep_duration_h",
+            "label": "Horas de sueño hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "stress",
+            "label": "Estrés hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "mood",
+            "label": "Ánimo hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "wellness_index",
+            "label": "Bienestar medio hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "fatigue_z_today",
+            "label": "Fatiga hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "soreness_z_today",
+            "label": "Dolor muscular hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "readiness_z_today",
+            "label": "Disposición hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "wellness_index_z_today",
+            "label": "Bienestar hoy frente a lo habitual",
+            "mean_abs": 0.0
+          }
+        ],
+        "individual_example": {
+          "player_id": "TeamA-ecdbd8ec-61a7-4131-97ec-3af76f621f65",
+          "date": "2021-05-26",
+          "factors": [
+            {
+              "label": "Fatiga hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Dolor muscular hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Disposición hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Calidad del sueño hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Horas de sueño hoy",
+              "contribution": 0.0
+            }
+          ]
+        }
+      },
+      "registry": {
+        "version": "recovery-high_soreness_next_day-random_forest-20261123",
+        "model": "random_forest",
+        "status": "approved",
+        "approved": true,
+        "artifact": "models/trained/recovery-high_soreness_next_day-random_forest-20261123.joblib"
+      }
+    },
+    "low_readiness_next_day": {
+      "label": "Disposición baja mañana",
+      "definition": "z(t+1) <= -1 frente a sus 28 días previos",
+      "dataset": {
+        "rows": 15144,
+        "positives": 1694,
+        "prevalence": 0.1119,
+        "players": 49
+      },
+      "rolling_origin": {
+        "metrics": {
+          "baseline_prevalencia": {
+            "n": 13163,
+            "positives": 1467,
+            "pr_auc": 0.11047700768675645,
+            "roc_auc": 0.4917521426699752,
+            "precision_at_5": 0.13829787234042554,
+            "recall_at_5": 0.06203135650988412,
+            "reviews_per_hit_at_5": 7.230769230769231,
+            "precision_at_10": 0.11170212765957446,
+            "recall_at_10": 0.10020449897750511,
+            "reviews_per_hit_at_10": 8.952380952380953
+          },
+          "baseline_persistencia": {
+            "n": 13163,
+            "positives": 1467,
+            "pr_auc": 0.20589677550637955,
+            "roc_auc": 0.5400438115513482,
+            "precision_at_5": 0.35106382978723405,
+            "recall_at_5": 0.1574642126789366,
+            "reviews_per_hit_at_5": 2.8484848484848486,
+            "precision_at_10": 0.2591185410334346,
+            "recall_at_10": 0.23244717109747784,
+            "reviews_per_hit_at_10": 3.8592375366568916
+          },
+          "baseline_frecuencia_personal": {
+            "n": 13163,
+            "positives": 1467,
+            "pr_auc": 0.13637157631059885,
+            "roc_auc": 0.5979294128837154,
+            "precision_at_5": 0.10790273556231003,
+            "recall_at_5": 0.04839809134287662,
+            "reviews_per_hit_at_5": 9.267605633802816,
+            "precision_at_10": 0.1344984802431611,
+            "recall_at_10": 0.12065439672801637,
+            "reviews_per_hit_at_10": 7.435028248587571
+          },
+          "regresion_logistica": {
+            "n": 13163,
+            "positives": 1467,
+            "pr_auc": 0.314667734344503,
+            "roc_auc": 0.7433685285118946,
+            "precision_at_5": 0.45288753799392095,
+            "recall_at_5": 0.20313565098841171,
+            "reviews_per_hit_at_5": 2.208053691275168,
+            "precision_at_10": 0.3738601823708207,
+            "recall_at_10": 0.33537832310838445,
+            "reviews_per_hit_at_10": 2.6747967479674797
+          },
+          "random_forest": {
+            "n": 13163,
+            "positives": 1467,
+            "pr_auc": 0.3569453919291754,
+            "roc_auc": 0.7686825039142018,
+            "precision_at_5": 0.49544072948328266,
+            "recall_at_5": 0.2222222222222222,
+            "reviews_per_hit_at_5": 2.01840490797546,
+            "precision_at_10": 0.39209726443769,
+            "recall_at_10": 0.35173824130879344,
+            "reviews_per_hit_at_10": 2.550387596899225
+          },
+          "xgboost": {
+            "n": 13163,
+            "positives": 1467,
+            "pr_auc": 0.3319255983416626,
+            "roc_auc": 0.7507148838514813,
+            "precision_at_5": 0.46656534954407297,
+            "recall_at_5": 0.2092706203135651,
+            "reviews_per_hit_at_5": 2.1433224755700326,
+            "precision_at_10": 0.38069908814589665,
+            "recall_at_10": 0.34151329243353784,
+            "reviews_per_hit_at_10": 2.626746506986028
+          }
+        },
+        "best_baseline": "baseline_persistencia",
+        "bootstrap": {
+          "baseline_prevalencia": {
+            "pr_auc_ci95": [
+              0.09356591229002613,
+              0.12691637884006599
+            ],
+            "diff_vs_reference_ci95": [
+              -0.1336376433292365,
+              -0.0633461816894569
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.17214195025412654,
+              0.23982180414588244
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_frecuencia_personal": {
+            "pr_auc_ci95": [
+              0.12445389854486433,
+              0.14578457740917952
+            ],
+            "diff_vs_reference_ci95": [
+              -0.10158499224584715,
+              -0.0402159342138477
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "regresion_logistica": {
+            "pr_auc_ci95": [
+              0.2636189336393008,
+              0.3701506166891436
+            ],
+            "diff_vs_reference_ci95": [
+              0.05118075491875428,
+              0.16486449217566368
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "random_forest": {
+            "pr_auc_ci95": [
+              0.3078213412482095,
+              0.4069154007243978
+            ],
+            "diff_vs_reference_ci95": [
+              0.10210220886558002,
+              0.19764509392343102
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "xgboost": {
+            "pr_auc_ci95": [
+              0.2836365982552658,
+              0.384739766185112
+            ],
+            "diff_vs_reference_ci95": [
+              0.0729729045731338,
+              0.17712156680440255
+            ],
+            "share_boot_better_than_reference": 1.0
+          }
+        },
+        "per_fold": {
+          "test hasta 2020-12-31": {
+            "baseline_prevalencia": 0.11256990031607099,
+            "baseline_persistencia": 0.15818345752508423,
+            "baseline_frecuencia_personal": 0.13893417860305995,
+            "regresion_logistica": 0.3393443254796999,
+            "random_forest": 0.2614529315427394,
+            "xgboost": 0.2709727380670622
+          },
+          "test hasta 2021-06-30": {
+            "baseline_prevalencia": 0.10274120440319448,
+            "baseline_persistencia": 0.20682510812310811,
+            "baseline_frecuencia_personal": 0.13173614237354145,
+            "regresion_logistica": 0.2802851886603047,
+            "random_forest": 0.3541527140500516,
+            "xgboost": 0.30495017282555736
+          },
+          "test hasta 2021-12-31": {
+            "baseline_prevalencia": 0.11953814806429704,
+            "baseline_persistencia": 0.25249038047666805,
+            "baseline_frecuencia_personal": 0.1387447881173184,
+            "regresion_logistica": 0.3481228183226702,
+            "random_forest": 0.4261274042140889,
+            "xgboost": 0.40912809446389065
+          }
+        }
+      },
+      "leave_one_player_out": {
+        "metrics": {
+          "baseline_prevalencia": {
+            "n": 15144,
+            "positives": 1694,
+            "pr_auc": 0.08420367926432372,
+            "roc_auc": 0.37965149247508156,
+            "precision_at_5": 0.03963011889035667,
+            "recall_at_5": 0.01770956316410862,
+            "reviews_per_hit_at_5": 25.233333333333334,
+            "precision_at_10": 0.04953764861294584,
+            "recall_at_10": 0.04427390791027155,
+            "reviews_per_hit_at_10": 20.186666666666667
+          },
+          "baseline_persistencia": {
+            "n": 15144,
+            "positives": 1694,
+            "pr_auc": 0.2072893328850967,
+            "roc_auc": 0.5531266266683638,
+            "precision_at_5": 0.3394980184940555,
+            "recall_at_5": 0.15171192443919718,
+            "reviews_per_hit_at_5": 2.945525291828794,
+            "precision_at_10": 0.2655217965653897,
+            "recall_at_10": 0.23730814639905548,
+            "reviews_per_hit_at_10": 3.7661691542288556
+          },
+          "baseline_frecuencia_personal": {
+            "n": 15144,
+            "positives": 1694,
+            "pr_auc": 0.13664310947021446,
+            "roc_auc": 0.5924525660213393,
+            "precision_at_5": 0.1215323645970938,
+            "recall_at_5": 0.05430932703659976,
+            "reviews_per_hit_at_5": 8.228260869565217,
+            "precision_at_10": 0.13672391017173052,
+            "recall_at_10": 0.12219598583234947,
+            "reviews_per_hit_at_10": 7.314009661835748
+          },
+          "regresion_logistica": {
+            "n": 15144,
+            "positives": 1694,
+            "pr_auc": 0.33241203499872973,
+            "roc_auc": 0.7421518765114574,
+            "precision_at_5": 0.5059445178335535,
+            "recall_at_5": 0.22609208972845338,
+            "reviews_per_hit_at_5": 1.9765013054830287,
+            "precision_at_10": 0.3758256274768824,
+            "recall_at_10": 0.3358913813459268,
+            "reviews_per_hit_at_10": 2.6608084358523727
+          },
+          "random_forest": {
+            "n": 15144,
+            "positives": 1694,
+            "pr_auc": 0.36739850569980087,
+            "roc_auc": 0.7674173443994329,
+            "precision_at_5": 0.5284015852047557,
+            "recall_at_5": 0.2361275088547816,
+            "reviews_per_hit_at_5": 1.8925,
+            "precision_at_10": 0.40554821664464996,
+            "recall_at_10": 0.3624557260920897,
+            "reviews_per_hit_at_10": 2.465798045602606
+          },
+          "xgboost": {
+            "n": 15144,
+            "positives": 1694,
+            "pr_auc": 0.3878691168853641,
+            "roc_auc": 0.7808014290542171,
+            "precision_at_5": 0.5495376486129459,
+            "recall_at_5": 0.24557260920897284,
+            "reviews_per_hit_at_5": 1.8197115384615385,
+            "precision_at_10": 0.428665785997358,
+            "recall_at_10": 0.38311688311688313,
+            "reviews_per_hit_at_10": 2.332819722650231
+          }
+        },
+        "best_baseline": "baseline_persistencia",
+        "bootstrap": {
+          "baseline_prevalencia": {
+            "pr_auc_ci95": [
+              0.07122764586547586,
+              0.10033842622158047
+            ],
+            "diff_vs_reference_ci95": [
+              -0.15120764382293694,
+              -0.09311620802021046
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.1781864334109507,
+              0.23761296738856252
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_frecuencia_personal": {
+            "pr_auc_ci95": [
+              0.12445633356313696,
+              0.14721610507334287
+            ],
+            "diff_vs_reference_ci95": [
+              -0.09903433761568385,
+              -0.04582856358852551
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "regresion_logistica": {
+            "pr_auc_ci95": [
+              0.2909847545409624,
+              0.37306047867785397
+            ],
+            "diff_vs_reference_ci95": [
+              0.08183424137023818,
+              0.16756713024574243
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "random_forest": {
+            "pr_auc_ci95": [
+              0.30904561725434493,
+              0.4277705969270631
+            ],
+            "diff_vs_reference_ci95": [
+              0.1070116321834162,
+              0.2097097200526153
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "xgboost": {
+            "pr_auc_ci95": [
+              0.332145244762653,
+              0.44073917137127727
+            ],
+            "diff_vs_reference_ci95": [
+              0.13121935385625688,
+              0.22793387097319523
+            ],
+            "share_boot_better_than_reference": 1.0
+          }
+        },
+        "per_fold": null
+      },
+      "gates": {
+        "regresion_logistica": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.05118075491875428,
+            "diff_ci_low_lopo": 0.08183424137023818,
+            "pr_auc_temporal": 0.314667734344503,
+            "pr_auc_lopo": 0.33241203499872973,
+            "baseline_pr_auc_temporal": 0.20589677550637955,
+            "baseline_pr_auc_lopo": 0.2072893328850967,
+            "folds_better": 3,
+            "reviews_per_hit": 2.6747967479674797,
+            "baseline_reviews_per_hit": 3.8592375366568916,
+            "recall_at_budget": 0.33537832310838445,
+            "baseline_recall_at_budget": 0.23244717109747784
+          }
+        },
+        "random_forest": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.10210220886558002,
+            "diff_ci_low_lopo": 0.1070116321834162,
+            "pr_auc_temporal": 0.3569453919291754,
+            "pr_auc_lopo": 0.36739850569980087,
+            "baseline_pr_auc_temporal": 0.20589677550637955,
+            "baseline_pr_auc_lopo": 0.2072893328850967,
+            "folds_better": 3,
+            "reviews_per_hit": 2.550387596899225,
+            "baseline_reviews_per_hit": 3.8592375366568916,
+            "recall_at_budget": 0.35173824130879344,
+            "baseline_recall_at_budget": 0.23244717109747784
+          }
+        },
+        "xgboost": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.0729729045731338,
+            "diff_ci_low_lopo": 0.13121935385625688,
+            "pr_auc_temporal": 0.3319255983416626,
+            "pr_auc_lopo": 0.3878691168853641,
+            "baseline_pr_auc_temporal": 0.20589677550637955,
+            "baseline_pr_auc_lopo": 0.2072893328850967,
+            "folds_better": 3,
+            "reviews_per_hit": 2.626746506986028,
+            "baseline_reviews_per_hit": 3.8592375366568916,
+            "recall_at_budget": 0.34151329243353784,
+            "baseline_recall_at_budget": 0.23244717109747784
+          }
+        }
+      },
+      "best_model": "random_forest",
+      "alert_budget": {
+        "baseline_persistencia": [
+          {
+            "budget": "1 jugador/día",
+            "reviews": 1040,
+            "reviews_per_team_day": 1.0,
+            "positive_days_flagged": 239,
+            "false_alerts": 801,
+            "recall": 0.163,
+            "reviews_per_hit": 4.35
+          },
+          {
+            "budget": "2 jugadores/día",
+            "reviews": 2035,
+            "reviews_per_team_day": 1.96,
+            "positive_days_flagged": 371,
+            "false_alerts": 1664,
+            "recall": 0.253,
+            "reviews_per_hit": 5.49
+          },
+          {
+            "budget": "top 5 %",
+            "reviews": 658,
+            "reviews_per_team_day": 0.63,
+            "positive_days_flagged": 231,
+            "false_alerts": 427,
+            "recall": 0.157,
+            "reviews_per_hit": 2.85
+          },
+          {
+            "budget": "top 10 %",
+            "reviews": 1316,
+            "reviews_per_team_day": 1.27,
+            "positive_days_flagged": 341,
+            "false_alerts": 975,
+            "recall": 0.232,
+            "reviews_per_hit": 3.86
+          }
+        ],
+        "random_forest": [
+          {
+            "budget": "1 jugador/día",
+            "reviews": 1040,
+            "reviews_per_team_day": 1.0,
+            "positive_days_flagged": 288,
+            "false_alerts": 752,
+            "recall": 0.196,
+            "reviews_per_hit": 3.61
+          },
+          {
+            "budget": "2 jugadores/día",
+            "reviews": 2035,
+            "reviews_per_team_day": 1.96,
+            "positive_days_flagged": 479,
+            "false_alerts": 1556,
+            "recall": 0.327,
+            "reviews_per_hit": 4.25
+          },
+          {
+            "budget": "top 5 %",
+            "reviews": 658,
+            "reviews_per_team_day": 0.63,
+            "positive_days_flagged": 326,
+            "false_alerts": 332,
+            "recall": 0.222,
+            "reviews_per_hit": 2.02
+          },
+          {
+            "budget": "top 10 %",
+            "reviews": 1316,
+            "reviews_per_team_day": 1.27,
+            "positive_days_flagged": 516,
+            "false_alerts": 800,
+            "recall": 0.352,
+            "reviews_per_hit": 2.55
+          }
+        ]
+      },
+      "explainability": {
+        "method": "coeficiente × valor estandarizado",
+        "global": [
+          {
+            "feature": "fatigue",
+            "label": "Fatiga hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "soreness",
+            "label": "Dolor muscular hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "readiness",
+            "label": "Disposición hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "sleep_quality",
+            "label": "Calidad del sueño hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "sleep_duration_h",
+            "label": "Horas de sueño hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "stress",
+            "label": "Estrés hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "mood",
+            "label": "Ánimo hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "wellness_index",
+            "label": "Bienestar medio hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "fatigue_z_today",
+            "label": "Fatiga hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "soreness_z_today",
+            "label": "Dolor muscular hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "readiness_z_today",
+            "label": "Disposición hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "wellness_index_z_today",
+            "label": "Bienestar hoy frente a lo habitual",
+            "mean_abs": 0.0
+          }
+        ],
+        "individual_example": {
+          "player_id": "TeamA-ecdbd8ec-61a7-4131-97ec-3af76f621f65",
+          "date": "2021-09-04",
+          "factors": [
+            {
+              "label": "Fatiga hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Dolor muscular hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Disposición hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Calidad del sueño hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Horas de sueño hoy",
+              "contribution": 0.0
+            }
+          ]
+        }
+      },
+      "registry": {
+        "version": "recovery-low_readiness_next_day-random_forest-20261123",
+        "model": "random_forest",
+        "status": "approved",
+        "approved": true,
+        "artifact": "models/trained/recovery-low_readiness_next_day-random_forest-20261123.joblib"
+      }
+    },
+    "high_fatigue_next_day": {
+      "label": "Fatiga alta mañana",
+      "definition": "z(t+1) <= -1 frente a sus 28 días previos",
+      "dataset": {
+        "rows": 15137,
+        "positives": 2044,
+        "prevalence": 0.135,
+        "players": 49
+      },
+      "rolling_origin": {
+        "metrics": {
+          "baseline_prevalencia": {
+            "n": 13155,
+            "positives": 1778,
+            "pr_auc": 0.13425538496113332,
+            "roc_auc": 0.4942214390073,
+            "precision_at_5": 0.1838905775075988,
+            "recall_at_5": 0.06805399325084364,
+            "reviews_per_hit_at_5": 5.43801652892562,
+            "precision_at_10": 0.13753799392097266,
+            "recall_at_10": 0.10179977502812149,
+            "reviews_per_hit_at_10": 7.2707182320441985
+          },
+          "baseline_persistencia": {
+            "n": 13155,
+            "positives": 1778,
+            "pr_auc": 0.17191167159447895,
+            "roc_auc": 0.5203562522734233,
+            "precision_at_5": 0.23252279635258358,
+            "recall_at_5": 0.0860517435320585,
+            "reviews_per_hit_at_5": 4.300653594771242,
+            "precision_at_10": 0.31534954407294835,
+            "recall_at_10": 0.23340832395950506,
+            "reviews_per_hit_at_10": 3.1710843373493978
+          },
+          "baseline_frecuencia_personal": {
+            "n": 13155,
+            "positives": 1778,
+            "pr_auc": 0.2089160425112023,
+            "roc_auc": 0.6774483735810601,
+            "precision_at_5": 0.22948328267477203,
+            "recall_at_5": 0.08492688413948256,
+            "reviews_per_hit_at_5": 4.357615894039735,
+            "precision_at_10": 0.23556231003039513,
+            "recall_at_10": 0.17435320584926883,
+            "reviews_per_hit_at_10": 4.245161290322581
+          },
+          "regresion_logistica": {
+            "n": 13155,
+            "positives": 1778,
+            "pr_auc": 0.23400530205745465,
+            "roc_auc": 0.6507131640187764,
+            "precision_at_5": 0.32674772036474165,
+            "recall_at_5": 0.12092238470191226,
+            "reviews_per_hit_at_5": 3.0604651162790697,
+            "precision_at_10": 0.2925531914893617,
+            "recall_at_10": 0.21653543307086615,
+            "reviews_per_hit_at_10": 3.418181818181818
+          },
+          "random_forest": {
+            "n": 13155,
+            "positives": 1778,
+            "pr_auc": 0.3099165211797209,
+            "roc_auc": 0.7370215775853894,
+            "precision_at_5": 0.42249240121580545,
+            "recall_at_5": 0.156355455568054,
+            "reviews_per_hit_at_5": 2.366906474820144,
+            "precision_at_10": 0.3837386018237082,
+            "recall_at_10": 0.2840269966254218,
+            "reviews_per_hit_at_10": 2.605940594059406
+          },
+          "xgboost": {
+            "n": 13155,
+            "positives": 1778,
+            "pr_auc": 0.2979087364187743,
+            "roc_auc": 0.7226753688618315,
+            "precision_at_5": 0.42857142857142855,
+            "recall_at_5": 0.15860517435320584,
+            "reviews_per_hit_at_5": 2.3333333333333335,
+            "precision_at_10": 0.3700607902735562,
+            "recall_at_10": 0.2739032620922385,
+            "reviews_per_hit_at_10": 2.702258726899384
+          }
+        },
+        "best_baseline": "baseline_frecuencia_personal",
+        "bootstrap": {
+          "baseline_prevalencia": {
+            "pr_auc_ci95": [
+              0.10718924820672353,
+              0.1583454153330463
+            ],
+            "diff_vs_reference_ci95": [
+              -0.09354472680971394,
+              -0.05304505949812609
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.14621365452875154,
+              0.19771847441635163
+            ],
+            "diff_vs_reference_ci95": [
+              -0.05472934980491199,
+              -0.015130825862049922
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_frecuencia_personal": {
+            "pr_auc_ci95": [
+              0.18422302234520058,
+              0.2268280848407591
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "regresion_logistica": {
+            "pr_auc_ci95": [
+              0.18147172497566466,
+              0.295953179158774
+            ],
+            "diff_vs_reference_ci95": [
+              -0.01689324447689345,
+              0.07817631625563515
+            ],
+            "share_boot_better_than_reference": 0.878
+          },
+          "random_forest": {
+            "pr_auc_ci95": [
+              0.2764372986415314,
+              0.34500693115647296
+            ],
+            "diff_vs_reference_ci95": [
+              0.08041414249988339,
+              0.1263413283543023
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "xgboost": {
+            "pr_auc_ci95": [
+              0.26671805664794984,
+              0.3284009581328147
+            ],
+            "diff_vs_reference_ci95": [
+              0.06772823146342244,
+              0.11341261644590223
+            ],
+            "share_boot_better_than_reference": 1.0
+          }
+        },
+        "per_fold": {
+          "test hasta 2020-12-31": {
+            "baseline_prevalencia": 0.13570038910505836,
+            "baseline_persistencia": 0.17495691719130452,
+            "baseline_frecuencia_personal": 0.212502057337259,
+            "regresion_logistica": 0.24551000835412792,
+            "random_forest": 0.2968583062687761,
+            "xgboost": 0.2569643058721012
+          },
+          "test hasta 2021-06-30": {
+            "baseline_prevalencia": 0.12862083873757024,
+            "baseline_persistencia": 0.16420700785081638,
+            "baseline_frecuencia_personal": 0.20262633279542147,
+            "regresion_logistica": 0.2056124619740386,
+            "random_forest": 0.31137732691736664,
+            "xgboost": 0.30994814199441434
+          },
+          "test hasta 2021-12-31": {
+            "baseline_prevalencia": 0.14149875481095767,
+            "baseline_persistencia": 0.17944510674210828,
+            "baseline_frecuencia_personal": 0.21415139858072374,
+            "regresion_logistica": 0.2675838771100517,
+            "random_forest": 0.3239634123861849,
+            "xgboost": 0.32471176600742757
+          }
+        }
+      },
+      "leave_one_player_out": {
+        "metrics": {
+          "baseline_prevalencia": {
+            "n": 15137,
+            "positives": 2044,
+            "pr_auc": 0.09682018165398276,
+            "roc_auc": 0.3479177562053072,
+            "precision_at_5": 0.013210039630118891,
+            "recall_at_5": 0.004892367906066536,
+            "reviews_per_hit_at_5": 75.7,
+            "precision_at_10": 0.010568031704095112,
+            "recall_at_10": 0.007827788649706457,
+            "reviews_per_hit_at_10": 94.625
+          },
+          "baseline_persistencia": {
+            "n": 15137,
+            "positives": 2044,
+            "pr_auc": 0.1761860402545784,
+            "roc_auc": 0.5280859769856557,
+            "precision_at_5": 0.23513870541611626,
+            "recall_at_5": 0.08708414872798434,
+            "reviews_per_hit_at_5": 4.252808988764045,
+            "precision_at_10": 0.32166446499339496,
+            "recall_at_10": 0.2382583170254403,
+            "reviews_per_hit_at_10": 3.108829568788501
+          },
+          "baseline_frecuencia_personal": {
+            "n": 15137,
+            "positives": 2044,
+            "pr_auc": 0.2088771512060604,
+            "roc_auc": 0.6763205021490847,
+            "precision_at_5": 0.23381770145310435,
+            "recall_at_5": 0.08659491193737769,
+            "reviews_per_hit_at_5": 4.27683615819209,
+            "precision_at_10": 0.23249669749009247,
+            "recall_at_10": 0.17221135029354206,
+            "reviews_per_hit_at_10": 4.301136363636363
+          },
+          "regresion_logistica": {
+            "n": 15137,
+            "positives": 2044,
+            "pr_auc": 0.2343537456676747,
+            "roc_auc": 0.6503081298726572,
+            "precision_at_5": 0.3394980184940555,
+            "recall_at_5": 0.12573385518591,
+            "reviews_per_hit_at_5": 2.945525291828794,
+            "precision_at_10": 0.2939233817701453,
+            "recall_at_10": 0.21771037181996086,
+            "reviews_per_hit_at_10": 3.4022471910112357
+          },
+          "random_forest": {
+            "n": 15137,
+            "positives": 2044,
+            "pr_auc": 0.33343897358948665,
+            "roc_auc": 0.7505934513639666,
+            "precision_at_5": 0.45046235138705415,
+            "recall_at_5": 0.1668297455968689,
+            "reviews_per_hit_at_5": 2.219941348973607,
+            "precision_at_10": 0.4147952443857332,
+            "recall_at_10": 0.30724070450097846,
+            "reviews_per_hit_at_10": 2.410828025477707
+          },
+          "xgboost": {
+            "n": 15137,
+            "positives": 2044,
+            "pr_auc": 0.34059507841980996,
+            "roc_auc": 0.7501740895293237,
+            "precision_at_5": 0.4676354029062087,
+            "recall_at_5": 0.17318982387475537,
+            "reviews_per_hit_at_5": 2.138418079096045,
+            "precision_at_10": 0.42073976221928666,
+            "recall_at_10": 0.3116438356164384,
+            "reviews_per_hit_at_10": 2.376766091051805
+          }
+        },
+        "best_baseline": "baseline_frecuencia_personal",
+        "bootstrap": {
+          "baseline_prevalencia": {
+            "pr_auc_ci95": [
+              0.07807490789682438,
+              0.12468302697133932
+            ],
+            "diff_vs_reference_ci95": [
+              -0.12860346222643232,
+              -0.08489317904615905
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.15339326252463542,
+              0.20077373081657826
+            ],
+            "diff_vs_reference_ci95": [
+              -0.048544628591295436,
+              -0.012066286986455638
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_frecuencia_personal": {
+            "pr_auc_ci95": [
+              0.18647469134128625,
+              0.22614809909283093
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "regresion_logistica": {
+            "pr_auc_ci95": [
+              0.20038320302891902,
+              0.2792577361883181
+            ],
+            "diff_vs_reference_ci95": [
+              -0.007117577211763605,
+              0.06421837673458859
+            ],
+            "share_boot_better_than_reference": 0.924
+          },
+          "random_forest": {
+            "pr_auc_ci95": [
+              0.30006798382418876,
+              0.3716307430859817
+            ],
+            "diff_vs_reference_ci95": [
+              0.09861672082205149,
+              0.15519408949562533
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "xgboost": {
+            "pr_auc_ci95": [
+              0.30398266990843864,
+              0.3802610260464338
+            ],
+            "diff_vs_reference_ci95": [
+              0.10376087277282448,
+              0.16536470912498683
+            ],
+            "share_boot_better_than_reference": 1.0
+          }
+        },
+        "per_fold": null
+      },
+      "gates": {
+        "regresion_logistica": {
+          "gate_version": "v2-2026-11-23",
+          "status": "experimental",
+          "criteria": {
+            "C1_mejora_significativa": false,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": -0.01689324447689345,
+            "diff_ci_low_lopo": -0.007117577211763605,
+            "pr_auc_temporal": 0.23400530205745465,
+            "pr_auc_lopo": 0.2343537456676747,
+            "baseline_pr_auc_temporal": 0.2089160425112023,
+            "baseline_pr_auc_lopo": 0.2088771512060604,
+            "folds_better": 3,
+            "reviews_per_hit": 3.418181818181818,
+            "baseline_reviews_per_hit": 4.245161290322581,
+            "recall_at_budget": 0.21653543307086615,
+            "baseline_recall_at_budget": 0.17435320584926883
+          }
+        },
+        "random_forest": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.08041414249988339,
+            "diff_ci_low_lopo": 0.09861672082205149,
+            "pr_auc_temporal": 0.3099165211797209,
+            "pr_auc_lopo": 0.33343897358948665,
+            "baseline_pr_auc_temporal": 0.2089160425112023,
+            "baseline_pr_auc_lopo": 0.2088771512060604,
+            "folds_better": 3,
+            "reviews_per_hit": 2.605940594059406,
+            "baseline_reviews_per_hit": 4.245161290322581,
+            "recall_at_budget": 0.2840269966254218,
+            "baseline_recall_at_budget": 0.17435320584926883
+          }
+        },
+        "xgboost": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.06772823146342244,
+            "diff_ci_low_lopo": 0.10376087277282448,
+            "pr_auc_temporal": 0.2979087364187743,
+            "pr_auc_lopo": 0.34059507841980996,
+            "baseline_pr_auc_temporal": 0.2089160425112023,
+            "baseline_pr_auc_lopo": 0.2088771512060604,
+            "folds_better": 3,
+            "reviews_per_hit": 2.702258726899384,
+            "baseline_reviews_per_hit": 4.245161290322581,
+            "recall_at_budget": 0.2739032620922385,
+            "baseline_recall_at_budget": 0.17435320584926883
+          }
+        }
+      },
+      "best_model": "random_forest",
+      "alert_budget": {
+        "baseline_frecuencia_personal": [
+          {
+            "budget": "1 jugador/día",
+            "reviews": 1040,
+            "reviews_per_team_day": 1.0,
+            "positive_days_flagged": 265,
+            "false_alerts": 775,
+            "recall": 0.149,
+            "reviews_per_hit": 3.92
+          },
+          {
+            "budget": "2 jugadores/día",
+            "reviews": 2035,
+            "reviews_per_team_day": 1.96,
+            "positive_days_flagged": 485,
+            "false_alerts": 1550,
+            "recall": 0.273,
+            "reviews_per_hit": 4.2
+          },
+          {
+            "budget": "top 5 %",
+            "reviews": 658,
+            "reviews_per_team_day": 0.63,
+            "positive_days_flagged": 151,
+            "false_alerts": 507,
+            "recall": 0.085,
+            "reviews_per_hit": 4.36
+          },
+          {
+            "budget": "top 10 %",
+            "reviews": 1316,
+            "reviews_per_team_day": 1.27,
+            "positive_days_flagged": 310,
+            "false_alerts": 1006,
+            "recall": 0.174,
+            "reviews_per_hit": 4.25
+          }
+        ],
+        "random_forest": [
+          {
+            "budget": "1 jugador/día",
+            "reviews": 1040,
+            "reviews_per_team_day": 1.0,
+            "positive_days_flagged": 331,
+            "false_alerts": 709,
+            "recall": 0.186,
+            "reviews_per_hit": 3.14
+          },
+          {
+            "budget": "2 jugadores/día",
+            "reviews": 2035,
+            "reviews_per_team_day": 1.96,
+            "positive_days_flagged": 574,
+            "false_alerts": 1461,
+            "recall": 0.323,
+            "reviews_per_hit": 3.55
+          },
+          {
+            "budget": "top 5 %",
+            "reviews": 658,
+            "reviews_per_team_day": 0.63,
+            "positive_days_flagged": 278,
+            "false_alerts": 380,
+            "recall": 0.156,
+            "reviews_per_hit": 2.37
+          },
+          {
+            "budget": "top 10 %",
+            "reviews": 1316,
+            "reviews_per_team_day": 1.27,
+            "positive_days_flagged": 505,
+            "false_alerts": 811,
+            "recall": 0.284,
+            "reviews_per_hit": 2.61
+          }
+        ]
+      },
+      "explainability": {
+        "method": "coeficiente × valor estandarizado",
+        "global": [
+          {
+            "feature": "fatigue",
+            "label": "Fatiga hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "soreness",
+            "label": "Dolor muscular hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "readiness",
+            "label": "Disposición hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "sleep_quality",
+            "label": "Calidad del sueño hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "sleep_duration_h",
+            "label": "Horas de sueño hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "stress",
+            "label": "Estrés hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "mood",
+            "label": "Ánimo hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "wellness_index",
+            "label": "Bienestar medio hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "fatigue_z_today",
+            "label": "Fatiga hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "soreness_z_today",
+            "label": "Dolor muscular hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "readiness_z_today",
+            "label": "Disposición hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "wellness_index_z_today",
+            "label": "Bienestar hoy frente a lo habitual",
+            "mean_abs": 0.0
+          }
+        ],
+        "individual_example": {
+          "player_id": "TeamA-b58af410-da77-479e-b93c-e03617b9f36d",
+          "date": "2021-09-04",
+          "factors": [
+            {
+              "label": "Fatiga hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Dolor muscular hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Disposición hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Calidad del sueño hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Horas de sueño hoy",
+              "contribution": 0.0
+            }
+          ]
+        }
+      },
+      "registry": {
+        "version": "recovery-high_fatigue_next_day-random_forest-20261123",
+        "model": "random_forest",
+        "status": "approved",
+        "approved": true,
+        "artifact": "models/trained/recovery-high_fatigue_next_day-random_forest-20261123.joblib"
+      }
+    },
+    "wellness_drop_next_day": {
+      "label": "Bienestar bajo mañana",
+      "definition": "z(t+1) <= -1 frente a sus 28 días previos",
+      "dataset": {
+        "rows": 15106,
+        "positives": 1732,
+        "prevalence": 0.1147,
+        "players": 49
+      },
+      "rolling_origin": {
+        "metrics": {
+          "baseline_prevalencia": {
+            "n": 13130,
+            "positives": 1486,
+            "pr_auc": 0.11399810376224731,
+            "roc_auc": 0.5022310891578008,
+            "precision_at_5": 0.12957317073170732,
+            "recall_at_5": 0.05720053835800808,
+            "reviews_per_hit_at_5": 7.7176470588235295,
+            "precision_at_10": 0.130997715156131,
+            "recall_at_10": 0.11574697173620457,
+            "reviews_per_hit_at_10": 7.633720930232558
+          },
+          "baseline_persistencia": {
+            "n": 13130,
+            "positives": 1486,
+            "pr_auc": 0.17108911235544638,
+            "roc_auc": 0.5922367783499078,
+            "precision_at_5": 0.2652439024390244,
+            "recall_at_5": 0.11709286675639301,
+            "reviews_per_hit_at_5": 3.7701149425287355,
+            "precision_at_10": 0.22543792840822544,
+            "recall_at_10": 0.19919246298788695,
+            "reviews_per_hit_at_10": 4.4358108108108105
+          },
+          "baseline_frecuencia_personal": {
+            "n": 13130,
+            "positives": 1486,
+            "pr_auc": 0.1421630661073156,
+            "roc_auc": 0.6010804263588292,
+            "precision_at_5": 0.15548780487804878,
+            "recall_at_5": 0.06864064602960969,
+            "reviews_per_hit_at_5": 6.431372549019608,
+            "precision_at_10": 0.1507996953541508,
+            "recall_at_10": 0.13324360699865412,
+            "reviews_per_hit_at_10": 6.6313131313131315
+          },
+          "regresion_logistica": {
+            "n": 13130,
+            "positives": 1486,
+            "pr_auc": 0.2112625874850711,
+            "roc_auc": 0.6783982462215765,
+            "precision_at_5": 0.2926829268292683,
+            "recall_at_5": 0.12920592193808883,
+            "reviews_per_hit_at_5": 3.4166666666666665,
+            "precision_at_10": 0.261995430312262,
+            "recall_at_10": 0.23149394347240915,
+            "reviews_per_hit_at_10": 3.816860465116279
+          },
+          "random_forest": {
+            "n": 13130,
+            "positives": 1486,
+            "pr_auc": 0.22558327761924277,
+            "roc_auc": 0.6960013949039079,
+            "precision_at_5": 0.30640243902439024,
+            "recall_at_5": 0.13526244952893673,
+            "reviews_per_hit_at_5": 3.263681592039801,
+            "precision_at_10": 0.27341964965727344,
+            "recall_at_10": 0.24158815612382234,
+            "reviews_per_hit_at_10": 3.6573816155988856
+          },
+          "xgboost": {
+            "n": 13130,
+            "positives": 1486,
+            "pr_auc": 0.21610108582181792,
+            "roc_auc": 0.6816312434895622,
+            "precision_at_5": 0.3048780487804878,
+            "recall_at_5": 0.13458950201884254,
+            "reviews_per_hit_at_5": 3.28,
+            "precision_at_10": 0.26884996191926885,
+            "recall_at_10": 0.23755047106325708,
+            "reviews_per_hit_at_10": 3.7195467422096318
+          }
+        },
+        "best_baseline": "baseline_persistencia",
+        "bootstrap": {
+          "baseline_prevalencia": {
+            "pr_auc_ci95": [
+              0.09657715948411716,
+              0.13294952924605424
+            ],
+            "diff_vs_reference_ci95": [
+              -0.07226762227812028,
+              -0.042440686461196114
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.14746337250680067,
+              0.19671920777474203
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_frecuencia_personal": {
+            "pr_auc_ci95": [
+              0.12795757868101285,
+              0.15530624069239565
+            ],
+            "diff_vs_reference_ci95": [
+              -0.04461926800811742,
+              -0.014144314483523478
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "regresion_logistica": {
+            "pr_auc_ci95": [
+              0.18714939185522314,
+              0.2389059561616678
+            ],
+            "diff_vs_reference_ci95": [
+              0.024467559264168617,
+              0.05710312158443206
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "random_forest": {
+            "pr_auc_ci95": [
+              0.19648695739490377,
+              0.2530820000384359
+            ],
+            "diff_vs_reference_ci95": [
+              0.036174272718640856,
+              0.07259513251931267
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "xgboost": {
+            "pr_auc_ci95": [
+              0.18976911336105923,
+              0.2426975479442304
+            ],
+            "diff_vs_reference_ci95": [
+              0.028351346719215343,
+              0.06385383557601382
+            ],
+            "share_boot_better_than_reference": 1.0
+          }
+        },
+        "per_fold": {
+          "test hasta 2020-12-31": {
+            "baseline_prevalencia": 0.11611489776046738,
+            "baseline_persistencia": 0.16134619824693086,
+            "baseline_frecuencia_personal": 0.14420833574539244,
+            "regresion_logistica": 0.1850111250356546,
+            "random_forest": 0.1974311219114216,
+            "xgboost": 0.18735894196018793
+          },
+          "test hasta 2021-06-30": {
+            "baseline_prevalencia": 0.10988056460369164,
+            "baseline_persistencia": 0.18301050093347085,
+            "baseline_frecuencia_personal": 0.15102196642092933,
+            "regresion_logistica": 0.22556969077449168,
+            "random_forest": 0.26075144495841385,
+            "xgboost": 0.25456586385624896
+          },
+          "test hasta 2021-12-31": {
+            "baseline_prevalencia": 0.11387819787185872,
+            "baseline_persistencia": 0.17185998849763306,
+            "baseline_frecuencia_personal": 0.13292127156279734,
+            "regresion_logistica": 0.23510039573453295,
+            "random_forest": 0.2291385301114859,
+            "xgboost": 0.23235946387838266
+          }
+        }
+      },
+      "leave_one_player_out": {
+        "metrics": {
+          "baseline_prevalencia": {
+            "n": 15106,
+            "positives": 1732,
+            "pr_auc": 0.08538333324805794,
+            "roc_auc": 0.37358360695030274,
+            "precision_at_5": 0.03708609271523179,
+            "recall_at_5": 0.016166281755196306,
+            "reviews_per_hit_at_5": 26.964285714285715,
+            "precision_at_10": 0.04632693580410324,
+            "recall_at_10": 0.04041570438799076,
+            "reviews_per_hit_at_10": 21.585714285714285
+          },
+          "baseline_persistencia": {
+            "n": 15106,
+            "positives": 1732,
+            "pr_auc": 0.17637156940047177,
+            "roc_auc": 0.5974374505909401,
+            "precision_at_5": 0.27019867549668874,
+            "recall_at_5": 0.11778290993071594,
+            "reviews_per_hit_at_5": 3.700980392156863,
+            "precision_at_10": 0.2342819324950364,
+            "recall_at_10": 0.20438799076212472,
+            "reviews_per_hit_at_10": 4.268361581920904
+          },
+          "baseline_frecuencia_personal": {
+            "n": 15106,
+            "positives": 1732,
+            "pr_auc": 0.14406722283005696,
+            "roc_auc": 0.6003237253973533,
+            "precision_at_5": 0.152317880794702,
+            "recall_at_5": 0.06639722863741339,
+            "reviews_per_hit_at_5": 6.565217391304348,
+            "precision_at_10": 0.15618795499669094,
+            "recall_at_10": 0.13625866050808313,
+            "reviews_per_hit_at_10": 6.4025423728813555
+          },
+          "regresion_logistica": {
+            "n": 15106,
+            "positives": 1732,
+            "pr_auc": 0.2328799247381484,
+            "roc_auc": 0.680441843485913,
+            "precision_at_5": 0.3337748344370861,
+            "recall_at_5": 0.14549653579676675,
+            "reviews_per_hit_at_5": 2.996031746031746,
+            "precision_at_10": 0.29053606882859034,
+            "recall_at_10": 0.25346420323325636,
+            "reviews_per_hit_at_10": 3.441913439635535
+          },
+          "random_forest": {
+            "n": 15106,
+            "positives": 1732,
+            "pr_auc": 0.24350630202740325,
+            "roc_auc": 0.7060525731392233,
+            "precision_at_5": 0.3390728476821192,
+            "recall_at_5": 0.14780600461893764,
+            "reviews_per_hit_at_5": 2.94921875,
+            "precision_at_10": 0.28921244209133024,
+            "recall_at_10": 0.2523094688221709,
+            "reviews_per_hit_at_10": 3.45766590389016
+          },
+          "xgboost": {
+            "n": 15106,
+            "positives": 1732,
+            "pr_auc": 0.24292927842143214,
+            "roc_auc": 0.7040519703012049,
+            "precision_at_5": 0.33245033112582784,
+            "recall_at_5": 0.14491916859122403,
+            "reviews_per_hit_at_5": 3.00796812749004,
+            "precision_at_10": 0.2865651886168101,
+            "recall_at_10": 0.25,
+            "reviews_per_hit_at_10": 3.489607390300231
+          }
+        },
+        "best_baseline": "baseline_persistencia",
+        "bootstrap": {
+          "baseline_prevalencia": {
+            "pr_auc_ci95": [
+              0.0725711875345278,
+              0.10488629734616235
+            ],
+            "diff_vs_reference_ci95": [
+              -0.10438653558486322,
+              -0.07360205525544254
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_persistencia": {
+            "pr_auc_ci95": [
+              0.15419110868566294,
+              0.19885906711083073
+            ],
+            "diff_vs_reference_ci95": [
+              0.0,
+              0.0
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "baseline_frecuencia_personal": {
+            "pr_auc_ci95": [
+              0.13129935313396057,
+              0.15537114023606488
+            ],
+            "diff_vs_reference_ci95": [
+              -0.04818077702900472,
+              -0.017370715646232698
+            ],
+            "share_boot_better_than_reference": 0.0
+          },
+          "regresion_logistica": {
+            "pr_auc_ci95": [
+              0.20838750158920452,
+              0.2621883080231166
+            ],
+            "diff_vs_reference_ci95": [
+              0.03947461969196753,
+              0.07859359129990581
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "random_forest": {
+            "pr_auc_ci95": [
+              0.21876450654441348,
+              0.2723504431926393
+            ],
+            "diff_vs_reference_ci95": [
+              0.047036512560972084,
+              0.0911982903666936
+            ],
+            "share_boot_better_than_reference": 1.0
+          },
+          "xgboost": {
+            "pr_auc_ci95": [
+              0.21745655100494307,
+              0.2699305485824264
+            ],
+            "diff_vs_reference_ci95": [
+              0.04791103058613129,
+              0.09018653994421685
+            ],
+            "share_boot_better_than_reference": 1.0
+          }
+        },
+        "per_fold": null
+      },
+      "gates": {
+        "regresion_logistica": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.024467559264168617,
+            "diff_ci_low_lopo": 0.03947461969196753,
+            "pr_auc_temporal": 0.2112625874850711,
+            "pr_auc_lopo": 0.2328799247381484,
+            "baseline_pr_auc_temporal": 0.17108911235544638,
+            "baseline_pr_auc_lopo": 0.17637156940047177,
+            "folds_better": 3,
+            "reviews_per_hit": 3.816860465116279,
+            "baseline_reviews_per_hit": 4.4358108108108105,
+            "recall_at_budget": 0.23149394347240915,
+            "baseline_recall_at_budget": 0.19919246298788695
+          }
+        },
+        "random_forest": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.036174272718640856,
+            "diff_ci_low_lopo": 0.047036512560972084,
+            "pr_auc_temporal": 0.22558327761924277,
+            "pr_auc_lopo": 0.24350630202740325,
+            "baseline_pr_auc_temporal": 0.17108911235544638,
+            "baseline_pr_auc_lopo": 0.17637156940047177,
+            "folds_better": 3,
+            "reviews_per_hit": 3.6573816155988856,
+            "baseline_reviews_per_hit": 4.4358108108108105,
+            "recall_at_budget": 0.24158815612382234,
+            "baseline_recall_at_budget": 0.19919246298788695
+          }
+        },
+        "xgboost": {
+          "gate_version": "v2-2026-11-23",
+          "status": "approved",
+          "criteria": {
+            "C1_mejora_significativa": true,
+            "C2_estabilidad": true,
+            "C3_carga_falsas_alertas": true,
+            "C4_utilidad_operativa": true,
+            "mejor_en_estimacion_puntual": true
+          },
+          "evidence": {
+            "diff_ci_low_temporal": 0.028351346719215343,
+            "diff_ci_low_lopo": 0.04791103058613129,
+            "pr_auc_temporal": 0.21610108582181792,
+            "pr_auc_lopo": 0.24292927842143214,
+            "baseline_pr_auc_temporal": 0.17108911235544638,
+            "baseline_pr_auc_lopo": 0.17637156940047177,
+            "folds_better": 3,
+            "reviews_per_hit": 3.7195467422096318,
+            "baseline_reviews_per_hit": 4.4358108108108105,
+            "recall_at_budget": 0.23755047106325708,
+            "baseline_recall_at_budget": 0.19919246298788695
+          }
+        }
+      },
+      "best_model": "random_forest",
+      "alert_budget": {
+        "baseline_persistencia": [
+          {
+            "budget": "1 jugador/día",
+            "reviews": 1040,
+            "reviews_per_team_day": 1.0,
+            "positive_days_flagged": 198,
+            "false_alerts": 842,
+            "recall": 0.133,
+            "reviews_per_hit": 5.25
+          },
+          {
+            "budget": "2 jugadores/día",
+            "reviews": 2035,
+            "reviews_per_team_day": 1.96,
+            "positive_days_flagged": 334,
+            "false_alerts": 1701,
+            "recall": 0.225,
+            "reviews_per_hit": 6.09
+          },
+          {
+            "budget": "top 5 %",
+            "reviews": 656,
+            "reviews_per_team_day": 0.63,
+            "positive_days_flagged": 174,
+            "false_alerts": 482,
+            "recall": 0.117,
+            "reviews_per_hit": 3.77
+          },
+          {
+            "budget": "top 10 %",
+            "reviews": 1313,
+            "reviews_per_team_day": 1.26,
+            "positive_days_flagged": 296,
+            "false_alerts": 1017,
+            "recall": 0.199,
+            "reviews_per_hit": 4.44
+          }
+        ],
+        "random_forest": [
+          {
+            "budget": "1 jugador/día",
+            "reviews": 1040,
+            "reviews_per_team_day": 1.0,
+            "positive_days_flagged": 234,
+            "false_alerts": 806,
+            "recall": 0.157,
+            "reviews_per_hit": 4.44
+          },
+          {
+            "budget": "2 jugadores/día",
+            "reviews": 2035,
+            "reviews_per_team_day": 1.96,
+            "positive_days_flagged": 400,
+            "false_alerts": 1635,
+            "recall": 0.269,
+            "reviews_per_hit": 5.09
+          },
+          {
+            "budget": "top 5 %",
+            "reviews": 656,
+            "reviews_per_team_day": 0.63,
+            "positive_days_flagged": 201,
+            "false_alerts": 455,
+            "recall": 0.135,
+            "reviews_per_hit": 3.26
+          },
+          {
+            "budget": "top 10 %",
+            "reviews": 1313,
+            "reviews_per_team_day": 1.26,
+            "positive_days_flagged": 359,
+            "false_alerts": 954,
+            "recall": 0.242,
+            "reviews_per_hit": 3.66
+          }
+        ]
+      },
+      "explainability": {
+        "method": "coeficiente × valor estandarizado",
+        "global": [
+          {
+            "feature": "fatigue",
+            "label": "Fatiga hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "soreness",
+            "label": "Dolor muscular hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "readiness",
+            "label": "Disposición hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "sleep_quality",
+            "label": "Calidad del sueño hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "sleep_duration_h",
+            "label": "Horas de sueño hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "stress",
+            "label": "Estrés hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "mood",
+            "label": "Ánimo hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "wellness_index",
+            "label": "Bienestar medio hoy",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "fatigue_z_today",
+            "label": "Fatiga hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "soreness_z_today",
+            "label": "Dolor muscular hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "readiness_z_today",
+            "label": "Disposición hoy frente a lo habitual",
+            "mean_abs": 0.0
+          },
+          {
+            "feature": "wellness_index_z_today",
+            "label": "Bienestar hoy frente a lo habitual",
+            "mean_abs": 0.0
+          }
+        ],
+        "individual_example": {
+          "player_id": "TeamB-7d41e602-eece-328b-ff7b-118e820865d6",
+          "date": "2021-05-01",
+          "factors": [
+            {
+              "label": "Fatiga hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Dolor muscular hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Disposición hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Calidad del sueño hoy",
+              "contribution": 0.0
+            },
+            {
+              "label": "Horas de sueño hoy",
+              "contribution": 0.0
+            }
+          ]
+        }
+      },
+      "registry": {
+        "version": "recovery-wellness_drop_next_day-random_forest-20261123",
+        "model": "random_forest",
+        "status": "approved",
+        "approved": true,
+        "artifact": "models/trained/recovery-wellness_drop_next_day-random_forest-20261123.joblib"
+      }
+    }
+  },
+  "chosen_target": "high_soreness_next_day",
+  "tuning_log": [
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "high_soreness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.1
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "low_readiness_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 4,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.1
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.1
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.1
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.1
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.1
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "regresion_logistica",
+      "C": 0.3
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 10
+    },
+    {
+      "target": "high_fatigue_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 3,
+      "learning_rate": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 25
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "regresion_logistica",
+      "C": 0.03
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "random_forest",
+      "min_samples_leaf": 50
+    },
+    {
+      "target": "wellness_drop_next_day",
+      "model": "xgboost",
+      "max_depth": 2,
+      "learning_rate": 0.05
+    }
+  ],
+  "product": {
+    "model": "xgboost",
+    "target": "high_soreness_next_day",
+    "rule": "Entre los modelos aprobados, el que tiene explicación exacta por fila (TreeSHAP). Decisión tomada tras ver resultados, por explicabilidad, no por rendimiento.",
+    "models": {
+      "high_soreness_next_day": {
+        "registry": {
+          "version": "recovery-high_soreness_next_day-xgboost-20261124",
+          "model": "xgboost",
+          "status": "approved",
+          "approved": true,
+          "artifact": "models/trained/recovery-high_soreness_next_day-xgboost-20261124.joblib"
+        },
+        "explainability": {
+          "method": "TreeSHAP exacto",
+          "global": [
+            {
+              "feature": "soreness_z_today",
+              "label": "Dolor muscular hoy frente a lo habitual",
+              "mean_abs": 0.5499
+            },
+            {
+              "feature": "daily_load",
+              "label": "Carga del día",
+              "mean_abs": 0.2352
+            },
+            {
+              "feature": "soreness_7d_mean",
+              "label": "Dolor muscular (media 7 días)",
+              "mean_abs": 0.1989
+            },
+            {
+              "feature": "soreness",
+              "label": "Dolor muscular hoy",
+              "mean_abs": 0.1828
+            },
+            {
+              "feature": "soreness_z",
+              "label": "Dolor muscular frente a lo habitual",
+              "mean_abs": 0.1379
+            },
+            {
+              "feature": "rpe_mean",
+              "label": "RPE de hoy",
+              "mean_abs": 0.1323
+            },
+            {
+              "feature": "soreness_7d_vs_usual",
+              "label": "Dolor muscular (7 días) frente a lo habitual",
+              "mean_abs": 0.1294
+            },
+            {
+              "feature": "fatigue_7d_mean",
+              "label": "Fatiga (media 7 días)",
+              "mean_abs": 0.0618
+            },
+            {
+              "feature": "ctl_28d",
+              "label": "Carga media 4 semanas",
+              "mean_abs": 0.0602
+            },
+            {
+              "feature": "acwr",
+              "label": "Relación carga reciente/habitual",
+              "mean_abs": 0.0582
+            },
+            {
+              "feature": "readiness_z_today",
+              "label": "Disposición hoy frente a lo habitual",
+              "mean_abs": 0.0555
+            },
+            {
+              "feature": "session_minutes",
+              "label": "Minutos de sesión hoy",
+              "mean_abs": 0.0513
+            }
+          ],
+          "individual_example": {
+            "player_id": "TeamA-ecdbd8ec-61a7-4131-97ec-3af76f621f65",
+            "date": "2021-08-18",
+            "factors": [
+              {
+                "label": "Dolor muscular hoy frente a lo habitual",
+                "contribution": 1.1675
+              },
+              {
+                "label": "Dolor muscular frente a lo habitual",
+                "contribution": 0.2961
+              },
+              {
+                "label": "RPE de hoy",
+                "contribution": 0.2897
+              },
+              {
+                "label": "Día de partido",
+                "contribution": 0.275
+              },
+              {
+                "label": "Carga del día",
+                "contribution": 0.2688
+              }
+            ]
+          }
+        },
+        "pr_auc_temporal": 0.3862402790455371,
+        "pr_auc_lopo": 0.39904554047937074
+      },
+      "low_readiness_next_day": {
+        "registry": {
+          "version": "recovery-low_readiness_next_day-xgboost-20261124",
+          "model": "xgboost",
+          "status": "approved",
+          "approved": true,
+          "artifact": "models/trained/recovery-low_readiness_next_day-xgboost-20261124.joblib"
+        },
+        "explainability": {
+          "method": "TreeSHAP exacto",
+          "global": [
+            {
+              "feature": "readiness_z_today",
+              "label": "Disposición hoy frente a lo habitual",
+              "mean_abs": 0.3418
+            },
+            {
+              "feature": "rpe_mean",
+              "label": "RPE de hoy",
+              "mean_abs": 0.3266
+            },
+            {
+              "feature": "team_match_day",
+              "label": "Día de partido",
+              "mean_abs": 0.1554
+            },
+            {
+              "feature": "daily_load",
+              "label": "Carga del día",
+              "mean_abs": 0.1407
+            },
+            {
+              "feature": "readiness_7d_vs_usual",
+              "label": "Disposición (7 días) frente a lo habitual",
+              "mean_abs": 0.1353
+            },
+            {
+              "feature": "stress_z",
+              "label": "Estrés frente a lo habitual",
+              "mean_abs": 0.0833
+            },
+            {
+              "feature": "sleep_quality_z",
+              "label": "Calidad del sueño frente a lo habitual",
+              "mean_abs": 0.0832
+            },
+            {
+              "feature": "mood_7d_mean",
+              "label": "Ánimo (media 7 días)",
+              "mean_abs": 0.0814
+            },
+            {
+              "feature": "readiness_z",
+              "label": "Disposición frente a lo habitual",
+              "mean_abs": 0.0625
+            },
+            {
+              "feature": "stress_7d_mean",
+              "label": "Estrés (media 7 días)",
+              "mean_abs": 0.0587
+            },
+            {
+              "feature": "rpe_mean_7d",
+              "label": "RPE medio 7 días",
+              "mean_abs": 0.0579
+            },
+            {
+              "feature": "readiness_7d_mean",
+              "label": "Disposición (media 7 días)",
+              "mean_abs": 0.0487
+            }
+          ],
+          "individual_example": {
+            "player_id": "TeamA-705923a2-378f-4f8e-8a29-464837b88cdc",
+            "date": "2020-10-18",
+            "factors": [
+              {
+                "label": "RPE de hoy",
+                "contribution": 1.6242
+              },
+              {
+                "label": "Día de partido",
+                "contribution": 0.7944
+              },
+              {
+                "label": "Carga del día",
+                "contribution": 0.3392
+              },
+              {
+                "label": "Disposición (media 7 días)",
+                "contribution": 0.2251
+              },
+              {
+                "label": "Disposición hoy",
+                "contribution": 0.0983
+              }
+            ]
+          }
+        },
+        "pr_auc_temporal": 0.3319255983416626,
+        "pr_auc_lopo": 0.3878691168853641
+      },
+      "high_fatigue_next_day": {
+        "registry": {
+          "version": "recovery-high_fatigue_next_day-xgboost-20261124",
+          "model": "xgboost",
+          "status": "approved",
+          "approved": true,
+          "artifact": "models/trained/recovery-high_fatigue_next_day-xgboost-20261124.joblib"
+        },
+        "explainability": {
+          "method": "TreeSHAP exacto",
+          "global": [
+            {
+              "feature": "fatigue_z_today",
+              "label": "Fatiga hoy frente a lo habitual",
+              "mean_abs": 0.4082
+            },
+            {
+              "feature": "rpe_mean",
+              "label": "RPE de hoy",
+              "mean_abs": 0.2437
+            },
+            {
+              "feature": "fatigue_7d_mean",
+              "label": "Fatiga (media 7 días)",
+              "mean_abs": 0.1279
+            },
+            {
+              "feature": "daily_load",
+              "label": "Carga del día",
+              "mean_abs": 0.112
+            },
+            {
+              "feature": "fatigue_z",
+              "label": "Fatiga frente a lo habitual",
+              "mean_abs": 0.104
+            },
+            {
+              "feature": "fatigue_7d_vs_usual",
+              "label": "Fatiga (7 días) frente a lo habitual",
+              "mean_abs": 0.0992
+            },
+            {
+              "feature": "team_match_day",
+              "label": "Día de partido",
+              "mean_abs": 0.0791
+            },
+            {
+              "feature": "sleep_quality_7d_mean",
+              "label": "Calidad del sueño (media 7 días)",
+              "mean_abs": 0.0629
+            },
+            {
+              "feature": "stress_z",
+              "label": "Estrés frente a lo habitual",
+              "mean_abs": 0.0507
+            },
+            {
+              "feature": "sleep_quality_z",
+              "label": "Calidad del sueño frente a lo habitual",
+              "mean_abs": 0.0435
+            },
+            {
+              "feature": "monotony_7d",
+              "label": "Monotonía de la carga",
+              "mean_abs": 0.0414
+            },
+            {
+              "feature": "readiness_z_today",
+              "label": "Disposición hoy frente a lo habitual",
+              "mean_abs": 0.0398
+            }
+          ],
+          "individual_example": {
+            "player_id": "TeamA-705923a2-378f-4f8e-8a29-464837b88cdc",
+            "date": "2020-11-10",
+            "factors": [
+              {
+                "label": "RPE de hoy",
+                "contribution": 0.97
+              },
+              {
+                "label": "Día de partido",
+                "contribution": 0.5276
+              },
+              {
+                "label": "Carga del día",
+                "contribution": 0.2286
+              },
+              {
+                "label": "Fatiga hoy frente a lo habitual",
+                "contribution": 0.2266
+              },
+              {
+                "label": "Estrés frente a lo habitual",
+                "contribution": 0.1486
+              }
+            ]
+          }
+        },
+        "pr_auc_temporal": 0.2979087364187743,
+        "pr_auc_lopo": 0.34059507841980996
+      },
+      "wellness_drop_next_day": {
+        "registry": {
+          "version": "recovery-wellness_drop_next_day-xgboost-20261124",
+          "model": "xgboost",
+          "status": "approved",
+          "approved": true,
+          "artifact": "models/trained/recovery-wellness_drop_next_day-xgboost-20261124.joblib"
+        },
+        "explainability": {
+          "method": "TreeSHAP exacto",
+          "global": [
+            {
+              "feature": "wellness_index_z_today",
+              "label": "Bienestar hoy frente a lo habitual",
+              "mean_abs": 0.2424
+            },
+            {
+              "feature": "rpe_mean",
+              "label": "RPE de hoy",
+              "mean_abs": 0.1844
+            },
+            {
+              "feature": "mood_7d_mean",
+              "label": "Ánimo (media 7 días)",
+              "mean_abs": 0.1579
+            },
+            {
+              "feature": "sleep_quality_7d_mean",
+              "label": "Calidad del sueño (media 7 días)",
+              "mean_abs": 0.1475
+            },
+            {
+              "feature": "daily_load",
+              "label": "Carga del día",
+              "mean_abs": 0.1194
+            },
+            {
+              "feature": "stress_7d_vs_usual",
+              "label": "Estrés (7 días) frente a lo habitual",
+              "mean_abs": 0.0965
+            },
+            {
+              "feature": "stress_z",
+              "label": "Estrés frente a lo habitual",
+              "mean_abs": 0.0789
+            },
+            {
+              "feature": "fatigue_7d_vs_usual",
+              "label": "Fatiga (7 días) frente a lo habitual",
+              "mean_abs": 0.0737
+            },
+            {
+              "feature": "sleep_quality_7d_vs_usual",
+              "label": "Calidad del sueño (7 días) frente a lo habitual",
+              "mean_abs": 0.0559
+            },
+            {
+              "feature": "fatigue_z_today",
+              "label": "Fatiga hoy frente a lo habitual",
+              "mean_abs": 0.0558
+            },
+            {
+              "feature": "fatigue_7d_mean",
+              "label": "Fatiga (media 7 días)",
+              "mean_abs": 0.0506
+            },
+            {
+              "feature": "load_7d_sum",
+              "label": "Carga semanal",
+              "mean_abs": 0.0505
+            }
+          ],
+          "individual_example": {
+            "player_id": "TeamB-7d41e602-eece-328b-ff7b-118e820865d6",
+            "date": "2021-05-01",
+            "factors": [
+              {
+                "label": "RPE de hoy",
+                "contribution": 0.5563
+              },
+              {
+                "label": "Estrés (7 días) frente a lo habitual",
+                "contribution": 0.4123
+              },
+              {
+                "label": "Bienestar hoy frente a lo habitual",
+                "contribution": 0.3698
+              },
+              {
+                "label": "Carga del día",
+                "contribution": 0.2017
+              },
+              {
+                "label": "Calidad del sueño (media 7 días)",
+                "contribution": 0.1994
+              }
+            ]
+          }
+        },
+        "pr_auc_temporal": 0.21610108582181792,
+        "pr_auc_lopo": 0.24292927842143214
+      }
+    }
+  },
+  "ablation_personal_features": {
+    "model": "xgboost",
+    "absolute_features": [
+      "fatigue",
+      "soreness",
+      "readiness",
+      "sleep_quality",
+      "sleep_duration_h",
+      "stress",
+      "mood",
+      "wellness_index",
+      "daily_load",
+      "rpe_mean",
+      "session_minutes",
+      "team_match_day",
+      "load_7d_sum",
+      "ctl_28d",
+      "acwr",
+      "monotony_7d",
+      "sessions_7d",
+      "minutes_7d",
+      "rpe_mean_7d",
+      "days_since_last_session",
+      "fatigue_7d_mean",
+      "soreness_7d_mean",
+      "readiness_7d_mean",
+      "sleep_quality_7d_mean",
+      "sleep_duration_h_7d_mean",
+      "stress_7d_mean",
+      "mood_7d_mean",
+      "wellness_missing_7d",
+      "past_injury_count",
+      "days_since_last_injury",
+      "injury_days_28d"
+    ],
+    "results": {
+      "high_soreness_next_day": {
+        "rolling_origin": {
+          "absolutas": 0.264,
+          "absolutas_mas_personales": 0.386
+        },
+        "leave_one_player_out": {
+          "absolutas": 0.27,
+          "absolutas_mas_personales": 0.399
+        }
+      },
+      "low_readiness_next_day": {
+        "rolling_origin": {
+          "absolutas": 0.316,
+          "absolutas_mas_personales": 0.332
+        },
+        "leave_one_player_out": {
+          "absolutas": 0.334,
+          "absolutas_mas_personales": 0.388
+        }
+      }
+    }
+  }
+}

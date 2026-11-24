@@ -12,7 +12,9 @@ import type {
   InjuryHistory,
   Meta,
   ModelInsights,
+  Backtest,
   PlayerPrediction,
+  PredictionHistory,
   PlayerProfile,
   PlayerSeries,
   Squad,
@@ -85,8 +87,18 @@ export const api = {
       date,
       period,
     }),
-  prediction: (id: string, date?: string) =>
-    get<PlayerPrediction>(`/players/${encodeURIComponent(id)}/prediction`, { date }),
+  prediction: (id: string, date?: string, type: ModelType = "injury") =>
+    get<PlayerPrediction>(`/players/${encodeURIComponent(id)}/prediction`, { date, type }),
+  predictionHistory: (id: string, date?: string, type: ModelType = "injury", days = 120) =>
+    get<PredictionHistory>(`/players/${encodeURIComponent(id)}/prediction-history`, {
+      date,
+      type,
+      days,
+    }),
+  backtest: (id: string, episode: string) =>
+    get<Backtest>(
+      `/players/${encodeURIComponent(id)}/injuries/${encodeURIComponent(episode)}/backtest`,
+    ),
   timeline: (id: string, date?: string, days = 60) =>
     get<Timeline>(`/players/${encodeURIComponent(id)}/timeline`, {
       date,
@@ -98,6 +110,7 @@ export const api = {
   meta: () => get<Meta>("/meta"),
 };
 
+export type ModelType = "injury" | "recovery";
 export type SeriesPeriod = "7d" | "28d" | "3m" | "season";
 
 export type Result<T> = { data: T; error?: undefined } | { data?: undefined; error: string };

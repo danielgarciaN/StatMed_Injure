@@ -21,7 +21,7 @@ La interfaz usa masculino genérico; los datos de SoccerMon proceden de futbolis
 | **Datos** | [SoccerMon](https://zenodo.org/records/10033832) (CC BY 4.0): 2 equipos femeninos noruegos, 2020–2021. Subjetivo (sRPE, bienestar, molestias) + **GPS STATSports 2020 de ambos equipos (40 GB comprimidos, procesados en streaming)**. 64 jugadores, 27.911 jugador-días |
 | **Producto** | App web con 4 pantallas: Dashboard, Plantilla, Alertas, Análisis (perfil del jugador) |
 | **Monitorización** | Capa estadística: valor actual vs. habitual de cada jugador → señales → alertas. **No es ML** |
-| **ML** | Experimento completo (Entrega 03): 4 baselines vs regresión logística, Random Forest y XGBoost. **El mejor modelo no supera de forma significativa a la regla "molestia reciente"** → registrado pero no desplegado; la app muestra el área de modelo con su estado real |
+| **ML** | Dos decisiones evaluadas con una puerta de calidad prerregistrada. **Recuperación prevista (mañana): APROBADA** (XGBoost supera a la persistencia, PR-AUC 0,39 frente a 0,27) y en producto. **Riesgo de lesión (7 días): RECHAZADO** (ni modelos clásicos ni DeepHit superan a la regla "molestia reciente") |
 
 ## Arquitectura
 
@@ -34,10 +34,11 @@ SoccerMon (subjetivo + GPS)
     Pipeline (Bronze → Silver → Gold)
         ↓
       Gold (jugador-día)
-        ├── Monitorización → Señales → Alertas        "¿qué está ocurriendo ahora?"
-        └── ML → Predicción → model_outputs           "¿qué estima el modelo a 7 días?"
+        ├── Monitorización → Señales → Alertas          "¿qué está pasando?"
+        ├── ML recuperación → model_outputs (aprobado)  "¿cómo responderá mañana?"
+        └── ML lesión → no aprobado (sin salidas)       "¿patrón asociado a lesión?"
                         ↓
-                 Supabase → FastAPI → App (perfil: "Seguimiento diario" | "Predicción del modelo")
+                 Supabase → FastAPI → App (perfil: Seguimiento · Recuperación prevista · Modelo de lesión)
 ```
 
 ```mermaid
@@ -152,7 +153,8 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 | [Auditoría de textos](docs/product/auditoria-textos.md) | Qué texto viene de datos y qué se eliminó |
 | [Linaje de métricas](docs/data/metric-lineage.md) | De la pantalla a la columna de origen |
 | [Esquema Gold y GPS](docs/data/gold-schema.md) | Inventario de los zips, Bronze/Silver/Gold con GPS, volumen |
-| [Model card](docs/models/model_card.md) | Ficha del modelo registrado (no aprobado) |
+| [Model cards](docs/models/model_card.md) | Recuperación (aprobado) y lesión (rechazado) |
+| [Predicción de lesión](docs/models/injury_forecasting.md) · [Recuperación](docs/models/recovery_forecasting.md) · [DeepHit](docs/models/deephit_experiment.md) · [Puerta de calidad](docs/models/quality_gate.md) | Experimentos ML de la iteración 3 |
 | [ML: objetivo y arquitectura](docs/models/ml_pipeline.md) | Monitorización vs modelo, flujo hasta `model_outputs` |
 | [Arquitectura](docs/architecture/arquitectura.md) · [Despliegue](docs/architecture/despliegue.md) | Diagramas, base de datos, infraestructura |
 | [Decisiones](docs/decisions.md) | Registro de decisiones y alternativas descartadas |

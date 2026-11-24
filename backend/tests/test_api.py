@@ -163,3 +163,40 @@ def test_meta_documents_source_rules_and_limits(client):
     from src.transformation.gold import PLAYER_DAYS_DICTIONARY
 
     assert len(body["data_dictionary"]) == len(PLAYER_DAYS_DICTIONARY)
+
+
+def test_three_layers_are_separate(client, player_id):
+    """Seguimiento, recuperación y lesión: tipos y estados independientes."""
+    injury = client.get(f"/api/v1/players/{player_id}/prediction?type=injury").json()
+    recovery = client.get(f"/api/v1/players/{player_id}/prediction?type=recovery").json()
+    assert injury["model_type"] == "injury" and recovery["model_type"] == "recovery"
+    assert injury["title"] != recovery["title"]
+    for body in (injury, recovery):
+        assert body["status"] in ("approved", "experimental", "rejected", "none")
+        if body["status"] != "approved":
+            # Sin modelo aprobado nunca hay nivel, percentil ni factores.
+            assert body["available"] is False and body["level"] is None and body["factors"] == []
+        if body["available"]:
+            assert body["level"] in ("low", "moderate", "elevated", "insufficient_data")
+            assert body["data_coverage"] in ("high", "medium", "low")
+
+
+def test_prediction_history_only_real_outputs(client, player_id):
+    for kind in ("injury", "recovery"):
+        body = client.get(f"/api/v1/players/{player_id}/prediction-history?type={kind}").json()
+        if body["status"] != "approved":
+            assert body["points"] == []
+
+
+def test_backtest_shows_the_week_before_an_onset(client, team):
+    squad = client.get(f"/api/v1/teams/{team['team_id']}/squad?date=2021-12-31").json()
+    for player in squad["players"]:
+        episodes = client.get(f"/api/v1/players/{player['player_id']}/injuries").json()["episodes"]
+        if episodes:
+            episode = episodes[0]
+            url = f"/api/v1/players/{player['player_id']}/injuries/{episode['episode_id']}/backtest"
+            body = client.get(url).json()
+            assert len(body["days"]) == 7
+            assert all(day["date"] < body["onset_date"] for day in body["days"])
+            assert client.get(url.replace(episode["episode_id"], "nada")).status_code == 404
+            return

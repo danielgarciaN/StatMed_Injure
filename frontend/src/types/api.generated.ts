@@ -150,9 +150,49 @@ export interface paths {
         };
         /**
          * Prediction
-         * @description Salida del modelo de ML (separada de la monitorización). Hoy: no disponible.
+         * @description Salida de un modelo de ML (lesión o recuperación), separada de la monitorización.
          */
         get: operations["prediction_api_v1_players__player_id__prediction_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/players/{player_id}/prediction-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prediction History
+         * @description Histórico de predicciones reales (solo modelo aprobado) con los eventos reales.
+         */
+        get: operations["prediction_history_api_v1_players__player_id__prediction_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/players/{player_id}/injuries/{episode_id}/backtest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Backtest
+         * @description ¿Qué veía el sistema en los 7 días previos a una molestia pasada?
+         */
+        get: operations["backtest_api_v1_players__player_id__injuries__episode_id__backtest_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -329,6 +369,54 @@ export interface components {
             /** Alerts */
             alerts: components["schemas"]["Alert"][];
         };
+        /**
+         * Backtest
+         * @description ¿Qué veía el sistema antes de una molestia pasada? (7 días previos).
+         */
+        Backtest: {
+            /** Player Id */
+            player_id: string;
+            /** Episode Id */
+            episode_id: string;
+            /**
+             * Onset Date
+             * Format: date
+             */
+            onset_date: string;
+            /** Body Areas */
+            body_areas: string[];
+            /** Severity Label */
+            severity_label: string;
+            /** Days */
+            days: components["schemas"]["BacktestDay"][];
+            /**
+             * Model Status
+             * @enum {string}
+             */
+            model_status: "approved" | "experimental" | "rejected" | "none";
+            /** Model Note */
+            model_note: string;
+        };
+        /** BacktestDay */
+        BacktestDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Daily Load */
+            daily_load: number | null;
+            /** Readings */
+            readings: {
+                [key: string]: number | null;
+            };
+            /** Signals */
+            signals: string[];
+            /** Alert Level */
+            alert_level: ("attention" | "priority") | null;
+            /** Model Score Percentile */
+            model_score_percentile: number | null;
+        };
         /** Dashboard */
         Dashboard: {
             team: components["schemas"]["Team"];
@@ -341,6 +429,7 @@ export interface components {
             counts: components["schemas"]["DashboardCounts"];
             wellness_index: components["schemas"]["TeamMetric"];
             model: components["schemas"]["ModelSnapshot"];
+            recovery: components["schemas"]["ModelSnapshot"];
             /** Attention Players */
             attention_players: components["schemas"]["PlayerSummary"][];
             /** Recent Alerts */
@@ -644,6 +733,14 @@ export interface components {
         ModelSnapshot: {
             /** Available */
             available: boolean;
+            /**
+             * Model Type
+             * @default injury
+             * @enum {string}
+             */
+            model_type: "injury" | "recovery";
+            /** Title */
+            title?: string | null;
             /** Horizon Days */
             horizon_days?: number | null;
             /** Model Version */
@@ -653,6 +750,11 @@ export interface components {
              * @default 0
              */
             players_scored: number;
+            /**
+             * Insufficient Data
+             * @default 0
+             */
+            insufficient_data: number;
             /**
              * Elevated
              * @default 0
@@ -744,13 +846,26 @@ export interface components {
         };
         /**
          * PlayerPrediction
-         * @description Salida del modelo para un jugador. Separada de la monitorización estadística.
+         * @description Salida de un modelo (lesión o recuperación) para un jugador. Separada de la
+         *     monitorización estadística y entre tipos.
          */
         PlayerPrediction: {
+            /**
+             * Model Type
+             * @enum {string}
+             */
+            model_type: "injury" | "recovery";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "approved" | "experimental" | "rejected" | "none";
             /** Available */
             available: boolean;
             /** Status Label */
             status_label: string;
+            /** Title */
+            title: string;
             /** Reason */
             reason: string | null;
             /** What It Does */
@@ -766,11 +881,15 @@ export interface components {
             /** Output Date */
             output_date?: string | null;
             /** Level */
-            level?: ("low" | "moderate" | "elevated") | null;
+            level?: ("low" | "moderate" | "elevated" | "insufficient_data") | null;
             /** Level Label */
             level_label?: string | null;
             /** Percentile */
             percentile?: number | null;
+            /** Data Coverage */
+            data_coverage?: ("high" | "medium" | "low") | null;
+            /** Data Coverage Label */
+            data_coverage_label?: string | null;
             /**
              * Factors
              * @default []
@@ -896,6 +1015,44 @@ export interface components {
              * @enum {string}
              */
             direction: "up" | "down";
+        };
+        /**
+         * PredictionHistory
+         * @description Histórico de predicciones REALES (solo modelo aprobado) con los eventos reales.
+         */
+        PredictionHistory: {
+            /**
+             * Model Type
+             * @enum {string}
+             */
+            model_type: "injury" | "recovery";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "approved" | "experimental" | "rejected" | "none";
+            /** Available */
+            available: boolean;
+            /** Points */
+            points: components["schemas"]["PredictionPoint"][];
+            /** Events */
+            events: string[];
+            /** Event Label */
+            event_label: string;
+        };
+        /** PredictionPoint */
+        PredictionPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Score */
+            score: number;
+            /** Percentile */
+            percentile: number | null;
+            /** Level */
+            level: string;
         };
         /**
          * Questionnaire
@@ -1402,6 +1559,7 @@ export interface operations {
             query?: {
                 /** @description Fecha de consulta (ISO). Por defecto, el último día con datos. */
                 date?: string | null;
+                type?: "injury" | "recovery";
             };
             header?: never;
             path: {
@@ -1418,6 +1576,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlayerPrediction"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prediction_history_api_v1_players__player_id__prediction_history_get: {
+        parameters: {
+            query?: {
+                /** @description Fecha de consulta (ISO). Por defecto, el último día con datos. */
+                date?: string | null;
+                days?: number;
+                type?: "injury" | "recovery";
+            };
+            header?: never;
+            path: {
+                player_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionHistory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    backtest_api_v1_players__player_id__injuries__episode_id__backtest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                player_id: string;
+                episode_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Backtest"];
                 };
             };
             /** @description Validation Error */

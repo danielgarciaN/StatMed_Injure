@@ -15,7 +15,7 @@ from psycopg.types.json import Jsonb
 from src.transformation.gold import data_dictionary
 from src.utils.config import ROOT
 
-MODEL_SUMMARY = ROOT / "models" / "results" / "summary.json"
+MODEL_SUMMARY = ROOT / "models" / "results" / "injury_summary.json"
 
 # tabla destino -> (capa, fichero parquet). El orden respeta las claves foráneas.
 SOURCES = {
@@ -88,7 +88,14 @@ def load_all(data_dir: Path, dsn: str, run_summary: dict) -> dict[str, int]:
                 cursor.execute(
                     "insert into public.model_runs (target, shown_in_product, summary) "
                     "values (%s, %s, %s)",
-                    (summary["target"], summary["shown_in_product"], Jsonb(summary)),
+                    (
+                        summary["target"],
+                        summary.get(
+                            "shown_in_product",
+                            (summary.get("registry") or {}).get("approved", False),
+                        ),
+                        Jsonb(summary),
+                    ),
                 )
                 counts["model_runs"] = 1
             cursor.execute(

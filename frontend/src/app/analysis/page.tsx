@@ -24,7 +24,13 @@ import {
   Section,
   StatTile,
 } from "@/components/ui";
-import { ModelInsightsSection, PredictionPanel, PredictionSummary } from "@/features/model-insights";
+import {
+  ModelInsightsSection,
+  ModelStatusBadge,
+  PredictionPanel,
+  PredictionSummary,
+} from "@/features/model-insights";
+import { PredictionHistoryChart } from "@/components/charts";
 import { PlayerPicker } from "@/features/player-picker";
 import { TimelineList } from "@/features/timeline";
 import { api, safely, type SeriesPeriod } from "@/lib/api";
@@ -58,7 +64,8 @@ const ANCHORS = [
   ["estado", "Estado"],
   ["timeline", "Cronología"],
   ["lesiones", "Molestias"],
-  ["modelo", "Modelo"],
+  ["recuperacion", "Recuperación"],
+  ["modelo", "Lesión (ML)"],
 ];
 
 export default async function AnalysisPage({
@@ -82,14 +89,17 @@ export default async function AnalysisPage({
     );
 
   const id = selected.player_id;
-  const [profile, series, timeline, injuries, prediction, model] = await Promise.all([
-    safely(api.player(id, session.date)),
-    safely(api.series(id, session.date, period)),
-    safely(api.timeline(id, session.date, TIMELINE_DAYS)),
-    safely(api.injuries(id, session.date)),
-    safely(api.prediction(id, session.date)),
-    safely(api.modelInsights()),
-  ]);
+  const [profile, series, timeline, injuries, prediction, recovery, recoveryHistory, model] =
+    await Promise.all([
+      safely(api.player(id, session.date)),
+      safely(api.series(id, session.date, period)),
+      safely(api.timeline(id, session.date, TIMELINE_DAYS)),
+      safely(api.injuries(id, session.date)),
+      safely(api.prediction(id, session.date, "injury")),
+      safely(api.prediction(id, session.date, "recovery")),
+      safely(api.predictionHistory(id, session.date, "recovery", 90)),
+      safely(api.modelInsights()),
+    ]);
   if (!profile.data) return <ErrorState message={profile.error} />;
   const { data } = profile;
   const { player } = data;
@@ -171,23 +181,28 @@ export default async function AnalysisPage({
         </nav>
       </section>
 
-      {/* ---------- Dos sistemas, lado a lado ---------- */}
-      <section className="dual-status" aria-label="Seguimiento diario frente a predicción del modelo">
+      {/* ---------- Tres capas, lado a lado (nunca se mezclan) ---------- */}
+      <section className="dual-status three" aria-label="Seguimiento, recuperación prevista y modelo de lesión">
         <article className="dual-card">
-          <span className="source-chip">Seguimiento diario · estadística individual</span>
-          <h3>¿Qué está ocurriendo ahora?</h3>
+          <span className="source-chip">1 · Seguimiento actual · estadística</span>
+          <h3>¿Qué está pasando?</h3>
           <div className="dual-value">
             <FollowUpBadge level={data.attention_level} />
             {data.active_alert && <span className="muted">{data.active_alert.title}</span>}
           </div>
-          <p className="muted">Compara cada dato con el histórico reciente del propio jugador.</p>
           <a className="text-link" href="#seguimiento">Ver seguimiento</a>
         </article>
         <article className="dual-card model">
-          <span className="source-chip model">Predicción del modelo · Machine Learning</span>
-          <h3>¿Qué estima el modelo a corto plazo?</h3>
+          <span className="source-chip model">2 · Recuperación prevista · ML</span>
+          <h3>¿Cómo puede responder mañana?</h3>
+          {recovery.data ? <PredictionSummary prediction={recovery.data} /> : <ErrorState message={recovery.error} />}
+          <a className="text-link" href="#recuperacion">Ver recuperación</a>
+        </article>
+        <article className="dual-card model">
+          <span className="source-chip model">3 · Modelo de lesión · ML</span>
+          <h3>¿Patrón asociado a lesión próxima?</h3>
           {prediction.data ? <PredictionSummary prediction={prediction.data} /> : <ErrorState message={prediction.error} />}
-          <a className="text-link" href="#modelo">Ver predicción</a>
+          <a className="text-link" href="#modelo">Ver modelo de lesión</a>
         </article>
       </section>
 
@@ -384,6 +399,7 @@ export default async function AnalysisPage({
                   <th className="num">Días con reporte</th>
                   <th>Zonas</th>
                   <th>Intensidad máxima</th>
+                  <th>Antes del inicio</th>
                 </tr>
               </thead>
               <tbody>
@@ -403,6 +419,14 @@ export default async function AnalysisPage({
                     <td>
                       <span className={`severity severity-${episode.max_severity}`}>Dolor {episode.severity_label}</span>
                     </td>
+                    <td>
+                      <Link
+                        className="text-link"
+                        href={`/analysis/backtest?player=${encodeURIComponent(id)}&episode=${encodeURIComponent(episode.episode_id)}`}
+                      >
+                        ¿Qué veía el sistema?
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -411,14 +435,32 @@ export default async function AnalysisPage({
         )}
       </Section>
 
-      {/* ---------- Modelo (separado del seguimiento diario) ---------- */}
-      <h2 className="area-title" id="modelo">
-        Modelo <span className="source-chip model">Machine Learning</span>
+      {/* ---------- Recuperación prevista (ML, separada) ---------- */}
+      <h2 className="area-title" id="recuperacion">
+        Recuperación prevista <span className="source-chip model">Machine Learning</span>
+        {recovery.data && <ModelStatusBadge prediction={recovery.data} />}
       </h2>
-      <Section title="Predicción del modelo">
+      <Section title={recovery.data?.target ?? "Mañana"}>
+        {recovery.data ? <PredictionPanel prediction={recovery.data} /> : <ErrorState message={recovery.error} />}
+      </Section>
+      {recoveryHistory.data?.available && (
+        <Section
+          title="Histórico de predicción · 90 días"
+          help="Percentil del modelo de recuperación cada día (solo predicciones reales del modelo aprobado). Barras rojas: días en los que el jugador estuvo por debajo de su rango habitual en dolor muscular; la predicción útil es la de la víspera."
+        >
+          <PredictionHistoryChart history={recoveryHistory.data} />
+        </Section>
+      )}
+
+      {/* ---------- Modelo de lesión (ML, separado) ---------- */}
+      <h2 className="area-title" id="modelo">
+        Modelo de lesión <span className="source-chip model">Machine Learning</span>
+        {prediction.data && <ModelStatusBadge prediction={prediction.data} />}
+      </h2>
+      <Section title="Riesgo de inicio de molestias · 7 días">
         {prediction.data ? <PredictionPanel prediction={prediction.data} /> : <ErrorState message={prediction.error} />}
       </Section>
-      <Section title="Experimento de modelos">
+      <Section title="Experimento de modelos de lesión">
         {model.data ? <ModelInsightsSection insights={model.data} /> : <ErrorState message={model.error} />}
       </Section>
     </>

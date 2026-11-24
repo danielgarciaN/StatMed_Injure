@@ -19,6 +19,7 @@ from app.repositories.base import Repository, Row
 from app.services import vocabulary
 
 LEVEL_RANK = {"priority": 2, "attention": 1}
+GATE_WORDS = {"approved": "aprobado", "experimental": "experimental", "rejected": "rechazado"}
 ATTENTION_ORDER = {"priority": 0, "attention": 1, "no_data": 2, "normal": 3}
 
 
@@ -399,16 +400,22 @@ class MonitoringService:
             n_reported=len(today_values),
         )
 
-    def _model_snapshot(self, team_id: str, day: date) -> schemas.ModelSnapshot:
-        """Resumen del modelo. Solo con modelo aprobado y salidas reales en esa fecha."""
-        if not self.model_status.get("available"):
-            return schemas.ModelSnapshot(available=False)
-        outputs = self.repository.team_model_outputs(team_id, day)
+    def _model_snapshot(
+        self, team_id: str, day: date, model_type: str = "injury"
+    ) -> schemas.ModelSnapshot:
+        """Resumen de un modelo. Solo con modelo aprobado y salidas reales en esa fecha."""
+        empty = schemas.ModelSnapshot(available=False, model_type=model_type)
+        if not self._status(model_type).get("available"):
+            return empty
+        outputs = self.repository.team_model_outputs(team_id, day, model_type)
         if not outputs:
-            return schemas.ModelSnapshot(available=False)
+            return empty
         levels = [row["level"] for row in outputs]
         return schemas.ModelSnapshot(
             available=True,
+            model_type=model_type,
+            title=vocabulary.MODEL_TITLES[model_type],
+            insufficient_data=levels.count("insufficient_data"),
             horizon_days=outputs[0]["horizon_days"],
             model_version=outputs[0]["model_version"],
             players_scored=len(outputs),
@@ -463,7 +470,8 @@ class MonitoringService:
             date=day,
             window=self._window(),
             wellness_index=wellness_index,
-            model=self._model_snapshot(team.team_id, day),
+            model=self._model_snapshot(team.team_id, day, "injury"),
+            recovery=self._model_snapshot(team.team_id, day, "recovery"),
             counts=counts,
             attention_players=[
                 item for item in summaries if item.attention_level in ("priority", "attention")
@@ -847,43 +855,65 @@ class MonitoringService:
         )
 
     # ------------------------------------------------------------- modelo y meta
-    def prediction(self, player_id: str, day: date | None) -> schemas.PlayerPrediction:
-        """Salida del modelo para el jugador en la fecha. Nunca se inventa ni se reutiliza
-        una salida antigua: o hay predicción de ese día o no se muestra."""
+    def _status(self, model_type: str) -> dict:
+        statuses = self.run.get("catalog", {}).get("model_statuses") or {}
+        if model_type in statuses:
+            return statuses[model_type]
+        return self.model_status if model_type == "injury" else {"status": "none"}
+
+    def prediction(
+        self, player_id: str, day: date | None, model_type: str = "injury"
+    ) -> schemas.PlayerPrediction:
+        """Salida del modelo en la fecha. Nunca se inventa ni se reutiliza una salida
+        antigua; sin modelo aprobado se informa del estado (experimental / no disponible)."""
         _, team = self._player(player_id)
         day = self._resolve_date(team, day)
-        status = self.model_status
+        status = self._status(model_type)
+        state = status.get("status", "none")
         common = {
-            "what_it_does": vocabulary.PREDICTION_WHAT_IT_DOES,
+            "model_type": model_type,
+            "status": state,
+            "title": vocabulary.MODEL_TITLES[model_type],
+            "what_it_does": vocabulary.MODEL_WHAT_IT_DOES[model_type],
             "disclaimer": vocabulary.PREDICTION_DISCLAIMER,
             "model_name": vocabulary.MODEL_LABELS.get(status.get("model", ""), status.get("model")),
             "model_version": status.get("version"),
-            "target": status.get("target"),
+            "target": status.get("label") or status.get("target"),
             "horizon_days": status.get("horizon_days"),
         }
-        output = self.repository.model_output(player_id, day) if status.get("available") else None
-        if output is None or output["date"] != day:
+        outputs = (
+            self.repository.model_outputs(player_id, day, day, model_type)
+            if status.get("available")
+            else []
+        )
+        if not outputs:
             reason = (
-                "no_output" if status.get("available") else status.get("reason") or "no_experiment"
+                ("no_output_recovery" if model_type == "recovery" else "no_output")
+                if status.get("available")
+                else status.get("reason") or "no_experiment"
             )
             return schemas.PlayerPrediction(
                 available=False,
-                status_label="No disponible",
+                status_label=vocabulary.MODEL_STATUS_LABELS[state],
                 reason=vocabulary.PREDICTION_REASONS.get(reason, reason),
                 **common,
             )
+        output = outputs[-1]
         factors = output.get("factors") or []
         if isinstance(factors, str):
             factors = json.loads(factors)
+        levels = vocabulary.LEVEL_LABELS[model_type]
         return schemas.PlayerPrediction(
             available=True,
-            status_label="Disponible",
+            status_label=vocabulary.MODEL_STATUS_LABELS["approved"],
             reason=None,
             **{**common, "model_version": output["model_version"]},
             output_date=output["date"],
             level=output["level"],
-            level_label=vocabulary.PREDICTION_LEVEL_LABELS.get(output["level"]),
+            level_label=levels.get(output["level"]),
             percentile=int(output["percentile"]) if output.get("percentile") is not None else None,
+            data_coverage=output.get("data_coverage"),
+            data_coverage_label=vocabulary.COVERAGE_LABELS.get(output.get("data_coverage") or ""),
             factors=[
                 schemas.PredictionFactor(
                     label=item["label"],
@@ -892,6 +922,107 @@ class MonitoringService:
                 )
                 for item in factors
             ],
+        )
+
+    def prediction_history(
+        self, player_id: str, day: date | None, days: int, model_type: str = "injury"
+    ) -> schemas.PredictionHistory:
+        """Puntuaciones reales del modelo aprobado en el tiempo + eventos reales."""
+        _, team = self._player(player_id)
+        day = self._resolve_date(team, day)
+        start = day - timedelta(days=days - 1)
+        status = self._status(model_type)
+        outputs = (
+            self.repository.model_outputs(player_id, start, day, model_type)
+            if status.get("available")
+            else []
+        )
+        if model_type == "injury":
+            events = [
+                episode["start_date"]
+                for episode in self.repository.episodes(player_id=player_id)
+                if start <= episode["start_date"] <= day
+            ]
+        else:
+            events = [
+                row["date"]
+                for row in self.repository.daily(start, day, player_id=player_id)
+                if row.get("soreness_z") is not None and row["soreness_z"] <= -1
+            ]
+        return schemas.PredictionHistory(
+            model_type=model_type,
+            status=status.get("status", "none"),
+            available=bool(outputs),
+            points=[
+                schemas.PredictionPoint(
+                    date=row["date"],
+                    score=row["score"],
+                    percentile=int(row["percentile"])
+                    if row.get("percentile") is not None
+                    else None,
+                    level=row["level"],
+                )
+                for row in outputs
+            ],
+            events=events,
+            event_label=vocabulary.HISTORY_EVENT_LABELS[model_type],
+        )
+
+    def backtest(self, player_id: str, episode_id: str) -> schemas.Backtest:
+        """Los 7 días previos a una molestia pasada: datos, señales, alertas y modelo."""
+        episode = next(
+            (
+                e
+                for e in self.repository.episodes(player_id=player_id)
+                if e["episode_id"] == episode_id
+            ),
+            None,
+        )
+        if episode is None:
+            raise NotFound(episode_id)
+        onset = episode["start_date"]
+        start = onset - timedelta(days=7)
+        end = onset - timedelta(days=1)
+        rows = {row["date"]: row for row in self.repository.daily(start, end, player_id=player_id)}
+        signals = defaultdict(list)
+        for signal in self.repository.signals(start, end, player_id=player_id):
+            signals[signal["date"]].append(self._signal_label(signal))
+        alerts = {
+            a["date"]: a["level"] for a in self.repository.alerts(start, end, player_id=player_id)
+        }
+        status = self._status("injury")
+        outputs = (
+            {o["date"]: o for o in self.repository.model_outputs(player_id, start, end, "injury")}
+            if status.get("available")
+            else {}
+        )
+        days = []
+        for offset in range(7):
+            current = start + timedelta(days=offset)
+            row = rows.get(current, {})
+            output = outputs.get(current)
+            days.append(
+                schemas.BacktestDay(
+                    date=current,
+                    daily_load=row.get("daily_load"),
+                    readings={
+                        m: row.get(m) for m in ("readiness", "fatigue", "soreness", "sleep_quality")
+                    },
+                    signals=signals.get(current, []),
+                    alert_level=alerts.get(current),
+                    model_score_percentile=int(output["percentile"]) if output else None,
+                )
+            )
+        state = status.get("status", "none")
+        return schemas.Backtest(
+            player_id=player_id,
+            episode_id=episode_id,
+            onset_date=onset,
+            body_areas=self._areas(episode["body_areas"]),
+            severity_label=self.severities.get(episode["max_severity"], ""),
+            days=days,
+            model_status=state,
+            model_note=vocabulary.BACKTEST_MODEL_NOTE[state],
         )
 
     @staticmethod
@@ -907,8 +1038,85 @@ class MonitoringService:
         )
         return cautions
 
+    def _model_insights_v3(self, summary: dict) -> schemas.ModelInsights:
+        """Experimento de lesión de la iteración 3 (puerta v2: approved/experimental/rejected)."""
+        temporal = summary["principal"]["rolling_origin"]
+        lopo = summary["principal"]["leave_one_player_out"]
+        best = summary["best_model"]
+        status = summary["gates"][best]["status"]
+        candidates = [
+            schemas.ModelCandidate(
+                name=name,
+                label=vocabulary.MODEL_LABELS.get(name, name),
+                kind="baseline" if name.startswith("baseline") else "model",
+                pr_auc_temporal=metrics["pr_auc"],
+                pr_auc_temporal_ci=temporal["bootstrap"][name]["pr_auc_ci95"],
+                pr_auc_by_player=lopo["metrics"][name]["pr_auc"],
+                pr_auc_by_player_ci=lopo["bootstrap"][name]["pr_auc_ci95"],
+                roc_auc_temporal=metrics["roc_auc"],
+                recall_top_temporal=metrics["episode_recall"] or 0.0,
+                precision_top_temporal=metrics["precision_at_10"],
+                selection_score=0.0,
+            )
+            for name, metrics in temporal["metrics"].items()
+        ]
+        dataset = summary["dataset"]
+        horizons = [
+            {
+                "horizon_days": int(h),
+                "positives": None,
+                "prevalence": None,
+                "best_baseline": vocabulary.MODEL_LABELS["baseline_lesion_reciente"],
+                "best_baseline_pr_auc": block["rolling_origin"]["baseline_lesion_reciente"][
+                    "pr_auc"
+                ],
+                "best_model": vocabulary.MODEL_LABELS["regresion_logistica"],
+                "best_model_pr_auc": block["rolling_origin"]["regresion_logistica"]["pr_auc"],
+            }
+            for h, block in summary["horizons"].items()
+        ]
+        base = temporal["best_baseline"]
+        headline = {
+            "approved": "Modelo de lesión aprobado",
+            "experimental": "Modelo de lesión experimental: no disponible para uso operativo",
+            "rejected": "El modelo de lesión no supera de forma fiable a la regla simple",
+        }[status]
+        conclusion = (
+            f"Mejor modelo: {vocabulary.MODEL_LABELS.get(best, best).lower()} "
+            f"(PR-AUC {temporal['metrics'][best]['pr_auc']:.3f} temporal frente a "
+            f"{temporal['metrics'][base]['pr_auc']:.3f} de "
+            f"{vocabulary.MODEL_LABELS.get(base, base).lower()}). Anticipa "
+            f"{temporal['metrics'][best]['episodes_detected']} de "
+            f"{temporal['metrics'][best]['episodes_evaluated']} episodios revisando el 10 % "
+            f"(la regla: {temporal['metrics'][base]['episodes_detected']}). Puerta de calidad v2: "
+            f"{GATE_WORDS[status]}."
+        )
+        return schemas.ModelInsights(
+            available=True,
+            shown_in_product=status == "approved",
+            headline=headline,
+            conclusion=conclusion,
+            target=summary["target"],
+            horizon_days=summary["horizon_days"],
+            rows=dataset["rows"],
+            positives=dataset["positives"],
+            prevalence=dataset["prevalence"],
+            players_with_positives=dataset["players_with_positives"],
+            best_baseline=base,
+            selected=best,
+            top_share=0.10,
+            candidates=candidates,
+            cautions=self._model_cautions(dataset),
+            created_at=summary["created_at"],
+            horizons=horizons,
+            best_model=best,
+            registry_version=(summary.get("registry") or {}).get("version"),
+        )
+
     def model_insights(self) -> schemas.ModelInsights:
         summary = self.repository.model_run()
+        if summary and "principal" in summary:
+            return self._model_insights_v3(summary)
         if not summary:
             return schemas.ModelInsights(
                 available=False,

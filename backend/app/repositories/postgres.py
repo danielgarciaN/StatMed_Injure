@@ -148,6 +148,28 @@ class PostgresRepository:
         )
         return {row["alert_id"]: row for row in rows}
 
+    def alert_actions(self, alert_ids: list[str]) -> dict[str, list[Row]]:
+        if not alert_ids:
+            return {}
+        rows = self._optional_query(
+            "select * from public.alert_actions where alert_id = any(%(ids)s) order by created_at",
+            {"ids": alert_ids},
+        )
+        result: dict[str, list[Row]] = {}
+        for row in rows:
+            row["action_id"] = str(row["action_id"])
+            result.setdefault(row["alert_id"], []).append(row)
+        return result
+
+    def add_alert_action(self, row: Row) -> Row:
+        stored = self._query(
+            "insert into public.alert_actions (alert_id, player_id, status, action, note, author) "
+            "values (%(alert_id)s, %(player_id)s, %(status)s, %(action)s, %(note)s, %(author)s) "
+            "returning *",
+            row,
+        )[0]
+        return {**stored, "action_id": str(stored["action_id"])}
+
     def monitoring_profile(self, player_id: str) -> Row | None:
         rows = self._optional_query(
             "select * from public.player_monitoring_profiles where player_id = %(player_id)s",

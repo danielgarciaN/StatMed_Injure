@@ -36,6 +36,13 @@ STD_FLOOR = {
     "sleep_duration_h": 0.75,
 }
 LOAD_STD_FLOOR_SHARE = 0.15  # suelo = 15 % de su carga semanal habitual
+# Días con carga CONOCIDA necesarios (ver day_state en Gold). Un día sin dato no es 0.
+LOAD_MIN_KNOWN_7D_SHOW = 4  # "carga registrada 7 días" se publica (con su cobertura)
+LOAD_MIN_KNOWN_7D = 6  # comparaciones (z, ratio 7:28, × referencia, señales)
+LOAD_MIN_KNOWN_28D = 21
+LOAD_MIN_KNOWN_42D = 32
+# Una semana entra en la referencia habitual solo si tiene >= LOAD_MIN_KNOWN_7D días con
+# carga conocida y ningún día dentro de un episodio de molestias.
 
 
 def _rolling(series: pd.Series, keys: pd.Series, window: int, min_periods: int, how: str):
@@ -58,17 +65,25 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
     out["days_observed"] = days.groupby("player_id", sort=False).cumcount() + 1
 
     # ---- Carga (ventanas que terminan hoy) --------------------------------------
+    # ``daily_load`` es nula si la carga del día es desconocida (no_data / injured / ill):
+    # las ventanas suman solo días conocidos y exigen una cobertura mínima.
     load = days["daily_load"]
-    out["load_7d_sum"] = _rolling(load, keys, ACUTE_DAYS, ACUTE_DAYS, "sum")
-    out["load_28d_sum"] = _rolling(load, keys, CHRONIC_DAYS, CHRONIC_DAYS, "sum")
-    out["atl_7d"] = _rolling(load, keys, ACUTE_DAYS, ACUTE_DAYS, "mean")
-    out["ctl_28d"] = _rolling(load, keys, CHRONIC_DAYS, CHRONIC_DAYS, "mean")
-    out["ctl_42d"] = _rolling(load, keys, CHRONIC_LONG_DAYS, CHRONIC_LONG_DAYS, "mean")
+    known = load.notna().astype(float)
+    out["load_7d_known_days"] = _rolling(known, keys, ACUTE_DAYS, 1, "sum")
+    out["load_28d_known_days"] = _rolling(known, keys, CHRONIC_DAYS, 1, "sum")
+    out["load_7d_sum"] = _rolling(load, keys, ACUTE_DAYS, LOAD_MIN_KNOWN_7D_SHOW, "sum")
+    comparable_7d = out["load_7d_known_days"] >= LOAD_MIN_KNOWN_7D
+    out["load_28d_sum"] = _rolling(load, keys, CHRONIC_DAYS, LOAD_MIN_KNOWN_28D, "sum")
+    out["atl_7d"] = _rolling(load, keys, ACUTE_DAYS, LOAD_MIN_KNOWN_7D, "mean")
+    out["ctl_28d"] = _rolling(load, keys, CHRONIC_DAYS, LOAD_MIN_KNOWN_28D, "mean")
+    out["ctl_42d"] = _rolling(load, keys, CHRONIC_LONG_DAYS, LOAD_MIN_KNOWN_42D, "mean")
+    # Promedio semanal de los últimos 28 días (media diaria × 7) y ratio 7:28 (agudo:crónico).
+    out["load_28d_weekly_mean"] = out["ctl_28d"] * ACUTE_DAYS
     out["acwr"] = (out["atl_7d"] / out["ctl_28d"]).where(out["ctl_28d"] > 0)
     # Desviación poblacional (ddof=0), igual que el dataset.
     std_7d = (
         load.groupby(keys, sort=False)
-        .rolling(ACUTE_DAYS, min_periods=ACUTE_DAYS)
+        .rolling(ACUTE_DAYS, min_periods=LOAD_MIN_KNOWN_7D)
         .std(ddof=0)
         .reset_index(level=0, drop=True)
     )
@@ -82,9 +97,18 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
     since_session = _days_since(has_session, days["date"], keys)
     out["days_since_last_session"] = since_session.where(~has_session, 0)
 
-    # Referencia individual de carga semanal: sus semanas previas (sin solaparse con
-    # la semana actual: se desplaza 7 días).
-    previous_weeks = out["load_7d_sum"].groupby(keys, sort=False).shift(ACUTE_DAYS)
+    # Referencia individual de carga semanal ("carga semanal habitual"): sus semanas
+    # previas (desplazadas 7 días para no solaparse con la actual), SOLO semanas completas
+    # (7 días con carga conocida) y sin días de molestia. Así una lesión, una baja o un
+    # periodo sin registros no hunden la referencia.
+    in_episode = days["in_injury_episode"].astype(float)
+    episode_days_7d = _rolling(in_episode, keys, ACUTE_DAYS, 1, "sum")
+    eligible_week = comparable_7d & (episode_days_7d == 0)
+    full_weeks = out["load_7d_sum"].where(eligible_week)
+    previous_weeks = full_weeks.groupby(keys, sort=False).shift(ACUTE_DAYS)
+    out["load_7d_usual_weeks"] = _rolling(
+        previous_weeks.notna().astype(float), keys, LOAD_BASELINE_DAYS, 1, "sum"
+    )
     out["load_7d_usual"] = _rolling(
         previous_weeks, keys, LOAD_BASELINE_DAYS, LOAD_BASELINE_MIN_DAYS, "mean"
     )
@@ -92,12 +116,18 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
     out["load_7d_usual_std"] = np.maximum(load_std, LOAD_STD_FLOOR_SHARE * out["load_7d_usual"])
     out["load_7d_z"] = (
         (out["load_7d_sum"] - out["load_7d_usual"]) / out["load_7d_usual_std"]
-    ).where(out["load_7d_usual_std"] > 0)
+    ).where((out["load_7d_usual_std"] > 0) & comparable_7d)
+    out["load_7d_vs_usual_ratio"] = (out["load_7d_sum"] / out["load_7d_usual"]).where(
+        comparable_7d & (out["load_7d_usual"] > 0)
+    )
 
     # ---- Bienestar ---------------------------------------------------------------
     for variable in WELLNESS_VARS:
         value = days[variable]
-        previous = value.groupby(keys, sort=False).shift(1)  # excluye hoy
+        # Referencia: reportes reales de días previos (los no reportados no cuentan como 0)
+        # y fuera de episodios de molestias, para que "lo habitual" sea su estado normal.
+        baseline_value = value.where(~days["in_injury_episode"].astype(bool))
+        previous = baseline_value.groupby(keys, sort=False).shift(1)  # excluye hoy
         usual = _rolling(previous, keys, BASELINE_DAYS, BASELINE_MIN_REPORTS, "mean")
         spread = _rolling(previous, keys, BASELINE_DAYS, BASELINE_MIN_REPORTS, "std")
         spread = np.maximum(spread, STD_FLOOR[variable])
@@ -178,6 +208,11 @@ FEATURE_GROUPS = {
         "days_since_last_session",
         "load_7d_usual",
         "load_7d_usual_std",
+        "load_7d_usual_weeks",
+        "load_7d_known_days",
+        "load_28d_known_days",
+        "load_28d_weekly_mean",
+        "load_7d_vs_usual_ratio",
         "load_7d_z",
     ],
     "bienestar": [

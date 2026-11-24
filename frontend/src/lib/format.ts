@@ -82,38 +82,27 @@ export function initials(name: string): string {
 }
 
 /**
- * Frase corta sobre una lectura, en lenguaje de staff (sin jerga estadística).
- * En bienestar, por debajo del rango = peor; en carga, por encima = más carga.
+ * Frase de ESTADO de una lectura ("Más dolor muscular de lo habitual"). La decide la API
+ * con la definición central de cada métrica: el frontend nunca interpreta la orientación.
  */
 export function readingSummary(reading: MetricReading): string {
-  switch (reading.status) {
-    case "no_data":
-      return "Sin respuesta reciente";
-    case "no_reference":
-      return "Sin referencia suficiente";
-    case "below":
-      return reading.higher_is_better
-        ? "Peor que su rango habitual"
-        : "Por debajo de su rango habitual";
-    case "above":
-      return reading.higher_is_better
-        ? "Mejor que su rango habitual"
-        : "Por encima de su rango habitual";
-    default:
-      return "Dentro de su rango habitual";
-  }
+  return reading.state_label || "Sin dato";
 }
 
-/** Tono semántico de una lectura: solo es "atención" cuando el cambio es desfavorable. */
-export function readingTone(
-  reading: MetricReading,
-): "normal" | "attention" | "muted" {
-  if (reading.status === "no_data" || reading.status === "no_reference")
-    return "muted";
-  const unfavourable = reading.higher_is_better
-    ? reading.status === "below"
-    : reading.status === "above";
-  return unfavourable ? "attention" : "normal";
+export type ReadingTone = "attention" | "favorable" | "normal" | "muted";
+
+/** Color semántico: verde = mejor estado, ámbar = peor estado, neutro = estable. */
+export function readingTone(reading: MetricReading): ReadingTone {
+  switch (reading.tone) {
+    case "unfavorable":
+      return "attention";
+    case "favorable":
+      return "favorable";
+    case "neutral":
+      return "normal";
+    default:
+      return "muted";
+  }
 }
 
 export const TREND_LABELS = {

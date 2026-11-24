@@ -47,3 +47,8 @@ puntual (temporal y LOPO) ∧ C3 ∧ C4 · **REJECTED** = el resto.
 | Recuperación · dolor muscular, disposición, fatiga, bienestar (RF y XGBoost) | APPROVED |
 | Recuperación · regresión logística | approved (disposición, bienestar), experimental (fatiga), rejected (dolor muscular) |
 | Recuperación + GPS frente a recuperación sin GPS (iteración 4) | REJECTED (dolor muscular, fatiga, bienestar), EXPERIMENTAL (disposición) |
+| Iteración 5 (carga corregida) · recuperación | APPROVED (cuatro targets con XGBoost y RF) |
+| Iteración 5 · lesión | REJECTED (los tres modelos) |
+| Iteración 5 · GPS 2020 frente a sin GPS | EXPERIMENTAL (dolor muscular, disposición), REJECTED (fatiga, bienestar) |
+| GPS 2020–2021 frente a sin GPS (adenda) | **APPROVED (disposición)**, EXPERIMENTAL (bienestar), REJECTED (dolor muscular, fatiga) |
+

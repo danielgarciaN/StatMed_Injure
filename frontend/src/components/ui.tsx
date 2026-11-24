@@ -5,7 +5,6 @@ import {
   ATTENTION_LABELS,
   TREND_LABELS,
   formatDay,
-  formatDelta,
   formatNumber,
   metricDecimals,
   readingSummary,
@@ -126,11 +125,10 @@ export function ReadingCard({ reading, today }: { reading: MetricReading; today:
       </header>
       <p className="reading-value">
         {formatNumber(reading.value, decimals)}
-        {reading.delta !== null && reading.delta !== undefined && (
-          <span className="reading-delta">{formatDelta(reading.delta, decimals)}</span>
-        )}
+        {reading.change_label && <span className="reading-delta">{reading.change_label}</span>}
       </p>
       <p className="reading-status">{readingSummary(reading)}</p>
+      {reading.description && <p className="reading-note">{reading.description}</p>}
       <dl>
         <div>
           <dt>Valor habitual</dt>

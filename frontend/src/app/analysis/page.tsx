@@ -24,8 +24,9 @@ import {
   Section,
   StatTile,
 } from "@/components/ui";
+import { FollowUpSummaryBlock } from "@/features/follow-up-summary";
+import { LoadMetrics } from "@/features/load-metrics";
 import {
-  ModelInsightsSection,
   ModelStatusBadge,
   PredictionPanel,
   PredictionSummary,
@@ -57,7 +58,8 @@ const SCALE_DOMAIN: Record<string, [number, number] | undefined> = {
   sleep_duration_h: undefined,
 };
 const ANCHORS = [
-  ["destacadas", "Resumen"],
+  ["summary-title", "Resumen"],
+  ["destacadas", "Destacadas"],
   ["rendimiento", "GPS"],
   ["carga", "Carga"],
   ["bienestar", "Bienestar"],
@@ -89,7 +91,7 @@ export default async function AnalysisPage({
     );
 
   const id = selected.player_id;
-  const [profile, series, timeline, injuries, prediction, recovery, recoveryHistory, model] =
+  const [profile, series, timeline, injuries, prediction, recovery, recoveryHistory] =
     await Promise.all([
       safely(api.player(id, session.date)),
       safely(api.series(id, session.date, period)),
@@ -98,7 +100,6 @@ export default async function AnalysisPage({
       safely(api.prediction(id, session.date, "injury")),
       safely(api.prediction(id, session.date, "recovery")),
       safely(api.predictionHistory(id, session.date, "recovery", 90)),
-      safely(api.modelInsights()),
     ]);
   if (!profile.data) return <ErrorState message={profile.error} />;
   const { data } = profile;
@@ -181,6 +182,9 @@ export default async function AnalysisPage({
         </nav>
       </section>
 
+      {/* ---------- Resumen del seguimiento: < 30 s (generado desde datos) ---------- */}
+      {data.summary && <FollowUpSummaryBlock summary={data.summary} />}
+
       {/* ---------- Tres capas, lado a lado (nunca se mezclan) ---------- */}
       <section className="dual-status three" aria-label="Seguimiento, recuperación prevista y modelo de lesión">
         <article className="dual-card">
@@ -252,28 +256,21 @@ export default async function AnalysisPage({
       <Section
         id="carga"
         title="Carga y exposición"
-        help="Carga = esfuerzo percibido (RPE 1–10) × minutos de sesión, en unidades arbitrarias (UA). Carga reciente/habitual = media de 7 días ÷ media de 28 días."
+        help="Carga = esfuerzo percibido (RPE 1–10) × minutos de sesión, en unidades arbitrarias (UA). Un día sin registro NO cuenta como 0: la carga es desconocida y se indica cuántos días tienen dato. Cada métrica tiene su definición en el icono de información."
         actions={periodPicker}
       >
+        {data.load.load_7d.state_label && (
+          <p className={`load-state tone-text-${data.load.load_7d.tone}`}>{data.load.load_7d.state_label}</p>
+        )}
+        <LoadMetrics load={data.load} />
         <div className="stat-row">
           <StatTile
-            label="Carga 7 días"
-            value={`${formatNumber(data.load.load_7d.value, 0)} UA`}
-            note={
-              data.load.load_7d.usual != null
-                ? `habitual ${formatNumber(data.load.load_7d.usual, 0)} UA`
-                : "sin referencia suficiente"
-            }
-            tone={data.load.load_7d.status === "above" ? "attention" : "neutral"}
-          />
-          <StatTile label="Carga 28 días" value={`${formatNumber(data.load.load_28d_sum, 0)} UA`} />
-          <StatTile
-            label="Sesiones 7 días"
+            label="Sesiones registradas 7 días"
             value={formatNumber(data.load.sessions_7d, 0)}
             note={`${formatNumber(data.load.minutes_7d, 0)} minutos`}
           />
           <StatTile label="RPE medio 7 días" value={formatNumber(data.load.rpe_mean_7d)} />
-          <StatTile label="Carga reciente / habitual" value={formatNumber(data.load.acwr, 2)} />
+          <StatTile label="Hoy" value={data.load.day_state_label ?? "—"} />
         </div>
         {!series.data ? (
           <ErrorState message={series.error} />
@@ -306,7 +303,7 @@ export default async function AnalysisPage({
       <Section
         id="bienestar"
         title="Bienestar y recuperación"
-        help="Cuestionario diario. En todas las escalas, más alto es mejor. La banda gris es su rango habitual."
+        help="Cuestionario diario. En todas las escalas, más alto = mejor estado (5 = sin dolor, 5 = muy fresco, 5 = relajado). Verde = mejor que lo habitual, ámbar = peor, sin color = estable. La banda gris es su rango habitual (sus 28 días previos con respuesta, sin días de molestia)."
         actions={periodPicker}
       >
         <div className="reading-grid">
@@ -376,7 +373,11 @@ export default async function AnalysisPage({
           <StatTile label="Episodios de molestias" value={player.past_episodes} />
           <StatTile label="Días desde la última sesión" value={formatNumber(data.load.days_since_last_session, 0)} />
         </div>
-        <EmptyState title="Disponibilidad oficial y RTP: sin datos en esta fuente" />
+        <EmptyState title="Disponibilidad médica y RTP: no registradas en esta fuente">
+          La disposición para entrenar es una respuesta subjetiva del jugador: no indica
+          disponibilidad médica ni lesión. Sin dato del club, la disponibilidad se muestra como
+          desconocida.
+        </EmptyState>
       </Section>
 
       <Section id="timeline" title={`Cronología · ${TIMELINE_DAYS} días`}>
@@ -444,10 +445,16 @@ export default async function AnalysisPage({
         {recovery.data ? <PredictionPanel prediction={recovery.data} /> : <ErrorState message={recovery.error} />}
       </Section>
       {recoveryHistory.data?.available && (
-        <Section
-          title="Histórico de predicción · 90 días"
-          help="Percentil del modelo de recuperación cada día (solo predicciones reales del modelo aprobado, hechas sin haber visto ese día). Barras rojas: días en los que el jugador estuvo por debajo de su rango habitual en dolor muscular; la predicción útil es la de la víspera."
-        >
+        <Section title="Histórico de predicción · 90 días">
+          {recoveryHistory.data.explanation && (
+            <ul className="history-guide">
+              <li>{recoveryHistory.data.explanation.what}</li>
+              <li>{recoveryHistory.data.explanation.y_axis}</li>
+              <li>{recoveryHistory.data.explanation.percentile}</li>
+              <li>{recoveryHistory.data.explanation.event}</li>
+              <li>{recoveryHistory.data.explanation.horizon}</li>
+            </ul>
+          )}
           <PredictionHistoryChart history={recoveryHistory.data} />
           {recoveryHistory.data.method_note && (
             <p className="stat-note">{recoveryHistory.data.method_note}</p>
@@ -463,9 +470,13 @@ export default async function AnalysisPage({
       <Section title="Riesgo de inicio de molestias · 7 días">
         {prediction.data ? <PredictionPanel prediction={prediction.data} /> : <ErrorState message={prediction.error} />}
       </Section>
-      <Section title="Experimento de modelos de lesión">
-        {model.data ? <ModelInsightsSection insights={model.data} /> : <ErrorState message={model.error} />}
-      </Section>
+      <p className="stat-note">
+        El experimento completo del modelo de lesión está en{" "}
+        <Link className="text-link" href="/predictions">
+          Predicciones
+        </Link>
+        .
+      </p>
     </>
   );
 }

@@ -11,6 +11,45 @@ No disponible / RTP). Lo único observable es lo que el jugador reporta, así qu
 Aquí solo hay ETIQUETAS. Ninguna cifra ni conclusión sobre los datos: esas se calculan.
 """
 
+# Estado del día (Gold ``day_state``). Sin dato NO es descanso ni carga 0 ni lesión.
+DAY_STATE_LABELS = {
+    "match": "Partido",
+    "training": "Entrenamiento",
+    "injured": "Molestia reportada, sin sesión",
+    "ill": "Enfermedad reportada, sin sesión",
+    "team_rest": "Descanso del equipo",
+    "no_data": "Sin dato (el equipo entrenó)",
+}
+DAY_STATE_HELP = (
+    "Partido / Entrenamiento: hay sesión registrada. Descanso del equipo: ni él ni la "
+    "plantilla registraron sesión. Sin dato: el equipo entrenó y él no registró nada; puede "
+    "haber descansado, entrenado sin registrarlo o hecho otro trabajo, así que su carga se "
+    "trata como desconocida (no como 0)."
+)
+# Definiciones de las métricas de carga (iguales para todos los jugadores).
+LOAD_HELP = {
+    "load_7d": (
+        "Suma de RPE × minutos de las sesiones registradas en los últimos 7 días. Los días "
+        "sin dato no suman 0: se indica cuántos días tienen dato."
+    ),
+    "load_7d_usual": (
+        "Referencia individual: media de sus semanas previas (12 semanas) que tienen al menos "
+        "6 días con dato y ningún día con molestia reportada. Así una baja, una lesión o un "
+        "periodo sin registros no hunden la referencia."
+    ),
+    "load_7d_vs_usual_ratio": (
+        "Carga de los últimos 7 días ÷ carga semanal habitual. 1,00 = igual que su referencia."
+    ),
+    "load_28d_weekly_mean": (
+        "Media diaria de los últimos 28 días (incluida la semana actual) × 7. No es la "
+        "referencia individual: es el contexto del último mes."
+    ),
+    "ratio_7_28": (
+        "Ratio agudo:crónico 7:28 = media diaria de 7 días ÷ media diaria de 28 días. Incluye "
+        "la semana actual en ambos lados; no es la comparación con su referencia individual."
+    ),
+}
+
 CONDITION_LABELS = {
     "complaint_major": "Molestia importante",
     "complaint_minor": "Molestia leve",
@@ -74,7 +113,38 @@ MODEL_STATUS_LABELS = {
 COVERAGE_LABELS = {"high": "Alta", "medium": "Media", "low": "Baja"}
 HISTORY_EVENT_LABELS = {
     "injury": "Inicio de molestia",
-    "recovery": "Dolor muscular por debajo de lo habitual",
+    # Se dibuja en el día de la predicción (t): el resultado real es el del día siguiente.
+    "recovery": "Al día siguiente hubo más dolor muscular de lo habitual",
+}
+HISTORY_EXPLANATION = {
+    "recovery": {
+        "what": (
+            "Cada punto es la estimación que el modelo hizo ese día sobre el dolor muscular "
+            "del jugador AL DÍA SIGUIENTE."
+        ),
+        "y_axis": (
+            "Eje vertical: percentil de la estimación (0–100) frente a todas las "
+            "estimaciones de validación. 100 = entre las más altas jamás generadas."
+        ),
+        "percentile": (
+            "El percentil ordena; no es una probabilidad. Percentil 94 = la estimación está "
+            "entre el 6 % más alto, no un 94 % de probabilidad."
+        ),
+        "event": (
+            "Barras rojas: días en los que, al día siguiente, el jugador marcó más dolor "
+            "muscular de lo habitual para él (su valor ≤ habitual − 1 desviación). Se dibujan "
+            "en el día de la predicción para comparar predicción(t) con resultado(t+1)."
+        ),
+        "horizon": "Horizonte: 1 día.",
+    },
+}
+PREDICTION_TEXT = {
+    "recovery": {
+        "elevated": "Predicción: más dolor muscular de lo habitual mañana (entre las más altas).",
+        "moderate": "Predicción: dolor muscular de mañana algo por encima de lo habitual.",
+        "low": "Predicción: sin más dolor muscular de lo habitual mañana.",
+        "insufficient_data": "Sin estimación fiable: cobertura de datos limitada.",
+    },
 }
 HISTORY_METHOD_NOTE = (
     "Histórico honesto: cada día lo puntuó un modelo reentrenado cada mes solo con datos "

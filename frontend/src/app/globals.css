@@ -1524,3 +1524,324 @@ figcaption {
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 13px;
 }
+
+/* ==========================================================================
+   Iteración 5: estado (no signo), resumen, carga explícita, predicciones, gestión
+   ========================================================================== */
+
+/* Verde = mejor estado · ámbar = peor estado · neutro = estable (lo decide la API). */
+.reading-card.tone-favorable,
+.highlight.tone-favorable {
+  border-top-color: var(--green);
+}
+.tone-favorable .reading-status,
+.highlight.tone-favorable .highlight-status {
+  color: var(--green);
+}
+.reading-cell.tone-favorable strong {
+  color: var(--green);
+}
+.tone-text-unfavorable {
+  color: var(--amber);
+}
+.tone-text-favorable {
+  color: var(--green);
+}
+.tone-text-neutral {
+  color: var(--text);
+}
+.tone-text-muted {
+  color: var(--muted);
+}
+
+/* Procedencia de cada frase: nunca se mezclan seguimiento, modelo y staff. */
+.source-tag {
+  display: inline-block;
+  margin: 0 8px 0 0;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+  background: var(--gray-soft);
+  color: var(--gray);
+}
+.timeline strong .source-tag {
+  margin: 0 0 0 8px;
+}
+.source-seguimiento {
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+}
+.source-prediccion,
+.source-modelo {
+  background: #efeafa;
+  color: #5b3fa0;
+}
+.source-staff {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+/* Resumen del seguimiento */
+.summary-block {
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  border-radius: 10px;
+  background: var(--white);
+}
+.summary-block > h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px 24px;
+}
+.summary-q h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.summary-q ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.summary-q p {
+  margin: 0;
+}
+.summary-item {
+  margin-bottom: 6px;
+}
+.check-list {
+  list-style: disc !important;
+  padding-left: 18px !important;
+}
+.summary-foot {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Carga con nombres explícitos */
+.load-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.load-metrics .stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.load-state {
+  margin: 0 0 10px;
+  font-weight: 500;
+}
+
+/* Predicción del jugador */
+.prediction-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.percentile-box {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+.percentile-value {
+  font-weight: 600;
+  color: var(--navy);
+}
+.percentile-box p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.factor-list li {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.4fr) minmax(120px, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.factor-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+.history-guide {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Página Predicciones */
+.intro-box {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: var(--blue-soft);
+}
+.intro-box h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: var(--navy);
+}
+.intro-box p {
+  margin: 0;
+}
+.model-cards {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.model-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+}
+.model-card > header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: start;
+}
+.model-card-letter {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 600;
+}
+.model-card h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  color: var(--navy);
+}
+.model-card-question {
+  margin: 2px 0 0;
+  font-size: 16px;
+  color: var(--muted);
+}
+.model-card-facts,
+.methodology {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+.model-card-facts div,
+.methodology div {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 12px;
+}
+.model-card-facts dt,
+.methodology dt {
+  font-weight: 500;
+  color: var(--muted);
+}
+.model-card-facts dd,
+.methodology dd {
+  margin: 0;
+}
+.reading-guide {
+  margin: 0;
+  padding-left: 18px;
+}
+@media (max-width: 700px) {
+  .model-card > header {
+    grid-template-columns: auto 1fr;
+  }
+  .model-card-facts div,
+  .methodology div,
+  .factor-list li {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Gestión de alertas (manual) */
+.status-in_follow_up {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.status-resolved {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.status-dismissed {
+  background: var(--gray-soft);
+  color: var(--gray);
+}
+.alert-history {
+  margin: 0 0 16px;
+  padding-left: 0;
+  list-style: none;
+  border-left: 2px solid var(--line);
+}
+.alert-history li {
+  margin: 0 0 10px;
+  padding-left: 14px;
+}
+.history-note {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+.action-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.action-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.action-form .wide {
+  grid-column: 1 / -1;
+}
+.action-form input,
+.action-form select,
+.action-form textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--white);
+}
+.action-form-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  grid-column: 1 / -1;
+}
+.form-error {
+  color: var(--red);
+}
+.form-ok {
+  color: var(--green);
+}

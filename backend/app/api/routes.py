@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app import schemas
 from app.core.security import require_access
@@ -56,6 +56,17 @@ def alerts(
 def alert(alert_id: str, svc: MonitoringService = Depends(service)):
     """Detalle de una alerta: sus señales con valor actual, habitual, cambio y desde cuándo."""
     return svc.alert(alert_id)
+
+
+@router.post("/alerts/{alert_id}/actions", response_model=schemas.Alert, tags=["alertas"])
+def add_alert_action(
+    alert_id: str, payload: schemas.AlertActionIn, svc: MonitoringService = Depends(service)
+):
+    """Registra una actuación MANUAL del staff (estado, actuación, observación, autor).
+    Solo inserta: el historial no se edita ni se borra."""
+    if not payload.author.strip():
+        raise HTTPException(status_code=422, detail="El autor es obligatorio")
+    return svc.add_alert_action(alert_id, payload)
 
 
 @router.get("/players/{player_id}", response_model=schemas.PlayerProfile, tags=["jugadores"])
@@ -136,6 +147,12 @@ def injuries(
     player_id: str, date: date | None = DateParam, svc: MonitoringService = Depends(service)
 ):
     return svc.injuries(player_id, date)
+
+
+@router.get("/predictions", response_model=schemas.PredictionsOverview, tags=["modelo"])
+def predictions(svc: MonitoringService = Depends(service)):
+    """Qué modelos existen, qué predicen, con qué datos, qué precisión y en qué estado."""
+    return svc.predictions_overview()
 
 
 @router.get("/model-insights", response_model=schemas.ModelInsights, tags=["modelo"])

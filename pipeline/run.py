@@ -29,18 +29,19 @@ from src.ingestion.bronze import ingest, objective_manifest
 from src.ingestion.gps import build_gps
 from src.ingestion.player_attributes import attach_player_attributes
 from src.models.inference import build_model_outputs, model_statuses
+from src.models.overview import model_overview
 from src.monitoring.config import RULES_VERSION, product_catalog
 from src.monitoring.signals import build_signals
 from src.transformation.gold import build_gold, data_dictionary
 from src.utils.config import (
     DATA_DIR,
-    OBJECTIVE_ZIP_GLOB,
     ORGANIZATION,
     RAW_ZIP,
     REFERENCE_DIR,
     SAMPLE_DIR,
     SOURCE,
     layer_dir,
+    objective_zips,
 )
 
 PIPELINE_VERSION = "1.0.0"
@@ -105,6 +106,8 @@ def run(source: Path, data_dir: Path = DATA_DIR, objective_zips: list[Path] | No
         "organization": ORGANIZATION,
         "model_status": statuses["injury"],
         "model_statuses": statuses,
+        # Cifras ya calculadas de los experimentos, para la página "Predicciones".
+        "model_overview": model_overview(),
     }
     summary["source_info"] = {**SOURCE, "bronze_manifest_ingested_at": manifest["ingested_at"]}
     summary["finished_at"] = datetime.now(UTC).isoformat(timespec="seconds")
@@ -123,9 +126,7 @@ def main() -> None:
     source = SAMPLE_DIR if args.sample else RAW_ZIP
     if not source.exists():
         parser.error(f"No existe {source}. Consulta data/README.md para obtener los datos.")
-    objective = (
-        [] if args.sample or args.no_gps else sorted(RAW_ZIP.parent.glob(OBJECTIVE_ZIP_GLOB))
-    )
+    objective = [] if args.sample or args.no_gps else objective_zips()
     summary = run(source, args.data_dir, objective)
     if args.load:
         from dotenv import load_dotenv

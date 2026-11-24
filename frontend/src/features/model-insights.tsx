@@ -7,6 +7,7 @@
  *
  * ModelInsightsSection: resultados del experimento (puerta de calidad incluida).
  */
+import Link from "next/link";
 import { EmptyState } from "@/components/ui";
 import { formatDay, formatNumber } from "@/lib/format";
 import type { ModelInsights, PlayerPrediction } from "@/types";
@@ -68,40 +69,36 @@ export function PredictionSummary({ prediction }: { prediction: PlayerPrediction
   );
 }
 
+/**
+ * Resultado del modelo para ESTE jugador. Solo lo relevante: qué estima, el nivel, el
+ * percentil explicado (no es una probabilidad) y los factores con su valor real. El
+ * funcionamiento del modelo se explica en la página Predicciones.
+ */
 export function PredictionPanel({ prediction }: { prediction: PlayerPrediction }) {
   return (
     <div className="prediction">
-      <p className="prediction-what">{prediction.what_it_does}</p>
       {!prediction.available ? (
         <EmptyState title={prediction.status_label}>{prediction.reason}</EmptyState>
       ) : (
         <>
+          <div className="prediction-headline">
+            <span className={`badge badge-${LEVEL_TONE[prediction.level ?? ""] ?? "no_data"}`}>
+              <span className="dot" aria-hidden />
+              {prediction.level_label}
+            </span>
+            {prediction.prediction_text && <strong>{prediction.prediction_text}</strong>}
+          </div>
+          {prediction.percentile != null && prediction.level !== "insufficient_data" && (
+            <div className="percentile-box">
+              <span className="percentile-value">Percentil {prediction.percentile}</span>
+              <p>{prediction.percentile_text}</p>
+            </div>
+          )}
           <dl className="facts prediction-facts">
             <div className="fact">
               <dt>Horizonte</dt>
               <dd>{horizonText(prediction)}</dd>
             </div>
-            {prediction.target && (
-              <div className="fact">
-                <dt>Qué estima</dt>
-                <dd>{prediction.target}</dd>
-              </div>
-            )}
-            <div className="fact">
-              <dt>Nivel estimado</dt>
-              <dd>
-                <span className={`badge badge-${LEVEL_TONE[prediction.level ?? ""] ?? "no_data"}`}>
-                  <span className="dot" aria-hidden />
-                  {prediction.level_label}
-                </span>
-              </dd>
-            </div>
-            {prediction.percentile != null && (
-              <div className="fact">
-                <dt>Comparación</dt>
-                <dd>Percentil {prediction.percentile} de las predicciones de validación</dd>
-              </div>
-            )}
             {prediction.data_coverage_label && (
               <div className="fact">
                 <dt>Cobertura de datos</dt>
@@ -110,21 +107,22 @@ export function PredictionPanel({ prediction }: { prediction: PlayerPrediction }
             )}
             {prediction.output_date && (
               <div className="fact">
-                <dt>Última inferencia</dt>
+                <dt>Estimación del</dt>
                 <dd>{formatDay(prediction.output_date)}</dd>
               </div>
             )}
           </dl>
           {prediction.factors.length > 0 && prediction.level !== "insufficient_data" && (
             <>
-              <h3>Factores que más influyen en esta estimación</h3>
+              <h3>Qué está influyendo en esta estimación</h3>
               <ul className="factor-list">
                 {prediction.factors.map((factor) => (
                   <li key={factor.label}>
+                    <span className="factor-name">{factor.label}</span>
+                    <span className="factor-value">{factor.value_text ?? "—"}</span>
                     <span className={factor.direction === "up" ? "factor-up" : "factor-down"}>
-                      {factor.direction === "up" ? "↑ empuja hacia arriba" : "↓ empuja hacia abajo"}
-                    </span>{" "}
-                    {factor.label}
+                      {factor.direction === "up" ? "↑" : "↓"} {factor.effect_label}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -133,8 +131,10 @@ export function PredictionPanel({ prediction }: { prediction: PlayerPrediction }
         </>
       )}
       <p className="prediction-foot">
-        {prediction.model_name && `Modelo: ${prediction.model_name}`}
-        {prediction.model_version && ` · versión ${prediction.model_version}`} · {prediction.disclaimer}
+        {prediction.disclaimer}{" "}
+        <Link className="text-link" href="/predictions">
+          Cómo funciona este modelo
+        </Link>
       </p>
     </div>
   );

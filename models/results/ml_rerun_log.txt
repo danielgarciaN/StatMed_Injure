@@ -1,0 +1,1239 @@
+=== pipeline.run 11:48:47
+objective-TeamA-2020.zip: 2325 jugador-días, 0 pendientes
+objective-TeamB-2020.zip: 1837 jugador-días, 0 pendientes
+{
+  "pipeline_version": "1.0.0",
+  "rules_version": "2026.11-v3",
+  "started_at": "2026-11-24T10:48:48+00:00",
+  "source": "subjective.zip",
+  "bronze_files": 19,
+  "bronze_objective": [
+    {
+      "file": "objective-TeamA-2020.zip",
+      "bytes": 23314597771,
+      "mtime": 1795465543,
+      "members": 2325,
+      "uncompressed_bytes": 40773221263,
+      "md5": "e70a71d0a2e39f939fcd13ec5c73411e",
+      "recorded_at": "2026-11-23T20:49:56+00:00",
+      "doi": "10.5281/zenodo.10033832"
+    },
+    {
+      "file": "objective-TeamB-2020.zip",
+      "bytes": 16445257849,
+      "mtime": 1795464977,
+      "members": 1837,
+      "uncompressed_bytes": 28404940775,
+      "md5": "c68f9d77ebaf042ab3e75a0714587c3c",
+      "recorded_at": "2026-11-23T20:50:24+00:00",
+      "doi": "10.5281/zenodo.10033832"
+    }
+  ],
+  "silver": {
+    "players": 50,
+    "sessions": 16259,
+    "wellness": 17008,
+    "injury_reports": 299,
+    "illness_reports": 15,
+    "game_performance": 247,
+    "dataset_load": 36550,
+    "gps": 4151
+  },
+  "gold": {
+    "players": 64,
+    "player_days": 27911,
+    "player_sessions": 16259,
+    "injury_episodes": 40
+  },
+  "monitoring": {
+    "player_features": 27911,
+    "signals": 6039,
+    "alerts": 3058
+  },
+  "models": {
+    "model_outputs": 13556
+  },
+  "catalog": {
+    "rules": {
+      "version": "2026.11-v3",
+      "range_k": 1.0,
+      "attention_k": 2.0,
+      "priority_k": 3.0,
+      "streak_for_priority": 3,
+      "load_attention_k": 2.0,
+      "load_priority_k": 3.0,
+      "multi_signal_priority": 3,
+      "alert_active_days": 2,
+      "recent_complaint_days": 14,
+      "follow_up_days": 60,
+      "readiness_low": 5,
+      "season_start_month": 1,
+      "episode_gap_days": 7,
+      "reference_window_days": 28,
+      "no_data_days": 7
+    },
+    "metrics": {
+      "fatigue": {
+        "label": "Fatiga",
+        "scale": "1\u20135 (5 = muy fresco)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "fatigue",
+        "display_name": "Fatiga",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Fatiga percibida. 1 = muy cansado, 5 = muy fresco.",
+        "scale_text": "1\u20135 (5 = muy fresco)",
+        "worse_state": "m\u00e1s fatiga",
+        "better_state": "menos fatiga",
+        "minimal_change": 0.5,
+        "noun": "la fatiga"
+      },
+      "soreness": {
+        "label": "Dolor muscular",
+        "scale": "1\u20135 (5 = sin dolor)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "soreness",
+        "display_name": "Dolor muscular",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Dolor muscular percibido. 1 = mucho dolor, 5 = sin dolor.",
+        "scale_text": "1\u20135 (5 = sin dolor)",
+        "worse_state": "m\u00e1s dolor muscular",
+        "better_state": "menos dolor muscular",
+        "minimal_change": 0.5,
+        "noun": "el dolor muscular"
+      },
+      "stress": {
+        "label": "Estr\u00e9s",
+        "scale": "1\u20135 (5 = relajado)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "stress",
+        "display_name": "Estr\u00e9s",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Estr\u00e9s percibido. 1 = muy estresado, 5 = muy relajado.",
+        "scale_text": "1\u20135 (5 = relajado)",
+        "worse_state": "m\u00e1s estr\u00e9s",
+        "better_state": "menos estr\u00e9s",
+        "minimal_change": 0.5,
+        "noun": "el estr\u00e9s"
+      },
+      "mood": {
+        "label": "Estado de \u00e1nimo",
+        "scale": "1\u20135 (5 = muy buen \u00e1nimo)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "mood",
+        "display_name": "Estado de \u00e1nimo",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Estado de \u00e1nimo. 1 = muy bajo, 5 = muy bueno.",
+        "scale_text": "1\u20135 (5 = muy buen \u00e1nimo)",
+        "worse_state": "peor estado de \u00e1nimo",
+        "better_state": "mejor estado de \u00e1nimo",
+        "minimal_change": 0.5,
+        "noun": "el estado de \u00e1nimo"
+      },
+      "sleep_quality": {
+        "label": "Calidad del sue\u00f1o",
+        "scale": "1\u20135 (5 = muy buena)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "sleep_quality",
+        "display_name": "Calidad del sue\u00f1o",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Calidad del sue\u00f1o percibida. 1 = muy mala, 5 = muy buena.",
+        "scale_text": "1\u20135 (5 = muy buena)",
+        "worse_state": "peor calidad del sue\u00f1o",
+        "better_state": "mejor calidad del sue\u00f1o",
+        "minimal_change": 0.5,
+        "noun": "la calidad del sue\u00f1o"
+      },
+      "sleep_duration_h": {
+        "label": "Horas de sue\u00f1o",
+        "scale": "horas",
+        "higher_is_better": true,
+        "min": 3,
+        "max": 14,
+        "metric_key": "sleep_duration_h",
+        "display_name": "Horas de sue\u00f1o",
+        "scale_min": 3,
+        "scale_max": 14,
+        "unit": "h",
+        "description": "Horas dormidas la noche anterior (autorreporte).",
+        "scale_text": "horas",
+        "worse_state": "menos horas de sue\u00f1o",
+        "better_state": "m\u00e1s horas de sue\u00f1o",
+        "minimal_change": 0.5,
+        "noun": "las horas de sue\u00f1o"
+      },
+      "readiness": {
+        "label": "Disposici\u00f3n para entrenar",
+        "scale": "1\u201310 (10 = muy dispuesto)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 10,
+        "metric_key": "readiness",
+        "display_name": "Disposici\u00f3n para entrenar",
+        "scale_min": 1,
+        "scale_max": 10,
+        "unit": "",
+        "description": "C\u00f3mo de preparado se siente el jugador para entrenar (1\u201310). Es una respuesta subjetiva: NO indica disponibilidad m\u00e9dica.",
+        "scale_text": "1\u201310 (10 = muy dispuesto)",
+        "worse_state": "menor disposici\u00f3n para entrenar",
+        "better_state": "mayor disposici\u00f3n para entrenar",
+        "minimal_change": 1.0,
+        "noun": "la disposici\u00f3n para entrenar"
+      },
+      "load_7d_sum": {
+        "label": "Carga \u00faltimos 7 d\u00edas",
+        "scale": "UA (RPE \u00d7 minutos)",
+        "higher_is_better": null,
+        "min": 0,
+        "max": null,
+        "metric_key": "load_7d_sum",
+        "display_name": "Carga \u00faltimos 7 d\u00edas",
+        "scale_min": 0,
+        "scale_max": null,
+        "unit": "UA",
+        "description": "Suma de la carga registrada (RPE \u00d7 minutos) de los \u00faltimos 7 d\u00edas. Solo cuentan los d\u00edas con carga conocida: un d\u00eda sin dato no suma 0.",
+        "scale_text": "UA (RPE \u00d7 minutos)",
+        "worse_state": "m\u00e1s carga",
+        "better_state": "menos carga",
+        "minimal_change": 0.0,
+        "noun": "la carga semanal"
+      }
+    },
+    "categories": {
+      "load": "Carga",
+      "wellness": "Bienestar",
+      "complaint": "Molestias",
+      "illness": "Enfermedad"
+    },
+    "alert_statuses": {
+      "pending": "Pendiente",
+      "in_follow_up": "En seguimiento",
+      "resolved": "Resuelta",
+      "dismissed": "Descartada"
+    },
+    "default_monitoring_profile": {
+      "priority_metrics": [
+        "load_7d_sum",
+        "readiness",
+        "fatigue",
+        "soreness",
+        "sleep_quality"
+      ],
+      "reference_window_days": 28,
+      "custom_limits": {},
+      "tests": [],
+      "rtp_phase": null
+    },
+    "body_areas": {
+      "head_neck": "cabeza/cuello",
+      "left_shoulder": "hombro izquierdo",
+      "right_shoulder": "hombro derecho",
+      "left_arm": "brazo izquierdo",
+      "right_arm": "brazo derecho",
+      "left_elbow": "codo izquierdo",
+      "right_elbow": "codo derecho",
+      "left_hand": "mano izquierda",
+      "right_hand": "mano derecha",
+      "chest": "pecho",
+      "stomach_back": "abdomen/espalda",
+      "groin_hip": "ingle/cadera",
+      "left_thigh": "muslo izquierdo",
+      "right_thigh": "muslo derecho",
+      "left_knee": "rodilla izquierda",
+      "right_knee": "rodilla derecha",
+      "left_leg": "pierna izquierda",
+      "right_leg": "pierna derecha",
+      "left_foot": "pie izquierdo",
+      "right_foot": "pie derecho"
+    },
+    "severities": {
+      "minor": "leve",
+      "major": "importante"
+    },
+    "symptoms": {
+      "soar throat": "dolor de garganta",
+      "headache": "dolor de cabeza",
+      "fever": "fiebre",
+      "coughing": "tos",
+      "nausea": "n\u00e1useas",
+      "other": "otros"
+    },
+    "team_references": {
+      "A": {
+        "load_7d_sum": {
+          "p75": 3190.0,
+          "p90": 3720.0
+        },
+        "acwr": {
+          "p75": 1.09,
+          "p90": 1.2
+        },
+        "monotony_7d": {
+          "p75": 2.68,
+          "p90": 3.46
+        }
+      },
+      "B": {
+        "load_7d_sum": {
+          "p75": 2970.0,
+          "p90": 3610.0
+        },
+        "acwr": {
+          "p75": 1.15,
+          "p90": 1.33
+        },
+        "monotony_7d": {
+          "p75": 1.85,
+          "p90": 2.27
+        }
+      }
+    },
+    "organization": {
+      "id": "soccermon",
+      "name": "SoccerMon (dataset abierto)"
+    },
+    "model_status": {
+      "available": false,
+      "reason": "gate_rejected",
+      "model_type": "injury",
+      "status": "rejected",
+      "version": "injury7d-regresion_logistica-v3-20261123",
+      "model": "regresion_logistica",
+      "target": "injury_onset_next_7",
+      "label": null,
+      "horizon_days": 7,
+      "created_at": "2026-11-23T22:29:00+00:00",
+      "history": null
+    },
+    "model_statuses": {
+      "injury": {
+        "available": false,
+        "reason": "gate_rejected",
+        "model_type": "injury",
+        "status": "rejected",
+        "version": "injury7d-regresion_logistica-v3-20261123",
+        "model": "regresion_logistica",
+        "target": "injury_onset_next_7",
+        "label": null,
+        "horizon_days": 7,
+        "created_at": "2026-11-23T22:29:00+00:00",
+        "history": null
+      },
+      "recovery": {
+        "available": true,
+        "reason": null,
+        "model_type": "recovery",
+        "status": "approved",
+        "version": "recovery-high_soreness_next_day-xgboost-20261124",
+        "model": "xgboost",
+        "target": "high_soreness_next_day",
+        "label": "Dolor muscular alto ma\u00f1ana",
+        "horizon_days": 1,
+        "created_at": "2026-11-24T08:20:31+00:00",
+        "history": {
+          "rule": "Reentrenamiento mensual con filas de fecha <= inicio del mes - 2 d\u00edas",
+          "min_train_rows": 2000,
+          "first_month": "2020-08",
+          "pr_auc": 0.419,
+          "baseline_pr_auc": 0.2871,
+          "thresholds_note": "Umbrales de nivel del modelo registrado (\u00fanico elemento con todo el periodo)."
+        }
+      }
+    }
+  },
+  "source_info": {
+    "name": "SoccerMon (subjective)",
+    "doi": "10.5281/zenodo.10033832",
+    "url": "https://zenodo.org/records/10033832",
+    "version": "v1",
+    "license": "CC BY 4.0",
+    "citation": "Midoglu, C. et al. SoccerMon: A Large-Scale Multivariate Soccer Athlete Health, Performance, and Position Monitoring Dataset. Scientific Data 11, 553 (2024).",
+    "zip_md5": "a3e86aeca611f77c9331a535eae00bf7",
+    "bronze_manifest_ingested_at": "2026-11-24T10:48:48+00:00"
+  },
+  "finished_at": "2026-11-24T10:49:03+00:00"
+}
+=== src.models.profiling 11:49:03
+{
+ "data": {
+  "players": 64,
+  "players_with_subjective_data": 50,
+  "players_gps_only": 14,
+  "player_days": 27911,
+  "player_days_with_subjective_activity": 25533,
+  "date_range": [
+   "2020-01-09",
+   "2021-12-31"
+  ],
+  "injury_report_days": 156,
+  "injury_episodes": 40,
+  "injury_onsets_observed": 33,
+  "players_with_episodes": 15,
+  "gps_coverage": {
+   "player_days_with_gps": 4151,
+   "share_of_subjective_days": 0.113,
+   "period": [
+    "2020-06-01",
+    "2020-12-13"
+   ]
+  },
+  "subjective_coverage": {
+   "questionnaire_share": 0.666,
+   "srpe_session_share": 0.556
+  },
+  "missingness_on_questionnaire_days": {
+   "fatigue": 0.001,
+   "mood": 0.001,
+   "readiness": 0.001,
+   "sleep_duration_h": 0.003,
+   "sleep_quality": 0.001,
+   "soreness": 0.001,
+   "stress": 0.001
+  }
+ },
+ "injury_targets": [
+  {
+   "target": "injury_onset_next_1",
+   "horizon_days": 1,
+   "rows": 23872,
+   "positives": 30,
+   "prevalence": 0.0013,
+   "episodes": 30,
+   "players_affected": 10
+  },
+  {
+   "target": "injury_onset_next_3",
+   "horizon_days": 3,
+   "rows": 23772,
+   "positives": 90,
+   "prevalence": 0.0038,
+   "episodes": 30,
+   "players_affected": 10
+  },
+  {
+   "target": "injury_onset_next_5",
+   "horizon_days": 5,
+   "rows": 23672,
+   "positives": 150,
+   "prevalence": 0.0063,
+   "episodes": 30,
+   "players_affected": 10
+  },
+  {
+   "target": "injury_onset_next_7",
+   "horizon_days": 7,
+   "rows": 23572,
+   "positives": 210,
+   "prevalence": 0.0089,
+   "episodes": 30,
+   "players_affected": 10
+  },
+  {
+   "target": "injury_onset_next_14",
+   "horizon_days": 14,
+   "rows": 23222,
+   "positives": 367,
+   "prevalence": 0.0158,
+   "episodes": 30,
+   "players_affected": 10
+  }
+ ],
+ "injury_types": {
+  "available_fields": [
+   "zona corporal",
+   "gravedad (leve / importante)"
+  ],
+  "not_available": [
+   "agudo vs sobrecarga",
+   "contacto vs sin contacto",
+   "diagnóstico"
+  ],
+  "by_severity": {
+   "minor": 29,
+   "major": 11
+  },
+  "by_area_top": {
+   "right_thigh": 17,
+   "right_knee": 13,
+   "right_leg": 10,
+   "left_thigh": 10,
+   "left_knee": 9,
+   "right_foot": 9,
+   "groin_hip": 7,
+   "left_leg": 7,
+   "stomach_back": 7,
+   "left_foot": 4
+  },
+  "lower_limb_share": 0.975
+ },
+ "recovery_targets": [
+  {
+   "target": "high_soreness_next_day",
+   "label": "Dolor muscular alto mañana",
+   "definition": "scale",
+   "candidate_days": 24133,
+   "observations": 15978,
+   "missing_label_share": 0.338,
+   "positives": 5536,
+   "prevalence": 0.3465,
+   "players": 50,
+   "players_with_positives": 48,
+   "prevalence_cv_semesters": 0.096,
+   "prevalence_by_semester": {
+    "2020-S1": 0.3465,
+    "2020-S2": 0.3735,
+    "2021-S1": 0.3675,
+    "2021-S2": 0.2999
+   }
+  },
+  {
+   "target": "high_soreness_next_day",
+   "label": "Dolor muscular alto mañana",
+   "definition": "personal",
+   "candidate_days": 24133,
+   "observations": 15142,
+   "missing_label_share": 0.373,
+   "positives": 2342,
+   "prevalence": 0.1547,
+   "players": 49,
+   "players_with_positives": 49,
+   "prevalence_cv_semesters": 0.086,
+   "prevalence_by_semester": {
+    "2020-S1": 0.1756,
+    "2020-S2": 0.1582,
+    "2021-S1": 0.1428,
+    "2021-S2": 0.1544
+   }
+  },
+  {
+   "target": "high_soreness_next_day",
+   "label": "Dolor muscular alto mañana",
+   "definition": "pctl",
+   "candidate_days": 24133,
+   "observations": 15928,
+   "missing_label_share": 0.34,
+   "positives": 8448,
+   "prevalence": 0.5304,
+   "players": 50,
+   "players_with_positives": 50,
+   "prevalence_cv_semesters": 0.125,
+   "prevalence_by_semester": {
+    "2020-S1": 0.4311,
+    "2020-S2": 0.5677,
+    "2021-S1": 0.5653,
+    "2021-S2": 0.5032
+   }
+  },
+  {
+   "target": "low_readiness_next_day",
+   "label": "Disposición baja mañana",
+   "definition": "scale",
+   "candidate_days": 24133,
+   "observations": 15981,
+   "missing_label_share": 0.338,
+   "positives": 2341,
+   "prevalence": 0.1465,
+   "players": 50,
+   "players_with_positives": 48,
+   "prevalence_cv_semesters": 0.147,
+   "prevalence_by_semester": {
+    "2020-S1": 0.1504,
+    "2020-S2": 0.1362,
+    "2021-S1": 0.1259,
+    "2021-S2": 0.1759
+   }
+  },
+  {
+   "target": "low_readiness_next_day",
+   "label": "Disposición baja mañana",
+   "definition": "personal",
+   "candidate_days": 24133,
+   "observations": 15144,
+   "missing_label_share": 0.372,
+   "positives": 1694,
+   "prevalence": 0.1119,
+   "players": 49,
+   "players_with_positives": 47,
+   "prevalence_cv_semesters": 0.063,
+   "prevalence_by_semester": {
+    "2020-S1": 0.1146,
+    "2020-S2": 0.1126,
+    "2021-S1": 0.1027,
+    "2021-S2": 0.1195
+   }
+  },
+  {
+   "target": "low_readiness_next_day",
+   "label": "Disposición baja mañana",
+   "definition": "pctl",
+   "candidate_days": 24133,
+   "observations": 15931,
+   "missing_label_share": 0.34,
+   "positives": 6415,
+   "prevalence": 0.4027,
+   "players": 50,
+   "players_with_positives": 50,
+   "prevalence_cv_semesters": 0.082,
+   "prevalence_by_semester": {
+    "2020-S1": 0.3941,
+    "2020-S2": 0.3578,
+    "2021-S1": 0.4131,
+    "2021-S2": 0.4356
+   }
+  },
+  {
+   "target": "high_fatigue_next_day",
+   "label": "Fatiga alta mañana",
+   "definition": "scale",
+   "candidate_days": 24133,
+   "observations": 15972,
+   "missing_label_share": 0.338,
+   "positives": 2550,
+   "prevalence": 0.1597,
+   "players": 50,
+   "players_with_positives": 49,
+   "prevalence_cv_semesters": 0.12,
+   "prevalence_by_semester": {
+    "2020-S1": 0.189,
+    "2020-S2": 0.1415,
+    "2021-S1": 0.1612,
+    "2021-S2": 0.1614
+   }
+  },
+  {
+   "target": "high_fatigue_next_day",
+   "label": "Fatiga alta mañana",
+   "definition": "personal",
+   "candidate_days": 24133,
+   "observations": 15137,
+   "missing_label_share": 0.373,
+   "positives": 2044,
+   "prevalence": 0.135,
+   "players": 49,
+   "players_with_positives": 49,
+   "prevalence_cv_semesters": 0.039,
+   "prevalence_by_semester": {
+    "2020-S1": 0.1342,
+    "2020-S2": 0.1357,
+    "2021-S1": 0.1286,
+    "2021-S2": 0.1415
+   }
+  },
+  {
+   "target": "high_fatigue_next_day",
+   "label": "Fatiga alta ma
+=== src.models.injury_experiment 11:49:05
+Filas 23572 positivos 210
+Esquema rolling_origin listo
+Esquema leave_one_player_out listo
+Puerta: {'regresion_logistica': 'rejected', 'random_forest': 'rejected', 'xgboost': 'rejected'} · mejor: xgboost
+ablación solo_absolutas {'rolling_origin': {'regresion_logistica': 0.0509, 'xgboost': 0.0384}, 'leave_one_player_out': {'regresion_logistica': 0.1276, 'xgboost': 0.0922}}
+ablación absolutas_mas_personales {'rolling_origin': {'regresion_logistica': 0.041, 'xgboost': 0.0541}, 'leave_one_player_out': {'regresion_logistica': 0.1426, 'xgboost': 0.1261}}
+ablación sin_missingness {'rolling_origin': {'regresion_logistica': 0.0399, 'xgboost': 0.0579}, 'leave_one_player_out': {'regresion_logistica': 0.1426, 'xgboost': 0.1113}}
+horizonte 1 listo
+horizonte 3 listo
+horizonte 5 listo
+horizonte 7 listo
+imputación none 0.041 0.1426
+imputación player_median 0.0344 0.1024
+imputación locf 0.0444 0.156
+imputación bespoke 0.0379 0.1055
+imputación linear 0.0317 0.0928
+Registro: injury7d-xgboost-v3-20261124 rejected
+=== src.models.recovery_experiment 12:08:34
+high_soreness_next_day rolling_origin {'baseline_prevalencia': 0.153, 'baseline_persistencia': 0.273, 'baseline_frecuencia_personal': 0.203, 'regresion_logistica': 0.284, 'random_forest': 0.386, 'xgboost': 0.38}
+high_soreness_next_day leave_one_player_out {'baseline_prevalencia': 0.116, 'baseline_persistencia': 0.278, 'baseline_frecuencia_personal': 0.211, 'regresion_logistica': 0.278, 'random_forest': 0.384, 'xgboost': 0.391}
+low_readiness_next_day rolling_origin {'baseline_prevalencia': 0.11, 'baseline_persistencia': 0.206, 'baseline_frecuencia_personal': 0.136, 'regresion_logistica': 0.316, 'random_forest': 0.341, 'xgboost': 0.34}
+low_readiness_next_day leave_one_player_out {'baseline_prevalencia': 0.084, 'baseline_persistencia': 0.207, 'baseline_frecuencia_personal': 0.137, 'regresion_logistica': 0.329, 'random_forest': 0.372, 'xgboost': 0.389}
+high_fatigue_next_day rolling_origin {'baseline_prevalencia': 0.134, 'baseline_persistencia': 0.172, 'baseline_frecuencia_personal': 0.209, 'regresion_logistica': 0.223, 'random_forest': 0.3, 'xgboost': 0.297}
+high_fatigue_next_day leave_one_player_out {'baseline_prevalencia': 0.097, 'baseline_persistencia': 0.176, 'baseline_frecuencia_personal': 0.209, 'regresion_logistica': 0.233, 'random_forest': 0.332, 'xgboost': 0.338}
+wellness_drop_next_day rolling_origin {'baseline_prevalencia': 0.114, 'baseline_persistencia': 0.171, 'baseline_frecuencia_personal': 0.142, 'regresion_logistica': 0.216, 'random_forest': 0.23, 'xgboost': 0.218}
+wellness_drop_next_day leave_one_player_out {'baseline_prevalencia': 0.085, 'baseline_persistencia': 0.176, 'baseline_frecuencia_personal': 0.144, 'regresion_logistica': 0.234, 'random_forest': 0.236, 'xgboost': 0.246}
+{'high_soreness_next_day': ('random_forest', 'approved'), 'low_readiness_next_day': ('random_forest', 'approved'), 'high_fatigue_next_day': ('random_forest', 'approved'), 'wellness_drop_next_day': ('random_forest', 'approved')} elegido: high_soreness_next_day
+producto high_soreness_next_day recovery-high_soreness_next_day-xgboost-20261124
+producto low_readiness_next_day recovery-low_readiness_next_day-xgboost-20261124
+producto high_fatigue_next_day recovery-high_fatigue_next_day-xgboost-20261124
+producto wellness_drop_next_day recovery-wellness_drop_next_day-xgboost-20261124
+=== src.models.gps_history_experiment 12:34:44
+{"hsr_7d_sum": 62.5, "distance_7d_sum": 66.7, "accdec_7d_sum": 67.2, "sprint_7d_sum": 85.2}
+walk-forward 2020-08 2597 850
+walk-forward 2020-09 3384 825
+walk-forward 2020-10 4164 823
+walk-forward 2020-11 4982 741
+walk-forward 2020-12 5705 394
+walk-forward 2021-01 6089 771
+walk-forward 2021-02 6596 861
+walk-forward 2021-03 7419 1001
+walk-forward 2021-04 8381 774
+walk-forward 2021-05 9121 865
+walk-forward 2021-06 9956 817
+walk-forward 2021-07 10694 781
+walk-forward 2021-08 11401 1098
+walk-forward 2021-09 12325 1019
+walk-forward 2021-10 13287 972
+walk-forward 2021-11 14231 579
+walk-forward 2021-12 14794 385
+high_soreness_next_day temporal_gps {'baseline_persistencia': 0.314, 'xgboost_sin_gps': 0.458, 'xgboost_con_gps': 0.486}
+high_soreness_next_day leave_one_player_out {'baseline_persistencia': 0.321, 'xgboost_sin_gps': 0.442, 'xgboost_con_gps': 0.443}
+low_readiness_next_day temporal_gps {'baseline_persistencia': 0.14, 'xgboost_sin_gps': 0.475, 'xgboost_con_gps': 0.488}
+low_readiness_next_day leave_one_player_out {'baseline_persistencia': 0.145, 'xgboost_sin_gps': 0.444, 'xgboost_con_gps': 0.485}
+high_fatigue_next_day temporal_gps {'baseline_persistencia': 0.17, 'xgboost_sin_gps': 0.31, 'xgboost_con_gps': 0.345}
+high_fatigue_next_day leave_one_player_out {'baseline_persistencia': 0.176, 'xgboost_sin_gps': 0.323, 'xgboost_con_gps': 0.31}
+wellness_drop_next_day temporal_gps {'baseline_persistencia': 0.164, 'xgboost_sin_gps': 0.233, 'xgboost_con_gps': 0.208}
+wellness_drop_next_day leave_one_player_out {'baseline_persistencia': 0.185, 'xgboost_sin_gps': 0.222, 'xgboost_con_gps': 0.226}
+{'high_soreness_next_day': 'experimental', 'low_readiness_next_day': 'experimental', 'high_fatigue_next_day': 'rejected', 'wellness_drop_next_day': 'rejected'}
+=== pipeline.run 12:39:57
+objective-TeamA-2020.zip: 2325 jugador-días, 0 pendientes
+objective-TeamB-2020.zip: 1837 jugador-días, 0 pendientes
+{
+  "pipeline_version": "1.0.0",
+  "rules_version": "2026.11-v3",
+  "started_at": "2026-11-24T11:39:58+00:00",
+  "source": "subjective.zip",
+  "bronze_files": 19,
+  "bronze_objective": [
+    {
+      "file": "objective-TeamA-2020.zip",
+      "bytes": 23314597771,
+      "mtime": 1795465543,
+      "members": 2325,
+      "uncompressed_bytes": 40773221263,
+      "md5": "e70a71d0a2e39f939fcd13ec5c73411e",
+      "recorded_at": "2026-11-23T20:49:56+00:00",
+      "doi": "10.5281/zenodo.10033832"
+    },
+    {
+      "file": "objective-TeamB-2020.zip",
+      "bytes": 16445257849,
+      "mtime": 1795464977,
+      "members": 1837,
+      "uncompressed_bytes": 28404940775,
+      "md5": "c68f9d77ebaf042ab3e75a0714587c3c",
+      "recorded_at": "2026-11-23T20:50:24+00:00",
+      "doi": "10.5281/zenodo.10033832"
+    }
+  ],
+  "silver": {
+    "players": 50,
+    "sessions": 16259,
+    "wellness": 17008,
+    "injury_reports": 299,
+    "illness_reports": 15,
+    "game_performance": 247,
+    "dataset_load": 36550,
+    "gps": 4151
+  },
+  "gold": {
+    "players": 64,
+    "player_days": 27911,
+    "player_sessions": 16259,
+    "injury_episodes": 40
+  },
+  "monitoring": {
+    "player_features": 27911,
+    "signals": 6039,
+    "alerts": 3058
+  },
+  "models": {
+    "model_outputs": 13556
+  },
+  "catalog": {
+    "rules": {
+      "version": "2026.11-v3",
+      "range_k": 1.0,
+      "attention_k": 2.0,
+      "priority_k": 3.0,
+      "streak_for_priority": 3,
+      "load_attention_k": 2.0,
+      "load_priority_k": 3.0,
+      "multi_signal_priority": 3,
+      "alert_active_days": 2,
+      "recent_complaint_days": 14,
+      "follow_up_days": 60,
+      "readiness_low": 5,
+      "season_start_month": 1,
+      "episode_gap_days": 7,
+      "reference_window_days": 28,
+      "no_data_days": 7
+    },
+    "metrics": {
+      "fatigue": {
+        "label": "Fatiga",
+        "scale": "1\u20135 (5 = muy fresco)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "fatigue",
+        "display_name": "Fatiga",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Fatiga percibida. 1 = muy cansado, 5 = muy fresco.",
+        "scale_text": "1\u20135 (5 = muy fresco)",
+        "worse_state": "m\u00e1s fatiga",
+        "better_state": "menos fatiga",
+        "minimal_change": 0.5,
+        "noun": "la fatiga"
+      },
+      "soreness": {
+        "label": "Dolor muscular",
+        "scale": "1\u20135 (5 = sin dolor)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "soreness",
+        "display_name": "Dolor muscular",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Dolor muscular percibido. 1 = mucho dolor, 5 = sin dolor.",
+        "scale_text": "1\u20135 (5 = sin dolor)",
+        "worse_state": "m\u00e1s dolor muscular",
+        "better_state": "menos dolor muscular",
+        "minimal_change": 0.5,
+        "noun": "el dolor muscular"
+      },
+      "stress": {
+        "label": "Estr\u00e9s",
+        "scale": "1\u20135 (5 = relajado)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "stress",
+        "display_name": "Estr\u00e9s",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Estr\u00e9s percibido. 1 = muy estresado, 5 = muy relajado.",
+        "scale_text": "1\u20135 (5 = relajado)",
+        "worse_state": "m\u00e1s estr\u00e9s",
+        "better_state": "menos estr\u00e9s",
+        "minimal_change": 0.5,
+        "noun": "el estr\u00e9s"
+      },
+      "mood": {
+        "label": "Estado de \u00e1nimo",
+        "scale": "1\u20135 (5 = muy buen \u00e1nimo)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "mood",
+        "display_name": "Estado de \u00e1nimo",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Estado de \u00e1nimo. 1 = muy bajo, 5 = muy bueno.",
+        "scale_text": "1\u20135 (5 = muy buen \u00e1nimo)",
+        "worse_state": "peor estado de \u00e1nimo",
+        "better_state": "mejor estado de \u00e1nimo",
+        "minimal_change": 0.5,
+        "noun": "el estado de \u00e1nimo"
+      },
+      "sleep_quality": {
+        "label": "Calidad del sue\u00f1o",
+        "scale": "1\u20135 (5 = muy buena)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 5,
+        "metric_key": "sleep_quality",
+        "display_name": "Calidad del sue\u00f1o",
+        "scale_min": 1,
+        "scale_max": 5,
+        "unit": "",
+        "description": "Calidad del sue\u00f1o percibida. 1 = muy mala, 5 = muy buena.",
+        "scale_text": "1\u20135 (5 = muy buena)",
+        "worse_state": "peor calidad del sue\u00f1o",
+        "better_state": "mejor calidad del sue\u00f1o",
+        "minimal_change": 0.5,
+        "noun": "la calidad del sue\u00f1o"
+      },
+      "sleep_duration_h": {
+        "label": "Horas de sue\u00f1o",
+        "scale": "horas",
+        "higher_is_better": true,
+        "min": 3,
+        "max": 14,
+        "metric_key": "sleep_duration_h",
+        "display_name": "Horas de sue\u00f1o",
+        "scale_min": 3,
+        "scale_max": 14,
+        "unit": "h",
+        "description": "Horas dormidas la noche anterior (autorreporte).",
+        "scale_text": "horas",
+        "worse_state": "menos horas de sue\u00f1o",
+        "better_state": "m\u00e1s horas de sue\u00f1o",
+        "minimal_change": 0.5,
+        "noun": "las horas de sue\u00f1o"
+      },
+      "readiness": {
+        "label": "Disposici\u00f3n para entrenar",
+        "scale": "1\u201310 (10 = muy dispuesto)",
+        "higher_is_better": true,
+        "min": 1,
+        "max": 10,
+        "metric_key": "readiness",
+        "display_name": "Disposici\u00f3n para entrenar",
+        "scale_min": 1,
+        "scale_max": 10,
+        "unit": "",
+        "description": "C\u00f3mo de preparado se siente el jugador para entrenar (1\u201310). Es una respuesta subjetiva: NO indica disponibilidad m\u00e9dica.",
+        "scale_text": "1\u201310 (10 = muy dispuesto)",
+        "worse_state": "menor disposici\u00f3n para entrenar",
+        "better_state": "mayor disposici\u00f3n para entrenar",
+        "minimal_change": 1.0,
+        "noun": "la disposici\u00f3n para entrenar"
+      },
+      "load_7d_sum": {
+        "label": "Carga \u00faltimos 7 d\u00edas",
+        "scale": "UA (RPE \u00d7 minutos)",
+        "higher_is_better": null,
+        "min": 0,
+        "max": null,
+        "metric_key": "load_7d_sum",
+        "display_name": "Carga \u00faltimos 7 d\u00edas",
+        "scale_min": 0,
+        "scale_max": null,
+        "unit": "UA",
+        "description": "Suma de la carga registrada (RPE \u00d7 minutos) de los \u00faltimos 7 d\u00edas. Solo cuentan los d\u00edas con carga conocida: un d\u00eda sin dato no suma 0.",
+        "scale_text": "UA (RPE \u00d7 minutos)",
+        "worse_state": "m\u00e1s carga",
+        "better_state": "menos carga",
+        "minimal_change": 0.0,
+        "noun": "la carga semanal"
+      }
+    },
+    "categories": {
+      "load": "Carga",
+      "wellness": "Bienestar",
+      "complaint": "Molestias",
+      "illness": "Enfermedad"
+    },
+    "alert_statuses": {
+      "pending": "Pendiente",
+      "in_follow_up": "En seguimiento",
+      "resolved": "Resuelta",
+      "dismissed": "Descartada"
+    },
+    "default_monitoring_profile": {
+      "priority_metrics": [
+        "load_7d_sum",
+        "readiness",
+        "fatigue",
+        "soreness",
+        "sleep_quality"
+      ],
+      "reference_window_days": 28,
+      "custom_limits": {},
+      "tests": [],
+      "rtp_phase": null
+    },
+    "body_areas": {
+      "head_neck": "cabeza/cuello",
+      "left_shoulder": "hombro izquierdo",
+      "right_shoulder": "hombro derecho",
+      "left_arm": "brazo izquierdo",
+      "right_arm": "brazo derecho",
+      "left_elbow": "codo izquierdo",
+      "right_elbow": "codo derecho",
+      "left_hand": "mano izquierda",
+      "right_hand": "mano derecha",
+      "chest": "pecho",
+      "stomach_back": "abdomen/espalda",
+      "groin_hip": "ingle/cadera",
+      "left_thigh": "muslo izquierdo",
+      "right_thigh": "muslo derecho",
+      "left_knee": "rodilla izquierda",
+      "right_knee": "rodilla derecha",
+      "left_leg": "pierna izquierda",
+      "right_leg": "pierna derecha",
+      "left_foot": "pie izquierdo",
+      "right_foot": "pie derecho"
+    },
+    "severities": {
+      "minor": "leve",
+      "major": "importante"
+    },
+    "symptoms": {
+      "soar throat": "dolor de garganta",
+      "headache": "dolor de cabeza",
+      "fever": "fiebre",
+      "coughing": "tos",
+      "nausea": "n\u00e1useas",
+      "other": "otros"
+    },
+    "team_references": {
+      "A": {
+        "load_7d_sum": {
+          "p75": 3190.0,
+          "p90": 3720.0
+        },
+        "acwr": {
+          "p75": 1.09,
+          "p90": 1.2
+        },
+        "monotony_7d": {
+          "p75": 2.68,
+          "p90": 3.46
+        }
+      },
+      "B": {
+        "load_7d_sum": {
+          "p75": 2970.0,
+          "p90": 3610.0
+        },
+        "acwr": {
+          "p75": 1.15,
+          "p90": 1.33
+        },
+        "monotony_7d": {
+          "p75": 1.85,
+          "p90": 2.27
+        }
+      }
+    },
+    "organization": {
+      "id": "soccermon",
+      "name": "SoccerMon (dataset abierto)"
+    },
+    "model_status": {
+      "available": false,
+      "reason": "gate_rejected",
+      "model_type": "injury",
+      "status": "rejected",
+      "version": "injury7d-xgboost-v3-20261124",
+      "model": "xgboost",
+      "target": "injury_onset_next_7",
+      "label": null,
+      "horizon_days": 7,
+      "created_at": "2026-11-24T11:08:34+00:00",
+      "history": null
+    },
+    "model_statuses": {
+      "injury": {
+        "available": false,
+        "reason": "gate_rejected",
+        "model_type": "injury",
+        "status": "rejected",
+        "version": "injury7d-xgboost-v3-20261124",
+        "model": "xgboost",
+        "target": "injury_onset_next_7",
+        "label": null,
+        "horizon_days": 7,
+        "created_at": "2026-11-24T11:08:34+00:00",
+        "history": null
+      },
+      "recovery": {
+        "available": true,
+        "reason": null,
+        "model_type": "recovery",
+        "status": "approved",
+        "version": "recovery-high_soreness_next_day-xgboost-20261124",
+        "model": "xgboost",
+        "target": "high_soreness_next_day",
+        "label": "Dolor muscular alto ma\u00f1ana",
+        "horizon_days": 1,
+        "created_at": "2026-11-24T11:34:36+00:00",
+        "history": {
+          "rule": "Reentrenamiento mensual con filas de fecha <= inicio del mes - 2 d\u00edas",
+          "min_train_rows": 2000,
+          "first_month": "2020-08",
+          "pr_auc": 0.4161,
+          "baseline_pr_auc": 0.2871,
+          "thresholds_note": "Umbrales de nivel del modelo registrado (\u00fanico elemento con todo el periodo)."
+        }
+      }
+    },
+    "model_overview": {
+      "recovery": {
+        "target": "high_soreness_next_day",
+        "label": "Dolor muscular alto ma\u00f1ana",
+        "model": "xgboost",
+        "status": "approved",
+        "dataset": {
+          "rows": 15142,
+          "positives": 2342,
+          "prevalence": 0.1547,
+          "players": 49
+        },
+        "pr_auc_temporal": 0.38,
+        "pr_auc_lopo": 0.391,
+        "baseline": "baseline_persistencia",
+        "baseline_pr_auc_temporal": 0.273,
+        "baseline_pr_auc_lopo": 0.278,
+        "diff_ci_temporal": [
+          0.08,
+          0.138
+        ],
+        "other_targets": {
+          "low_readiness_next_day": {
+            "label": "Disposici\u00f3n baja ma\u00f1ana",
+            "status": "approved"
+          },
+          "high_fatigue_next_day": {
+            "label": "Fatiga alta ma\u00f1ana",
+            "status": "approved"
+          },
+          "wellness_drop_next_day": {
+            "label": "Bienestar bajo ma\u00f1ana",
+            "status": "approved"
+          }
+        },
+        "walk_forward": {
+          "pr_auc": 0.416,
+          "baseline_pr_auc": 0.287,
+          "roc_auc": 0.803,
+          "diff_ci": [
+            0.095,
+            0.161
+          ],
+          "months_better": 17,
+          "months": 17,
+          "rows": 10897,
+          "positives": 1646,
+          "date_range": [
+            "2020-08-01",
+            "2021-12-30"
+          ],
+          "recall_at_10": 0.327,
+          "baseline_recall_at_10": 0.286
+        }
+      },
+      "injury": {
+        "model": "xgboost",
+        "status": "rejected",
+        "criteria": {
+          "C1_mejora_significativa": false,
+          "C2_estabilidad": false,
+          "C3_carga_falsas_alertas": false,
+          "C4_utilidad_operativa": false,
+          "mejor_en_estimacion_puntual": false
+        },
+        "dataset": {
+          "rows": 23572,
+          "positives": 210,
+          "prevalence": 0.008908874936365179,
+          "players": 50,
+          "players_with_positives": 10,
+          "onsets_observed": 33
+        },
+        "horizon_days": 7,
+        "pr_auc_temporal": 0.054,
+        "pr_auc_lopo": 0.126,
+        "baseline": "baseline_lesion_reciente",
+        "baseline_pr_auc_temporal": 0.062,
+        "baseline_pr_auc_lopo": 0.104,
+        "deephit": {
+          "c_index": 0.757,
+          "baseline_c_index": 0.853,
+          "brier_7d": 0.556
+        }
+      },
+      "gps": {
+        "targets": {
+          "high_soreness_next_day": {
+            "status": "experimental",
+            "rows": 2253,
+            "date_range": [
+              "2020-06-01",
+              "2020-12-12"
+            ],
+            "sin_gps": [
+              0.458,
+              0.442
+            ],
+            "con_gps": [
+              0.486,
+              0.443
+            ]
+          },
+          "low_readiness_next_day": {
+            "status": "experimental",
+            "rows": 2252,
+            "date_range": [
+              "2020-06-01",
+              "2020-12-12"
+            ],
+            "sin_gps": [
+              0.475,
+              0.444
+            ],
+            "con_gps": [
+              0.488,
+              0.485
+            ]
+          },
+          "high_fatigue_next_day": {
+            "status": "rejected",
+            "rows": 2253,
+            "date_range": [
+              "2020-06-01",
+              "2020-12-12"
+            ],
+            "sin_gps": [
+              0.31,
+              0.323
+            ],
+            "con_gps": [
+              0.345,
+              0.31
+            ]
+          },
+          "wellness_drop_next_day": {
+            "status": "rejected",
+            "rows": 2253,
+            "date_range": [
+              "2020-06-01",
+              "2020-12-12"
+            ],
+            "sin_gps": [
+              0.233,
+              0.222
+            ],
+            "con_gps": [
+              0.208,
+              0.226
+            ]
+          }
+        },
+        "injury_onsets_with_gps": 13,
+        "injury_median_percentiles": {
+          "hsr_7d_sum": 62.5,
+          "distance_7d_sum": 66.7,
+          "accdec_7d_sum": 67.2,
+          "sprint_7d_sum": 85.2
+        }
+      }
+    }
+  },
+  "source_info": {
+    "name": "SoccerMon (subjective)",
+    "doi": "10.5281/zenodo.10033832",
+    "url": "https://zenodo.org/records/10033832",
+    "version": "v1",
+    "license": "CC BY 4.0",
+    "citation": "Midoglu, C. et al. SoccerMon: A Large-Scale Multivariate Soccer Athlete Health, Performance, and Position Monitoring Dataset. Scientific Data 11, 553 (2024).",
+    "zip_md5": "a3e86aeca611f77c9331a535eae00bf7",
+    "bronze_manifest_ingested_at": "2026-11-24T11:39:58+00:00"
+  },
+  "finished_at": "2026-11-24T11:40:13+00:00"
+}
+=== done 12:40:13

@@ -1,11 +1,12 @@
 "use client";
-/** Estructura fija de la app: barra lateral (4 secciones) y cabecera con selector global. */
+/** Estructura fija de la app: barra lateral (5 secciones) y cabecera con selector global. */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import {
   Activity,
   Bell,
+  BrainCircuit,
   CalendarDays,
   ChartNoAxesCombined,
   LayoutDashboard,
@@ -20,6 +21,7 @@ const NAVIGATION = [
   { href: "/players", label: "Plantilla", icon: Users },
   { href: "/alerts", label: "Alertas", icon: Bell },
   { href: "/analysis", label: "Análisis", icon: ChartNoAxesCombined },
+  { href: "/predictions", label: "Predicciones", icon: BrainCircuit },
 ];
 
 export function Sidebar() {

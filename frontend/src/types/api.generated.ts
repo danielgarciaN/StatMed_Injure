@@ -101,6 +101,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/alerts/{alert_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Alert Action
+         * @description Registra una actuación MANUAL del staff (estado, actuación, observación, autor).
+         *     Solo inserta: el historial no se edita ni se borra.
+         */
+        post: operations["add_alert_action_api_v1_alerts__alert_id__actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/players/{player_id}": {
         parameters: {
             query?: never;
@@ -235,6 +256,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/predictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Predictions
+         * @description Qué modelos existen, qué predicen, con qué datos, qué precisión y en qué estado.
+         */
+        get: operations["predictions_api_v1_predictions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/model-insights": {
         parameters: {
             query?: never;
@@ -342,7 +383,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "pending" | "reviewed" | "dismissed";
+            status: "pending" | "in_follow_up" | "resolved" | "dismissed";
             /** Status Label */
             status_label: string;
             /** Title */
@@ -355,6 +396,59 @@ export interface components {
             signals: components["schemas"]["Signal"][];
             /** Rules Version */
             rules_version: string;
+            /**
+             * Actions
+             * @default []
+             */
+            actions: components["schemas"]["AlertAction"][];
+        };
+        /** AlertAction */
+        AlertAction: {
+            /** Action Id */
+            action_id: string;
+            /** Alert Id */
+            alert_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "in_follow_up" | "resolved" | "dismissed";
+            /** Status Label */
+            status_label: string;
+            /** Action */
+            action: string | null;
+            /** Note */
+            note: string | null;
+            /** Author */
+            author: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Source
+             * @default staff
+             * @constant
+             */
+            source: "staff";
+        };
+        /**
+         * AlertActionIn
+         * @description Actuación MANUAL del staff sobre una alerta (no la genera el sistema).
+         */
+        AlertActionIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "in_follow_up" | "resolved" | "dismissed";
+            /** Action */
+            action?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Author */
+            author: string;
         };
         /** AlertList */
         AlertList: {
@@ -472,6 +566,19 @@ export interface components {
             nullable: string;
         };
         /**
+         * FollowUpSummary
+         * @description Resumen del seguimiento generado desde datos (determinista, sin LLM).
+         */
+        FollowUpSummary: {
+            /** What */
+            what: components["schemas"]["SummaryItem"][];
+            /** Why */
+            why: string | null;
+            tomorrow: components["schemas"]["SummaryItem"] | null;
+            /** Checks */
+            checks: string[];
+        };
+        /**
          * GpsSummary
          * @description Carga externa (GPS) de los últimos días. None si no hay cobertura GPS.
          */
@@ -499,6 +606,19 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HistoryExplanation */
+        HistoryExplanation: {
+            /** What */
+            what: string;
+            /** Y Axis */
+            y_axis: string;
+            /** Percentile */
+            percentile: string;
+            /** Event */
+            event: string;
+            /** Horizon */
+            horizon: string;
         };
         /** InjuryEpisode */
         InjuryEpisode: {
@@ -546,11 +666,50 @@ export interface components {
             /** Note */
             note: string;
         };
+        /**
+         * LoadMetric
+         * @description Una métrica de carga con nombre explícito, valor ya formateado y su definición.
+         */
+        LoadMetric: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number | null;
+            /** Value Text */
+            value_text: string;
+            /** Detail */
+            detail: string | null;
+            /** Help */
+            help: string;
+        };
         /** LoadSummary */
         LoadSummary: {
             /** Daily Load */
             daily_load: number | null;
+            /** Day State */
+            day_state?: string | null;
+            /** Day State Label */
+            day_state_label?: string | null;
             load_7d: components["schemas"]["MetricReading"];
+            /** Load 7D Known Days */
+            load_7d_known_days?: number | null;
+            /** Load 7D Usual */
+            load_7d_usual?: number | null;
+            /** Load 7D Usual Weeks */
+            load_7d_usual_weeks?: number | null;
+            /** Load 7D Vs Usual Ratio */
+            load_7d_vs_usual_ratio?: number | null;
+            /** Load 28D Weekly Mean */
+            load_28d_weekly_mean?: number | null;
+            /** Load 28D Known Days */
+            load_28d_known_days?: number | null;
+            /**
+             * Metrics
+             * @default []
+             */
+            metrics: components["schemas"]["LoadMetric"][];
             /** Load 28D Sum */
             load_28d_sum: number | null;
             /** Acwr */
@@ -592,9 +751,20 @@ export interface components {
             /** Data Dictionary */
             data_dictionary: components["schemas"]["DictionaryEntry"][];
         };
+        /** MethodologyItem */
+        MethodologyItem: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
         /**
          * MetricReading
          * @description Patrón de métrica: valor actual + referencia habitual + cambio + tendencia.
+         *
+         *     ``raw_change`` es el cambio numérico (valor − habitual). ``health_direction`` es el
+         *     cambio de ESTADO (mejora / empeora / estable), decidido en la API con la definición
+         *     central de la métrica. La UI pinta ``tone`` y escribe ``state_label``/``change_label``.
          */
         MetricReading: {
             /** Metric */
@@ -603,8 +773,13 @@ export interface components {
             label: string;
             /** Scale */
             scale: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
             /** Higher Is Better */
-            higher_is_better: boolean;
+            higher_is_better: boolean | null;
             /** Value */
             value: number | null;
             /** Value Date */
@@ -626,6 +801,23 @@ export interface components {
              * @enum {string}
              */
             status: "within" | "below" | "above" | "no_reference" | "no_data";
+            /** Raw Change */
+            raw_change?: number | null;
+            /** Health Direction */
+            health_direction?: ("improving" | "worsening" | "stable" | "higher" | "lower") | null;
+            /**
+             * State Label
+             * @default
+             */
+            state_label: string;
+            /** Change Label */
+            change_label?: string | null;
+            /**
+             * Tone
+             * @default muted
+             * @enum {string}
+             */
+            tone: "favorable" | "unfavorable" | "neutral" | "muted";
         };
         /** MetricRef */
         MetricRef: {
@@ -661,6 +853,51 @@ export interface components {
             precision_top_temporal: number;
             /** Selection Score */
             selection_score: number;
+        };
+        /**
+         * ModelCard
+         * @description Tarjeta de la página Predicciones: lenguaje sencillo delante, métricas detrás.
+         */
+        ModelCard: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "monitoring" | "recovery" | "injury";
+            /** Title */
+            title: string;
+            /** Question */
+            question: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "estadistico" | "machine_learning";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "approved" | "experimental" | "rejected" | "none";
+            /** Status Label */
+            status_label: string;
+            /** Available For Use */
+            available_for_use: boolean;
+            /** Predicts */
+            predicts: string;
+            /** Horizon */
+            horizon: string | null;
+            /** Data Used */
+            data_used: string;
+            /** Output */
+            output: string;
+            /** Validation Plain */
+            validation_plain: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Limitations */
+            limitations: string[];
+            /** Methodology */
+            methodology: components["schemas"]["MethodologyItem"][];
         };
         /** ModelFactor */
         ModelFactor: {
@@ -897,6 +1134,10 @@ export interface components {
             factors: components["schemas"]["PredictionFactor"][];
             /** Disclaimer */
             disclaimer: string;
+            /** Prediction Text */
+            prediction_text?: string | null;
+            /** Percentile Text */
+            percentile_text?: string | null;
         };
         /** PlayerProfile */
         PlayerProfile: {
@@ -930,6 +1171,7 @@ export interface components {
             load: components["schemas"]["LoadSummary"];
             questionnaire: components["schemas"]["Questionnaire"] | null;
             monitoring_profile: components["schemas"]["MonitoringProfile"];
+            summary?: components["schemas"]["FollowUpSummary"] | null;
         };
         /** PlayerSeries */
         PlayerSeries: {
@@ -1015,6 +1257,15 @@ export interface components {
              * @enum {string}
              */
             direction: "up" | "down";
+            /** Value */
+            value?: number | null;
+            /** Value Text */
+            value_text?: string | null;
+            /**
+             * Effect Label
+             * @default
+             */
+            effect_label: string;
         };
         /**
          * PredictionHistory
@@ -1041,6 +1292,7 @@ export interface components {
             event_label: string;
             /** Method Note */
             method_note?: string | null;
+            explanation?: components["schemas"]["HistoryExplanation"] | null;
         };
         /** PredictionPoint */
         PredictionPoint: {
@@ -1055,6 +1307,17 @@ export interface components {
             percentile: number | null;
             /** Level */
             level: string;
+            /** Observed Outcome */
+            observed_outcome?: boolean | null;
+        };
+        /** PredictionsOverview */
+        PredictionsOverview: {
+            /** Intro */
+            intro: string;
+            /** Cards */
+            cards: components["schemas"]["ModelCard"][];
+            /** Gps Note */
+            gps_note: string | null;
         };
         /**
          * Questionnaire
@@ -1095,7 +1358,9 @@ export interface components {
              */
             date: string;
             /** Daily Load */
-            daily_load: number;
+            daily_load: number | null;
+            /** Day State */
+            day_state?: string | null;
             /** Session Minutes */
             session_minutes: number;
             /** N Sessions */
@@ -1178,6 +1443,8 @@ export interface components {
             category_label: string;
             /** Direction */
             direction: ("up" | "down") | null;
+            /** State Label */
+            state_label?: string | null;
         };
         /** Squad */
         Squad: {
@@ -1189,6 +1456,24 @@ export interface components {
             date: string;
             /** Players */
             players: components["schemas"]["PlayerSummary"][];
+        };
+        /**
+         * SummaryItem
+         * @description Una frase del resumen con su procedencia (no se mezclan lógicas).
+         */
+        SummaryItem: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "seguimiento" | "prediccion" | "contexto";
+            /** Text */
+            text: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "favorable" | "unfavorable" | "neutral" | "muted";
         };
         /** Team */
         Team: {
@@ -1235,6 +1520,14 @@ export interface components {
             delta: number | null;
             /** N Reported */
             n_reported: number;
+            /**
+             * Tone
+             * @default muted
+             * @enum {string}
+             */
+            tone: "favorable" | "unfavorable" | "neutral" | "muted";
+            /** Change Label */
+            change_label?: string | null;
         };
         /** TeamTrendPoint */
         TeamTrendPoint: {
@@ -1284,7 +1577,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "session" | "match" | "alert" | "complaint" | "illness" | "episode_start";
+            kind: "session" | "match" | "rest" | "no_data" | "alert" | "complaint" | "illness" | "episode_start" | "prediction" | "staff_action";
             /** Title */
             title: string;
             /** Detail */
@@ -1294,6 +1587,14 @@ export interface components {
              * @enum {string}
              */
             tone: "neutral" | "attention" | "priority";
+            /**
+             * Source
+             * @default dato
+             * @enum {string}
+             */
+            source: "dato" | "seguimiento" | "modelo" | "staff";
+            /** Date To */
+            date_to?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -1464,6 +1765,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alert"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_alert_action_api_v1_alerts__alert_id__actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertActionIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1724,6 +2060,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    predictions_api_v1_predictions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionsOverview"];
                 };
             };
         };

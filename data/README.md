@@ -37,3 +37,18 @@ perfil por defecto; **nunca se inventan valores**. Plantillas en `data/samples/r
 | `monitoring_profiles.json` | Perfil de seguimiento por jugador: métricas destacadas, ventana de referencia, límites, tests, fase de RTP | API en modo ficheros (en Supabase: `player_monitoring_profiles`) |
 | `alert_reviews.csv` | Estado de revisión de alertas (`alert_id,status,reviewed_at,reviewed_by,note`) | API en modo ficheros (en Supabase: `alert_reviews`) |
 
+
+## Datos GPS (opcional, ~100 GB)
+
+Los zips objetivos de SoccerMon (`objective-TeamA-2020.zip`, `objective-TeamB-2020.zip`,
+`objective-TeamA-2021.zip`, `objective-TeamB-2021.zip`) se descargan de
+<https://zenodo.org/records/10033832>. Puedes dejarlos en `data/raw/` o, mejor, en una
+carpeta fuera de OneDrive y de Git, e indicarla así:
+
+```bash
+export SOCCERMON_OBJECTIVE_DIR="C:/Users/<usuario>/StatMedData/raw"   # Windows: separa varias con ;
+python -m src.ingestion.gps_compat      # comprueba la compatibilidad entre años
+python -m pipeline.run                  # agrega en streaming (nunca extrae los zips)
+```
+
+El pipeline comprueba el MD5 de cada zip contra Zenodo (`data/bronze/objective_manifest.json`).

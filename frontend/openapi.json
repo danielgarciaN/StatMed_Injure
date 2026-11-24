@@ -319,6 +319,64 @@
         }
       }
     },
+    "/api/v1/alerts/{alert_id}/actions": {
+      "post": {
+        "tags": [
+          "alertas"
+        ],
+        "summary": "Add Alert Action",
+        "description": "Registra una actuación MANUAL del staff (estado, actuación, observación, autor).\nSolo inserta: el historial no se edita ni se borra.",
+        "operationId": "add_alert_action_api_v1_alerts__alert_id__actions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertActionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/players/{player_id}": {
       "get": {
         "tags": [
@@ -864,6 +922,33 @@
         }
       }
     },
+    "/api/v1/predictions": {
+      "get": {
+        "tags": [
+          "modelo"
+        ],
+        "summary": "Predictions",
+        "description": "Qué modelos existen, qué predicen, con qué datos, qué precisión y en qué estado.",
+        "operationId": "predictions_api_v1_predictions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionsOverview"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/model-insights": {
       "get": {
         "tags": [
@@ -1046,7 +1131,8 @@
             "type": "string",
             "enum": [
               "pending",
-              "reviewed",
+              "in_follow_up",
+              "resolved",
               "dismissed"
             ],
             "title": "Status"
@@ -1077,6 +1163,14 @@
           "rules_version": {
             "type": "string",
             "title": "Rules Version"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/AlertAction"
+            },
+            "type": "array",
+            "title": "Actions",
+            "default": []
           }
         },
         "type": "object",
@@ -1101,6 +1195,132 @@
         ],
         "title": "Alert",
         "description": "Salida del motor de alertas: 1 alerta por jugador y día que agrupa N señales."
+      },
+      "AlertAction": {
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "title": "Action Id"
+          },
+          "alert_id": {
+            "type": "string",
+            "title": "Alert Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_follow_up",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "author": {
+            "type": "string",
+            "title": "Author"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "source": {
+            "type": "string",
+            "const": "staff",
+            "title": "Source",
+            "default": "staff"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action_id",
+          "alert_id",
+          "status",
+          "status_label",
+          "action",
+          "note",
+          "author",
+          "created_at"
+        ],
+        "title": "AlertAction"
+      },
+      "AlertActionIn": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_follow_up",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Author"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "author"
+        ],
+        "title": "AlertActionIn",
+        "description": "Actuación MANUAL del staff sobre una alerta (no la genera el sistema)."
       },
       "AlertList": {
         "properties": {
@@ -1423,6 +1643,54 @@
         ],
         "title": "DictionaryEntry"
       },
+      "FollowUpSummary": {
+        "properties": {
+          "what": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryItem"
+            },
+            "type": "array",
+            "title": "What"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why"
+          },
+          "tomorrow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "what",
+          "why",
+          "tomorrow",
+          "checks"
+        ],
+        "title": "FollowUpSummary",
+        "description": "Resumen del seguimiento generado desde datos (determinista, sin LLM)."
+      },
       "GpsSummary": {
         "properties": {
           "distance_7d_sum": {
@@ -1554,6 +1822,39 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HistoryExplanation": {
+        "properties": {
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "y_axis": {
+            "type": "string",
+            "title": "Y Axis"
+          },
+          "percentile": {
+            "type": "string",
+            "title": "Percentile"
+          },
+          "event": {
+            "type": "string",
+            "title": "Event"
+          },
+          "horizon": {
+            "type": "string",
+            "title": "Horizon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "what",
+          "y_axis",
+          "percentile",
+          "event",
+          "horizon"
+        ],
+        "title": "HistoryExplanation"
+      },
       "InjuryEpisode": {
         "properties": {
           "episode_id": {
@@ -1653,6 +1954,59 @@
         ],
         "title": "InjuryHistory"
       },
+      "LoadMetric": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "value_text": {
+            "type": "string",
+            "title": "Value Text"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "help": {
+            "type": "string",
+            "title": "Help"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "value",
+          "value_text",
+          "detail",
+          "help"
+        ],
+        "title": "LoadMetric",
+        "description": "Una métrica de carga con nombre explícito, valor ya formateado y su definición."
+      },
       "LoadSummary": {
         "properties": {
           "daily_load": {
@@ -1666,8 +2020,104 @@
             ],
             "title": "Daily Load"
           },
+          "day_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day State"
+          },
+          "day_state_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day State Label"
+          },
           "load_7d": {
             "$ref": "#/components/schemas/MetricReading"
+          },
+          "load_7d_known_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load 7D Known Days"
+          },
+          "load_7d_usual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load 7D Usual"
+          },
+          "load_7d_usual_weeks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load 7D Usual Weeks"
+          },
+          "load_7d_vs_usual_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load 7D Vs Usual Ratio"
+          },
+          "load_28d_weekly_mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load 28D Weekly Mean"
+          },
+          "load_28d_known_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load 28D Known Days"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/LoadMetric"
+            },
+            "type": "array",
+            "title": "Metrics",
+            "default": []
           },
           "load_28d_sum": {
             "anyOf": [
@@ -1827,6 +2277,24 @@
         ],
         "title": "Meta"
       },
+      "MethodologyItem": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "MethodologyItem"
+      },
       "MetricReading": {
         "properties": {
           "metric": {
@@ -1841,8 +2309,20 @@
             "type": "string",
             "title": "Scale"
           },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
           "higher_is_better": {
-            "type": "boolean",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Higher Is Better"
           },
           "value": {
@@ -1949,6 +2429,62 @@
               "no_data"
             ],
             "title": "Status"
+          },
+          "raw_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Change"
+          },
+          "health_direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "improving",
+                  "worsening",
+                  "stable",
+                  "higher",
+                  "lower"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health Direction"
+          },
+          "state_label": {
+            "type": "string",
+            "title": "State Label",
+            "default": ""
+          },
+          "change_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Label"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "favorable",
+              "unfavorable",
+              "neutral",
+              "muted"
+            ],
+            "title": "Tone",
+            "default": "muted"
           }
         },
         "type": "object",
@@ -1968,7 +2504,7 @@
           "status"
         ],
         "title": "MetricReading",
-        "description": "Patrón de métrica: valor actual + referencia habitual + cambio + tendencia."
+        "description": "Patrón de métrica: valor actual + referencia habitual + cambio + tendencia.\n\n``raw_change`` es el cambio numérico (valor − habitual). ``health_direction`` es el\ncambio de ESTADO (mejora / empeora / estable), decidido en la API con la definición\ncentral de la métrica. La UI pinta ``tone`` y escribe ``state_label``/``change_label``."
       },
       "MetricRef": {
         "properties": {
@@ -2060,6 +2596,133 @@
           "selection_score"
         ],
         "title": "ModelCandidate"
+      },
+      "ModelCard": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "monitoring",
+              "recovery",
+              "injury"
+            ],
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "estadistico",
+              "machine_learning"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "approved",
+              "experimental",
+              "rejected",
+              "none"
+            ],
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "available_for_use": {
+            "type": "boolean",
+            "title": "Available For Use"
+          },
+          "predicts": {
+            "type": "string",
+            "title": "Predicts"
+          },
+          "horizon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon"
+          },
+          "data_used": {
+            "type": "string",
+            "title": "Data Used"
+          },
+          "output": {
+            "type": "string",
+            "title": "Output"
+          },
+          "validation_plain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation Plain"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "methodology": {
+            "items": {
+              "$ref": "#/components/schemas/MethodologyItem"
+            },
+            "type": "array",
+            "title": "Methodology"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "question",
+          "kind",
+          "status",
+          "status_label",
+          "available_for_use",
+          "predicts",
+          "horizon",
+          "data_used",
+          "output",
+          "validation_plain",
+          "reason",
+          "limitations",
+          "methodology"
+        ],
+        "title": "ModelCard",
+        "description": "Tarjeta de la página Predicciones: lenguaje sencillo delante, métricas detrás."
       },
       "ModelFactor": {
         "properties": {
@@ -2768,6 +3431,28 @@
           "disclaimer": {
             "type": "string",
             "title": "Disclaimer"
+          },
+          "prediction_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediction Text"
+          },
+          "percentile_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile Text"
           }
         },
         "type": "object",
@@ -2873,6 +3558,16 @@
           },
           "monitoring_profile": {
             "$ref": "#/components/schemas/MonitoringProfile"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FollowUpSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3154,6 +3849,33 @@
               "down"
             ],
             "title": "Direction"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "value_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Text"
+          },
+          "effect_label": {
+            "type": "string",
+            "title": "Effect Label",
+            "default": ""
           }
         },
         "type": "object",
@@ -3218,6 +3940,16 @@
               }
             ],
             "title": "Method Note"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistoryExplanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3257,6 +3989,17 @@
           "level": {
             "type": "string",
             "title": "Level"
+          },
+          "observed_outcome": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Outcome"
           }
         },
         "type": "object",
@@ -3267,6 +4010,39 @@
           "level"
         ],
         "title": "PredictionPoint"
+      },
+      "PredictionsOverview": {
+        "properties": {
+          "intro": {
+            "type": "string",
+            "title": "Intro"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/ModelCard"
+            },
+            "type": "array",
+            "title": "Cards"
+          },
+          "gps_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "intro",
+          "cards",
+          "gps_note"
+        ],
+        "title": "PredictionsOverview"
       },
       "Questionnaire": {
         "properties": {
@@ -3370,8 +4146,26 @@
             "title": "Date"
           },
           "daily_load": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Daily Load"
+          },
+          "day_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day State"
           },
           "session_minutes": {
             "type": "number",
@@ -3670,6 +4464,17 @@
               }
             ],
             "title": "Direction"
+          },
+          "state_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Label"
           }
         },
         "type": "object",
@@ -3717,6 +4522,41 @@
           "players"
         ],
         "title": "Squad"
+      },
+      "SummaryItem": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "seguimiento",
+              "prediccion",
+              "contexto"
+            ],
+            "title": "Source"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "favorable",
+              "unfavorable",
+              "neutral",
+              "muted"
+            ],
+            "title": "Tone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "text",
+          "tone"
+        ],
+        "title": "SummaryItem",
+        "description": "Una frase del resumen con su procedencia (no se mezclan lógicas)."
       },
       "Team": {
         "properties": {
@@ -3820,6 +4660,28 @@
           "n_reported": {
             "type": "integer",
             "title": "N Reported"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "favorable",
+              "unfavorable",
+              "neutral",
+              "muted"
+            ],
+            "title": "Tone",
+            "default": "muted"
+          },
+          "change_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Label"
           }
         },
         "type": "object",
@@ -3945,10 +4807,14 @@
             "enum": [
               "session",
               "match",
+              "rest",
+              "no_data",
               "alert",
               "complaint",
               "illness",
-              "episode_start"
+              "episode_start",
+              "prediction",
+              "staff_action"
             ],
             "title": "Kind"
           },
@@ -3968,6 +4834,29 @@
               "priority"
             ],
             "title": "Tone"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "dato",
+              "seguimiento",
+              "modelo",
+              "staff"
+            ],
+            "title": "Source",
+            "default": "dato"
+          },
+          "date_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date To"
           }
         },
         "type": "object",

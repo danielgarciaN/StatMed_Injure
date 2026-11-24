@@ -13,7 +13,7 @@
 | Uso previsto | Anticipar qué jugadores conviene preguntar por su recuperación mañana. No es un diagnóstico ni una probabilidad calibrada |
 | Limitaciones | Requiere el cuestionario de hoy; escalas cortas; una cohorte; autorreporte |
 
-| Histórico (walk-forward) | 17 meses, reentrenamiento mensual: PR-AUC 0,419 frente a 0,287; gana en 17 de 17 meses. Las salidas históricas las genera ese walk-forward |
+| Histórico (walk-forward) | 17 meses, reentrenamiento mensual: PR-AUC 0,416 frente a 0,287 (iteración 5, carga corregida; 0,419 en la iteración 4); gana en 17 de 17 meses. Las salidas históricas las genera ese walk-forward y cada una guarda el resultado real del día siguiente |
 | GPS | No mejora de forma demostrable (puerta v2 frente al modelo sin GPS: REJECTED). Disposición + GPS: EXPERIMENTAL |
 
 Los modelos de disposición, fatiga y bienestar también están aprobados y registrados; el

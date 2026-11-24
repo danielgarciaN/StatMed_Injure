@@ -78,9 +78,23 @@ WALK_FORWARD_FILE = "models/results/recovery_walk_forward_outputs.parquet"
 
 
 # ------------------------------------------------------------------ 1. GPS → recuperación
-def gps_splits(rows: pd.DataFrame):
+# Adenda prerregistrada (commit 4371b85, antes de tener los datos): con GPS de 2021 los
+# cortes cubren 2020 y 2021, siguen siendo 3 (C2 conserva su significado).
+GPS_FOLDS_2021 = [
+    ("2020-09-30", "2020-12-31"),
+    ("2020-12-31", "2021-06-30"),
+    ("2021-06-30", "2021-12-31"),
+]
+
+
+def folds_for(rows: pd.DataFrame) -> list[tuple[str, str]]:
+    """Cortes 2020 (prerregistro original) o 2020–2021 (adenda) según haya GPS de 2021."""
+    return GPS_FOLDS_2021 if rows["date"].max() >= pd.Timestamp("2021-01-01") else GPS_FOLDS
+
+
+def gps_splits(rows: pd.DataFrame, folds: list[tuple[str, str]] | None = None):
     dates = rows["date"]
-    for train_end, test_end in GPS_FOLDS:
+    for train_end, test_end in folds or GPS_FOLDS:
         end, stop = pd.Timestamp(train_end), pd.Timestamp(test_end)
         train = np.flatnonzero(dates <= end - pd.Timedelta(days=HORIZON))
         test = np.flatnonzero((dates > end) & (dates <= stop))
@@ -117,15 +131,16 @@ def gps_recovery(table: pd.DataFrame) -> dict:
     for target in TARGETS:
         rows = gps_rows(table, target)
         result = {
+            "folds": folds_for(rows),
             "dataset": {
                 "rows": int(len(rows)),
                 "positives": int(rows["target"].sum()),
                 "players": int(rows["player_id"].nunique()),
                 "date_range": [str(rows["date"].min().date()), str(rows["date"].max().date())],
-            }
+            },
         }
         schemes = {
-            "temporal_gps": list(gps_splits(rows)),
+            "temporal_gps": list(gps_splits(rows, folds_for(rows))),
             "leave_one_player_out": list(leave_one_player_out(rows)),
         }
         for scheme, split_list in schemes.items():

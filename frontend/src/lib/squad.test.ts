@@ -27,6 +27,12 @@ function reading(overrides: Partial<MetricReading> = {}): MetricReading {
     recent_mean: 3,
     trend: "stable",
     status: "within",
+    description: "",
+    raw_change: 0,
+    health_direction: "stable",
+    state_label: "En su rango habitual",
+    change_label: "Sin cambio relevante",
+    tone: "neutral",
     ...overrides,
   };
 }
@@ -73,23 +79,37 @@ test("los números usan coma decimal y un guion cuando no hay dato", () => {
   assert.equal(formatDelta(0.01), "sin cambio");
 });
 
-test("en bienestar, por debajo del rango es desfavorable; por encima no", () => {
-  const below = reading({ status: "below", value: 1 });
-  assert.equal(readingTone(below), "attention");
-  assert.equal(readingSummary(below), "Peor que su rango habitual");
-  assert.equal(readingTone(reading({ status: "above", value: 5 })), "normal");
+test("la UI no decide la orientación: usa tono y frase de estado de la API", () => {
+  // Dolor muscular: el número BAJA (2 frente a 3,3) pero el estado EMPEORA.
+  const worse = reading({
+    metric: "soreness",
+    value: 2,
+    usual: 3.3,
+    status: "below",
+    raw_change: -1.3,
+    health_direction: "worsening",
+    state_label: "Más dolor muscular de lo habitual",
+    change_label: "Peor · 1,3 puntos",
+    tone: "unfavorable",
+  });
+  assert.equal(readingTone(worse), "attention");
+  assert.equal(readingSummary(worse), "Más dolor muscular de lo habitual");
+  const better = reading({ status: "above", tone: "favorable", state_label: "Menos fatiga de lo habitual" });
+  assert.equal(readingTone(better), "favorable");
 });
 
-test("en carga, lo desfavorable es estar por encima del rango", () => {
-  const load = reading({ metric: "load_7d_sum", higher_is_better: false, status: "above" });
+test("en carga, por encima de su referencia es desfavorable y por debajo, neutro", () => {
+  const load = reading({ metric: "load_7d_sum", higher_is_better: null, status: "above", tone: "unfavorable" });
   assert.equal(readingTone(load), "attention");
-  assert.equal(readingSummary(load), "Por encima de su rango habitual");
-  assert.equal(readingTone({ ...load, status: "below" }), "normal");
+  assert.equal(readingTone({ ...load, status: "below", tone: "neutral" }), "normal");
 });
 
 test("sin dato o sin referencia nunca se pinta como alerta", () => {
-  assert.equal(readingTone(reading({ status: "no_data", value: null })), "muted");
-  assert.equal(readingSummary(reading({ status: "no_reference" })), "Sin referencia suficiente");
+  assert.equal(readingTone(reading({ status: "no_data", value: null, tone: "muted" })), "muted");
+  assert.equal(
+    readingSummary(reading({ status: "no_reference", tone: "muted", state_label: "Sin referencia suficiente" })),
+    "Sin referencia suficiente",
+  );
 });
 
 test("la plantilla se ordena por prioridad de revisión por defecto", () => {

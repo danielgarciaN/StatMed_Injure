@@ -47,6 +47,7 @@ OUTPUT_COLUMNS = [
     "level",
     "data_coverage",
     "factors",
+    "observed_outcome",
     "created_at",
 ]
 
@@ -128,7 +129,7 @@ def _factors(model, name, matrix, columns, labels) -> list[list[dict]]:
     else:
         return [[] for _ in range(len(matrix))]
     out = []
-    for row in contributions:
+    for row, values in zip(contributions, matrix, strict=True):
         order = np.argsort(-np.abs(row))[:TOP_FACTORS]
         out.append(
             [
@@ -136,6 +137,8 @@ def _factors(model, name, matrix, columns, labels) -> list[list[dict]]:
                     "feature": columns[i],
                     "label": labels.get(columns[i], columns[i]),
                     "contribution": round(float(row[i]), 4),
+                    # Valor real de la variable en esa fila (para enseñar "RPE hoy 8").
+                    "value": None if np.isnan(values[i]) else round(float(values[i]), 3),
                 }
                 for i in order
                 if abs(row[i]) > 1e-6
@@ -181,6 +184,12 @@ def _score(
         json.dumps(item, ensure_ascii=False)
         for item in _factors(model, metadata["model"], matrix, columns, labels)
     ]
+    # Resultado REAL al que se refiere la predicción de t (recuperación: estado de t+1).
+    # Nulo si aún no se conoce o no hubo cuestionario al día siguiente.
+    outcome = f"{metadata['target']}__personal"
+    outputs["observed_outcome"] = (
+        data[outcome].map({1.0: True, 0.0: False}) if outcome in data else None
+    )
     outputs["created_at"] = datetime.now(UTC).isoformat(timespec="seconds")
     return outputs[OUTPUT_COLUMNS]
 
@@ -236,6 +245,9 @@ def _merge_history(rows: pd.DataFrame, metadata: dict, history: pd.DataFrame) ->
     walk-forward → modelo registrado (es "hoy"). Meses de arranque → sin salida."""
     keys = rows[["player_id", "date"]].drop_duplicates()
     covered = history.merge(keys, on=["player_id", "date"], how="inner")
+    for column in OUTPUT_COLUMNS:  # históricos generados antes de añadir columnas
+        if column not in covered:
+            covered[column] = None
     later = rows[rows["date"] > history["date"].max()]
     parts = [covered[OUTPUT_COLUMNS]]
     if not later.empty:

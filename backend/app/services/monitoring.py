@@ -16,15 +16,26 @@ from statistics import fmean
 
 from app import schemas
 from app.repositories.base import Repository, Row
-from app.services import vocabulary
+from app.services import language, predictions_page, vocabulary
+from app.services.summary import SummaryContext, build_summary
 
 LEVEL_RANK = {"priority": 2, "attention": 1}
 GATE_WORDS = {"approved": "aprobado", "experimental": "experimental", "rejected": "rechazado"}
 ATTENTION_ORDER = {"priority": 0, "attention": 1, "no_data": 2, "normal": 3}
+# Igual que LOAD_MIN_KNOWN_7D del pipeline: días con carga conocida para comparar.
+LOAD_COMPARABLE_DAYS = 6
+TEAM_MIN_CHANGE = 0.2
 
 
 class NotFound(Exception):
     """Equipo, jugador o alerta inexistente."""
+
+
+def _outcome(value) -> bool | None:
+    """observed_outcome puede llegar como bool, None o NaN (parquet)."""
+    if value is None or value != value:  # NaN
+        return None
+    return bool(value)
 
 
 def _mean(values: list[float | None]) -> float | None:
@@ -128,6 +139,7 @@ class MonitoringService:
             "metric": metric,
             "label": info["label"],
             "scale": info["scale"],
+            "description": info.get("description", ""),
             "higher_is_better": info.get("higher_is_better", True),
         }
         if current is None:
@@ -142,11 +154,15 @@ class MonitoringService:
                 recent_mean=None,
                 trend=None,
                 status="no_data",
+                state_label=language.state_label(info, None, "no_data"),
             )
         value, usual = current[metric], current.get(f"{prefix}_usual")
         spread = current.get(f"{prefix}_usual_std")
         recent = None if metric == "load_7d_sum" else current.get(recent_key)
-        if usual is None or spread is None:
+        known = current.get("load_7d_known_days")
+        # Carga con menos de 6 días conocidos: se enseña, pero no se compara.
+        incomplete = metric == "load_7d_sum" and (known is None or known < LOAD_COMPARABLE_DAYS)
+        if usual is None or spread is None or incomplete:
             return schemas.MetricReading(
                 **base,
                 value=value,
@@ -158,6 +174,11 @@ class MonitoringService:
                 recent_mean=recent,
                 trend=None,
                 status="no_reference",
+                state_label=(
+                    f"Sin comparación: {int(known or 0)} de 7 días con dato de carga"
+                    if incomplete
+                    else language.state_label(info, None, "no_reference")
+                ),
             )
         low, high = usual - self.range_k * spread, usual + self.range_k * spread
         if info.get("min") is not None:
@@ -170,6 +191,8 @@ class MonitoringService:
         if reference is not None:
             change = reference - usual
             trend = "up" if change > spread / 2 else "down" if change < -spread / 2 else "stable"
+        raw_change = value - usual
+        direction = language.interpret(info, raw_change, status != "within")
         return schemas.MetricReading(
             **base,
             value=value,
@@ -177,10 +200,15 @@ class MonitoringService:
             usual=usual,
             usual_low=low,
             usual_high=high,
-            delta=value - usual,
+            delta=raw_change,
             recent_mean=recent,
             trend=trend,
             status=status,
+            raw_change=raw_change,
+            health_direction=direction,
+            state_label=language.state_label(info, direction, status),
+            change_label=language.change_label(info, raw_change, direction),
+            tone=language.tone(direction, status),
         )
 
     # -------------------------------------------------------------------- alertas
@@ -190,7 +218,9 @@ class MonitoringService:
         by_key: dict[tuple, list[Row]] = defaultdict(list)
         for signal in signals:
             by_key[(signal["player_id"], signal["date"])].append(signal)
-        reviews = self.repository.alert_reviews([alert["alert_id"] for alert in alerts])
+        ids = [alert["alert_id"] for alert in alerts]
+        reviews = self.repository.alert_reviews(ids)
+        actions = self.repository.alert_actions(ids)
         result = []
         for alert in alerts:
             items = sorted(
@@ -199,7 +229,11 @@ class MonitoringService:
             )
             player = players[alert["player_id"]]
             categories = [item for item in (alert.get("categories") or "").split(";") if item]
-            status = (reviews.get(alert["alert_id"]) or {}).get("status", "pending")
+            history = [self._action(row) for row in actions.get(alert["alert_id"], [])]
+            # Estado = última actuación del staff. Sin actuaciones: revisión antigua o pendiente.
+            legacy = (reviews.get(alert["alert_id"]) or {}).get("status", "pending")
+            legacy = {"reviewed": "resolved"}.get(legacy, legacy)
+            status = history[-1].status if history else legacy
             result.append(
                 schemas.Alert(
                     alert_id=alert["alert_id"],
@@ -216,6 +250,7 @@ class MonitoringService:
                     context=alert["context"],
                     n_signals=alert["n_signals"],
                     rules_version=alert["rules_version"],
+                    actions=history,
                     signals=[
                         schemas.Signal(
                             signal_type=item["signal_type"],
@@ -233,6 +268,7 @@ class MonitoringService:
                             category=item["category"],
                             category_label=self.categories.get(item["category"], ""),
                             direction=item.get("direction"),
+                            state_label=self._signal_state(item),
                         )
                         for item in items
                     ],
@@ -250,6 +286,14 @@ class MonitoringService:
         if signal["signal_type"] == "readiness_low":
             return "Disposición baja"
         return self._metric_info(signal["metric"])["label"]
+
+    def _signal_state(self, signal: Row) -> str | None:
+        """Estado real que describe la señal ("Más dolor muscular de lo habitual")."""
+        if signal["signal_type"] == "wellness_below_usual":
+            return language.state_label(self._metric_info(signal["metric"]), "worsening", "below")
+        if signal["signal_type"] == "load_above_usual":
+            return language.state_label(self._metric_info(signal["metric"]), "higher", "above")
+        return None
 
     # --------------------------------------------------------------- estado diario
     def _condition(self, today: Row | None, recent: list[Row]) -> schemas.Condition:
@@ -384,20 +428,29 @@ class MonitoringService:
         week_values = [value(row) for row in previous_week if value(row) is not None]
         mean_today, mean_week = _mean(today_values), _mean(week_values)
         info = (
-            {"label": "Bienestar medio", "scale": "1-5 (5 = mejor)"}
+            {
+                "label": "Bienestar medio",
+                "scale": "1-5 (5 = mejor)",
+                "higher_is_better": True,
+                "unit": "",
+            }
             if metric == "wellness_index"
             else self._metric_info(metric)
         )
+        delta = mean_today - mean_week if mean_today is not None and mean_week is not None else None
+        # Equipo: un cambio de media de 0,2 puntos (o 0,2 h) ya es relevante.
+        team_info = {**info, "minimal_change": TEAM_MIN_CHANGE}
+        direction = language.interpret(team_info, delta, outside_range=True)
         return schemas.TeamMetric(
             metric=metric,
             label=info["label"],
             scale=info["scale"],
             team_mean=mean_today,
             team_mean_7d=mean_week,
-            delta=mean_today - mean_week
-            if mean_today is not None and mean_week is not None
-            else None,
+            delta=delta,
             n_reported=len(today_values),
+            tone=language.tone(direction, "within" if delta is not None else "no_data"),
+            change_label=language.change_label(team_info, delta, direction),
         )
 
     def _model_snapshot(
@@ -504,6 +557,33 @@ class MonitoringService:
             reverse=True,
         )
         return schemas.AlertList(team=team, date=day, days=days, alerts=ordered)
+
+    def _action(self, row: Row) -> schemas.AlertAction:
+        return schemas.AlertAction(
+            action_id=row["action_id"],
+            alert_id=row["alert_id"],
+            status=row["status"],
+            status_label=self.statuses.get(row["status"], row["status"]),
+            action=row.get("action"),
+            note=row.get("note"),
+            author=row["author"],
+            created_at=row["created_at"],
+        )
+
+    def add_alert_action(self, alert_id: str, payload: schemas.AlertActionIn) -> schemas.Alert:
+        """Registra una actuación MANUAL del staff y devuelve la alerta actualizada."""
+        alert = self.alert(alert_id)  # NotFound si no existe
+        self.repository.add_alert_action(
+            {
+                "alert_id": alert_id,
+                "player_id": alert.player_id,
+                "status": payload.status,
+                "action": (payload.action or "").strip() or None,
+                "note": (payload.note or "").strip() or None,
+                "author": payload.author.strip(),
+            }
+        )
+        return self.alert(alert_id)
 
     def alert(self, alert_id: str) -> schemas.Alert:
         """Detalle de una alerta (id = <código jugador>-<AAAAMMDD>)."""
@@ -613,7 +693,7 @@ class MonitoringService:
         ]
         identity = self._identity(player)
         shirt = player.get("shirt_number")
-        return schemas.PlayerProfile(
+        result = schemas.PlayerProfile(
             player=schemas.PlayerInfo(
                 player_id=player_id,
                 player_code=player["player_code"],
@@ -646,7 +726,12 @@ class MonitoringService:
             wellness=[self._reading(metric, rows, day) for metric in vocabulary.WELLNESS_METRICS],
             load=schemas.LoadSummary(
                 daily_load=today["daily_load"] if today else None,
+                day_state=today.get("day_state") if today else None,
+                day_state_label=vocabulary.DAY_STATE_LABELS.get(today.get("day_state") or "")
+                if today
+                else None,
                 load_7d=self._reading("load_7d_sum", rows, day),
+                **self._load_context(latest),
                 load_28d_sum=latest.get("load_28d_sum"),
                 acwr=latest.get("acwr"),
                 monotony_7d=latest.get("monotony_7d"),
@@ -659,6 +744,110 @@ class MonitoringService:
             questionnaire=self._questionnaire(latest or None),
             monitoring_profile=self._monitoring_profile(player_id),
         )
+        # Resumen del seguimiento (procedencia separada: seguimiento / predicción / contexto).
+        streaks = {
+            signal.metric: signal.streak
+            for alert in active
+            if alert.date == day
+            for signal in alert.signals
+        }
+        result.summary = build_summary(
+            SummaryContext(
+                player_id=player_id,
+                day=day,
+                wellness=result.wellness,
+                metrics=self.metrics,
+                load=result.load,
+                condition=result.condition,
+                complaint_areas=result.complaint_areas,
+                active_alert=result.active_alert,
+                questionnaire=result.questionnaire,
+                recovery=self.prediction(player_id, day, "recovery"),
+                streaks=streaks,
+                range_k=self.range_k,
+            )
+        )
+        return result
+
+    @staticmethod
+    def _load_context(latest: Row) -> dict:
+        """Métricas de carga con nombre explícito (no "carga habitual" a secas)."""
+
+        def get(key):
+            value = latest.get(key)
+            return None if value is None else float(value)
+
+        def count(key):
+            value = get(key)
+            return None if value is None else int(round(value))
+
+        known_7, known_28 = count("load_7d_known_days"), count("load_28d_known_days")
+        windows = get("load_7d_usual_weeks")
+        weeks = max(1, round(windows / 7)) if windows else None
+        usual, ratio = get("load_7d_usual"), get("load_7d_vs_usual_ratio")
+        weekly_28, acwr, load_7d = get("load_28d_weekly_mean"), get("acwr"), get("load_7d_sum")
+        num = language.number
+        metrics = [
+            schemas.LoadMetric(
+                key="load_7d",
+                label="Carga últimos 7 días",
+                value=load_7d,
+                value_text=f"{num(load_7d, 0)} UA" if load_7d is not None else "Sin dato",
+                detail=f"{known_7} de 7 días con dato" if known_7 is not None else None,
+                help=vocabulary.LOAD_HELP["load_7d"],
+            ),
+            schemas.LoadMetric(
+                key="load_7d_usual",
+                label="Carga semanal habitual",
+                value=usual,
+                value_text=f"{num(usual, 0)} UA" if usual is not None else "Sin referencia",
+                detail=(
+                    f"Referencia individual · ~{weeks} semanas válidas"
+                    if usual is not None and weeks
+                    else "Menos de 4 semanas completas sin molestias"
+                ),
+                help=vocabulary.LOAD_HELP["load_7d_usual"],
+            ),
+            schemas.LoadMetric(
+                key="load_7d_vs_usual_ratio",
+                label="Respecto a su referencia",
+                value=ratio,
+                value_text=f"{num(ratio, 2)} ×" if ratio is not None else "—",
+                detail=(
+                    None
+                    if ratio is not None
+                    else "Requiere 6 de 7 días con dato"
+                    if (known_7 or 0) < LOAD_COMPARABLE_DAYS
+                    else "Sin referencia individual suficiente"
+                ),
+                help=vocabulary.LOAD_HELP["load_7d_vs_usual_ratio"],
+            ),
+            schemas.LoadMetric(
+                key="load_28d_weekly_mean",
+                label="Promedio semanal últimos 28 días",
+                value=weekly_28,
+                value_text=f"{num(weekly_28, 0)} UA" if weekly_28 is not None else "Sin dato",
+                detail=f"{known_28} de 28 días con dato" if known_28 is not None else None,
+                help=vocabulary.LOAD_HELP["load_28d_weekly_mean"],
+            ),
+            schemas.LoadMetric(
+                key="ratio_7_28",
+                label="Ratio 7:28",
+                value=acwr,
+                value_text=num(acwr, 2) if acwr is not None else "—",
+                detail=None,
+                help=vocabulary.LOAD_HELP["ratio_7_28"],
+            ),
+        ]
+        return {
+            "load_7d_known_days": known_7,
+            "load_7d_usual": usual,
+            "load_7d_usual_weeks": weeks,
+            "load_7d_vs_usual_ratio": ratio,
+            "load_28d_weekly_mean": weekly_28,
+            "load_28d_known_days": known_28,
+            "metrics": metrics,
+        }
 
     def _range(self, row: Row, metric: str, prefix: str) -> schemas.RangePoint:
         usual, spread = row.get(f"{prefix}_usual"), row.get(f"{prefix}_usual_std")
@@ -695,6 +884,7 @@ class MonitoringService:
             schemas.SeriesPoint(
                 date=row["date"],
                 daily_load=row["daily_load"],
+                day_state=row.get("day_state"),
                 session_minutes=row["session_minutes"],
                 n_sessions=row["n_sessions"],
                 rpe_mean=row["rpe_mean"],
@@ -734,7 +924,9 @@ class MonitoringService:
         day = self._resolve_date(team, day)
         start = day - timedelta(days=days - 1)
         events: list[schemas.TimelineEvent] = []
-        for row in self.repository.daily(start, day, player_id=player_id):
+        daily = self.repository.daily(start, day, player_id=player_id)
+        events += self._state_runs(daily)
+        for row in daily:
             if row["team_match_day"]:
                 detail = "Día de partido del equipo."
                 if row["match_reported"]:
@@ -803,7 +995,8 @@ class MonitoringService:
                         tone="attention",
                     )
                 )
-        for alert in self.repository.alerts(start, day, player_id=player_id):
+        alerts = self.repository.alerts(start, day, player_id=player_id)
+        for alert in alerts:
             events.append(
                 schemas.TimelineEvent(
                     date=alert["date"],
@@ -811,18 +1004,107 @@ class MonitoringService:
                     title=f"Alerta · {alert['title']}",
                     detail=alert["explanation"],
                     tone=alert["level"],
+                    source="seguimiento",
                 )
             )
+        actions = self.repository.alert_actions([alert["alert_id"] for alert in alerts])
+        for items in actions.values():
+            for row in items:
+                action = self._action(row)
+                detail = " · ".join(
+                    part for part in (action.action, action.note, f"por {action.author}") if part
+                )
+                events.append(
+                    schemas.TimelineEvent(
+                        date=action.created_at.date(),
+                        kind="staff_action",
+                        title=f"Staff · {action.status_label}",
+                        detail=detail,
+                        tone="neutral",
+                        source="staff",
+                    )
+                )
+        if self._status("recovery").get("available"):
+            for row in self.repository.model_outputs(player_id, start, day, "recovery"):
+                if row["level"] != "elevated":
+                    continue
+                events.append(
+                    schemas.TimelineEvent(
+                        date=row["date"],
+                        kind="prediction",
+                        title="Recuperación prevista · Atención para el día siguiente",
+                        detail=(
+                            f"Percentil {int(row['percentile'])} de las puntuaciones de "
+                            "validación (no es una probabilidad)."
+                        ),
+                        tone="attention",
+                        source="modelo",
+                    )
+                )
         order = {
             "episode_start": 0,
             "complaint": 1,
             "illness": 2,
             "alert": 3,
-            "match": 4,
-            "session": 5,
+            "staff_action": 4,
+            "prediction": 5,
+            "match": 6,
+            "session": 7,
+            "rest": 8,
+            "no_data": 9,
         }
         events.sort(key=lambda event: (-event.date.toordinal(), order[event.kind]))
         return schemas.Timeline(player_id=player_id, date_from=start, date_to=day, events=events)
+
+    @staticmethod
+    def _state_runs(daily: list[Row]) -> list[schemas.TimelineEvent]:
+        """Tramos de descanso del equipo y de días sin dato, agrupados para no saturar."""
+        labels = {
+            "team_rest": (
+                "rest",
+                "Descanso del equipo",
+                "Ni él ni la plantilla registraron sesión.",
+            ),
+            "no_data": (
+                "no_data",
+                "Sin dato",
+                "El equipo entrenó y él no registró sesión: carga desconocida (no es 0).",
+            ),
+        }
+        events: list[schemas.TimelineEvent] = []
+        run: list[Row] = []
+
+        def close():
+            if not run:
+                return
+            kind, title, detail = labels[run[0]["day_state"]]
+            days_count = len(run)
+            events.append(
+                schemas.TimelineEvent(
+                    date=run[-1]["date"],
+                    date_to=run[-1]["date"],
+                    kind=kind,
+                    title=f"{title} · {days_count} {'día' if days_count == 1 else 'días'}",
+                    detail=(
+                        detail
+                        if days_count == 1
+                        else f"Del {run[0]['date']:%d/%m} al {run[-1]['date']:%d/%m}. {detail}"
+                    ),
+                    tone="neutral",
+                )
+            )
+            run.clear()
+
+        for row in daily:
+            state = row.get("day_state")
+            if state in labels and (not run or run[-1]["day_state"] == state):
+                run.append(row)
+                continue
+            close()
+            if state in labels:
+                run.append(row)
+        close()
+        return events
 
     def injuries(self, player_id: str, day: date | None) -> schemas.InjuryHistory:
         _, team = self._player(player_id)
@@ -860,6 +1142,11 @@ class MonitoringService:
         if model_type in statuses:
             return statuses[model_type]
         return self.model_status if model_type == "injury" else {"status": "none"}
+
+    def predictions_overview(self) -> schemas.PredictionsOverview:
+        catalog = self.run.get("catalog", {})
+        statuses = {kind: self._status(kind) for kind in ("recovery", "injury")}
+        return predictions_page.build(catalog.get("model_overview") or {}, statuses)
 
     def prediction(
         self, player_id: str, day: date | None, model_type: str = "injury"
@@ -919,9 +1206,24 @@ class MonitoringService:
                     label=item["label"],
                     contribution=item["contribution"],
                     direction="up" if item["contribution"] > 0 else "down",
+                    value=item.get("value"),
+                    value_text=language.feature_value_text(
+                        item.get("feature", ""), item.get("value"), self.metrics
+                    ),
+                    effect_label=(
+                        "Aumenta la estimación"
+                        if item["contribution"] > 0
+                        else "Reduce la estimación"
+                    ),
                 )
                 for item in factors
             ],
+            prediction_text=vocabulary.PREDICTION_TEXT.get(model_type, {}).get(output["level"]),
+            percentile_text=(
+                language.percentile_text(int(output["percentile"]))
+                if output.get("percentile") is not None and output["level"] != "insufficient_data"
+                else None
+            ),
         )
 
     def prediction_history(
@@ -944,11 +1246,9 @@ class MonitoringService:
                 if start <= episode["start_date"] <= day
             ]
         else:
-            events = [
-                row["date"]
-                for row in self.repository.daily(start, day, player_id=player_id)
-                if row.get("soreness_z") is not None and row["soreness_z"] <= -1
-            ]
+            # Alineación t → t+1: el evento se marca en el día de la predicción si el
+            # resultado REAL del día siguiente fue positivo (mismo target que el modelo).
+            events = [row["date"] for row in outputs if row.get("observed_outcome") is True]
         return schemas.PredictionHistory(
             model_type=model_type,
             status=status.get("status", "none"),
@@ -961,12 +1261,18 @@ class MonitoringService:
                     if row.get("percentile") is not None
                     else None,
                     level=row["level"],
+                    observed_outcome=_outcome(row.get("observed_outcome")),
                 )
                 for row in outputs
             ],
             events=events,
             event_label=vocabulary.HISTORY_EVENT_LABELS[model_type],
             method_note=self._history_note(status),
+            explanation=(
+                schemas.HistoryExplanation(**vocabulary.HISTORY_EXPLANATION[model_type])
+                if model_type in vocabulary.HISTORY_EXPLANATION
+                else None
+            ),
         )
 
     @staticmethod

@@ -143,3 +143,118 @@ la monitorización, **no una evidencia**. No se ha entrenado ningún modelo.
   - De enero a julio de 2020 no hay histórico.
   - El gráfico del perfil explica el método y la cifra real de acierto. El texto de la
     API cambia solo si un día el modelo dejara de ganar.
+
+## Adenda prerregistrada · GPS 2021 (antes de descargar los datos)
+
+Escrita el 24-nov-2026 **antes** de disponer de `objective-TeamA-2021.zip` y
+`objective-TeamB-2021.zip`, y guardada en un commit propio. Se mantiene el diseño del
+experimento 1 (mismos targets, variables, modelo, `fit_tuned`, métricas y puerta v2 sin
+cambios, con el modelo SIN GPS como referencia). Solo se amplía el periodo, porque los
+cortes originales eran todos de 2020.
+
+- **Filas:** filas de recuperación con `has_gps(t)`, en 2020 y 2021.
+- **Validación temporal:** 3 cortes, para que C2 ("mejor en ≥ 2 de 3 periodos") conserve su
+  significado. Purga de 1 día:
+  - train ≤ 30-sep-2020 → test 1-oct a 31-dic-2020;
+  - train ≤ 31-dic-2020 → test 1-ene a 30-jun-2021;
+  - train ≤ 30-jun-2021 → test 1-jul a 31-dic-2021.
+
+  Además, validación por jugador (LOPO) con todas las filas GPS.
+- **Pregunta principal: disposición + GPS.** Se informa de la diferencia de PR-AUC y de su
+  IC 95 % en cada validación y en cada corte. El estado lo decide la misma puerta: no
+  hay umbral especial para este target.
+- **Compatibilidad 2020/2021:** antes de unir los datos se comprueban columnas, unidades,
+  frecuencia de muestreo, IDs de jugador y fechas. Si algo no coincide, se documenta y no
+  se une hasta resolverlo.
+- **Lesión + GPS:** se vuelven a contar los inicios observados con GPS la víspera.
+  - **Menos de 20:** solo descripción (igual que en 2020).
+  - **20 o más:** se repite el experimento de lesión de la iteración 3 (regresión logística
+    con variables absolutas, mismas particiones y misma puerta). Se compara el modelo con
+    las variables GPS de 7 días frente al mismo modelo sin ellas, en las filas con GPS.
+
+## Reejecución en la iteración 5 (variables de carga corregidas)
+
+En la iteración 5 se corrigió el cálculo de la carga: un día sin dato ya no cuenta como 0, y
+la referencia usa solo semanas completas y sin molestias
+([load-definitions.md](../data/load-definitions.md)). Eso cambia algunas variables de
+entrada (carga del día, sumas de 7 y 28 días, ratio 7:28, z de carga). **No cambia** ni los
+targets ni los cortes ni la puerta. Se repitieron todos los experimentos con el mismo
+código.
+
+| | Iteración 4 | Iteración 5 (carga corregida) |
+|---|---|---|
+| Recuperación · dolor muscular, XGBoost (temp. / jugador) | 0,386 / 0,399 | 0,380 / 0,391 · APPROVED |
+| Histórico walk-forward | 0,419 frente a 0,287 · 17 de 17 meses | **0,416 frente a 0,287** · IC de la mejora [+0,10, +0,16] · **17 de 17 meses** |
+| Lesión (mejor modelo) | 0,059 / 0,110 · REJECTED | 0,054 / 0,126 · REJECTED |
+
+**GPS 2020 frente al modelo sin GPS** (mismas 2.253 filas y cortes de 2020):
+
+| Target | Sin GPS | Con GPS | IC de la mejora (temp. / jugador) | Iteración 4 | Iteración 5 |
+|---|---|---|---|---|---|
+| Dolor muscular | 0,458 / 0,442 | 0,486 / 0,443 | [−0,01, +0,07] / [−0,02, +0,03] | REJECTED | **EXPERIMENTAL** |
+| Disposición | 0,475 / 0,444 | 0,488 / 0,485 | [−0,03, +0,04] / [+0,01, +0,07] | EXPERIMENTAL | EXPERIMENTAL |
+| Fatiga | 0,310 / 0,323 | 0,345 / 0,310 | [−0,01, +0,07] / [−0,04, +0,03] | REJECTED | REJECTED |
+| Bienestar | 0,233 / 0,222 | 0,208 / 0,226 | [−0,06, +0,01] / [−0,03, +0,03] | REJECTED | REJECTED |
+
+**Lectura honesta:**
+- **Dolor muscular:** pasa de REJECTED a EXPERIMENTAL. Con la carga corregida, el modelo
+  con GPS queda por encima en estimación puntual en las dos validaciones, aunque por
+  poco en la validación por jugador (0,443 frente a 0,442).
+- **Significación:** ningún target la alcanza (C1).
+- **Conclusión, igual que antes:** con el subconjunto GPS 2020 **no se demuestra** una
+  mejora consistente. No se puede decir que el GPS "no sirve".
+- **Producto:** sin cambios.
+
+## Resultados con GPS 2021 (adenda prerregistrada, commit `4371b85`)
+
+- **Datos:**
+  - `objective-TeamA-2021.zip` y `objective-TeamB-2021.zip`, con el MD5 de Zenodo
+    comprobado;
+  - compatibilidad con 2020 verificada sin diferencias (columnas, unidades, 10 Hz, IDs,
+    estructura);
+  - GPS en el Gold: **9.953 jugador-días** (4.151 de 2020 y 5.802 de 2021), 75 jugadores.
+- **Filas del experimento:** 5.620 de recuperación con GPS el mismo día, en 46 jugadores
+  (de junio de 2020 a noviembre de 2021).
+- **Cortes de la adenda:** ≤ 30-sep-2020 → oct–dic 2020; ≤ 31-dic-2020 → ene–jun 2021;
+  ≤ 30-jun-2021 → jul–dic 2021.
+- **Sin cambios:** puerta v2, targets, variables, modelo y métricas.
+
+| Target | Persistencia | Sin GPS (temp. / jugador) | Con GPS (temp. / jugador) | IC 95 % de la mejora (temp. / jugador) | Periodos mejores | Puerta |
+|---|---|---|---|---|---|---|
+| **Disposición** | 0,149 | 0,425 / 0,462 | **0,478 / 0,496** | **[+0,02, +0,09] / [+0,01, +0,06]** | 3 de 3 | **APPROVED** |
+| Dolor muscular | 0,279 | 0,422 / 0,415 | 0,430 / 0,412 | [−0,02, +0,03] / [−0,02, +0,02] | 2 de 3 | REJECTED |
+| Fatiga | 0,164 | 0,349 / 0,361 | 0,363 / 0,367 | [−0,01, +0,04] / [−0,01, +0,03] | 3 de 3 | REJECTED (más revisiones por acierto; recall igual) |
+| Bienestar | 0,175 | 0,231 / 0,262 | 0,253 / 0,262 | [+0,00, +0,05] / [−0,02, +0,02] | 3 de 3 | EXPERIMENTAL |
+
+**Respuestas a las preguntas de la adenda (disposición + GPS):**
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Se mantiene la mejora? | Sí. Mejor en los 3 periodos, incluidos los dos de 2021 (0,445 frente a 0,387 y 0,526 frente a 0,495) |
+| ¿Aumenta el efecto? | En validación temporal, +0,053 (antes +0,05 sin significación). Por jugador, +0,034 |
+| ¿Es significativa? | **Sí**: los dos IC 95 % quedan por encima de 0 |
+| ¿Generaliza en el tiempo? | Sí, en los tres periodos posteriores a cada entrenamiento |
+| Carga y utilidad operativa | 1,74 frente a 2,08 revisiones por acierto; recall al 10 % de 0,445 frente a 0,373 |
+
+**Decisión** (regla del prerregistro):
+- **Disposición + GPS:** se propone como **variante para los días con GPS**.
+- **Producto:** **no cambia en esta iteración**. El modelo de producto es el de dolor muscular
+  (sin GPS) y la disposición no se muestra hoy. Integrarla supone una decisión de producto:
+  un segundo target y un modelo que solo existe en días con GPS. Queda pendiente.
+- **Dolor muscular + GPS:** con 2021 vuelve a REJECTED. El "experimental" de 2020 no se
+  sostuvo con más datos.
+
+**Lesión + GPS:** en la ventana GPS hay 23 inicios observados, **18 con GPS la víspera,
+menos de 20**. Por la regla prerregistrada no se entrena ningún modelo; solo se describen.
+
+| Carga de 7 días antes del inicio | Mediana del percentil personal (2020: 13 casos) | (2020–2021: 18 casos) |
+|---|---|---|
+| Alta velocidad | 62,5 | 73,1 |
+| Distancia | 66,7 | 69,3 |
+| Aceleraciones y deceleraciones | 67,2 | 62,8 |
+| Sprint | 85,2 | 84,4 |
+
+El indicio se mantiene: la carga de los 7 días previos tiende a estar por encima de la
+mediana del propio jugador, sobre todo en sprint. Son 18 casos y no hay contraste
+estadístico, así que **no es evidencia predictiva**.
+

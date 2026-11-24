@@ -12,13 +12,16 @@ from src.features.monitoring_features import (
 from tests.conftest import make_days
 
 
-def test_load_windows_use_exact_days_and_need_full_history():
+def test_load_windows_use_exact_days_and_need_enough_known_days():
     load = [100.0] * 28 + [800.0]
     features = build_features(make_days({"daily_load": load}))
-    assert features["load_7d_sum"].iloc[:6].isna().all()  # sin 7 días aún no hay ventana
+    # Carga registrada: se publica con >= 4 días conocidos; comparaciones con >= 6.
+    assert features["load_7d_sum"].iloc[:3].isna().all()
+    assert features["load_7d_sum"].iloc[3] == 400
+    assert pd.isna(features["atl_7d"].iloc[4])
     assert features["load_7d_sum"].iloc[6] == 700
     assert features["load_7d_sum"].iloc[28] == 6 * 100 + 800
-    assert pd.isna(features["ctl_28d"].iloc[26])
+    assert pd.isna(features["ctl_28d"].iloc[19])
     assert features["ctl_28d"].iloc[27] == pytest.approx(100)
     assert features["acwr"].iloc[27] == pytest.approx(1.0)
     assert features["acwr"].iloc[28] == pytest.approx((1400 / 7) / (3500 / 28))

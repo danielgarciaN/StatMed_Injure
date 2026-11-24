@@ -36,3 +36,5 @@ export type AlertAction = Schemas["AlertAction"];
 export type AlertActionIn = Schemas["AlertActionIn"];
 export type PredictionsOverview = Schemas["PredictionsOverview"];
 export type ModelCard = Schemas["ModelCard"];
+export type PredictionRanking = Schemas["PredictionRanking"];
+export type RankingRow = Schemas["RankingRow"];

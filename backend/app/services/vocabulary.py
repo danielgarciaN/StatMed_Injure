@@ -92,57 +92,104 @@ LEVEL_LABELS = {
         "elevated": "Atención",
         "insufficient_data": "Datos insuficientes",
     },
+    "readiness": {
+        "low": "Normal",
+        "moderate": "Seguimiento",
+        "elevated": "Atención",
+        "insufficient_data": "Datos insuficientes",
+    },
 }
-MODEL_TITLES = {"injury": "Modelo de lesión", "recovery": "Recuperación prevista"}
+MODEL_TITLES = {
+    "injury": "Modelo de lesión",
+    "recovery": "Recuperación prevista",
+    "readiness": "Disposición prevista",
+}
+MODEL_QUESTIONS = {
+    "recovery": "¿Cómo puede responder el jugador mañana?",
+    "readiness": "¿Cómo de preparado puede sentirse para entrenar mañana?",
+    "injury": "¿Hay patrones recientes parecidos a los que precedieron lesiones?",
+}
+# Estado del modelo de lesión (congelado hasta tener más datos). Texto único en toda la app.
+INJURY_MODEL_STATEMENT = (
+    "Los experimentos actuales encuentran cierta señal, pero todavía no existe evidencia "
+    "suficiente para utilizar el modelo de lesión como herramienta operativa. Se reevaluará "
+    "al incorporar más episodios y mayor cobertura de datos."
+)
 MODEL_WHAT_IT_DOES = {
     "injury": (
         "Analiza el histórico reciente del jugador y estima si su patrón actual se parece a "
         "los que precedieron molestias en los datos de entrenamiento."
     ),
     "recovery": (
-        "Con los datos de hoy (cuestionario, carga y contexto), estima si mañana el jugador "
-        "estará por debajo de su rango habitual."
+        "El modelo analiza cómo ha respondido el jugador anteriormente a cargas y estados "
+        "similares e intenta anticipar si mañana puede presentar mayor dolor muscular de lo "
+        "habitual."
+    ),
+    "readiness": (
+        "El modelo combina bienestar, carga reciente y GPS para estimar cómo de preparado "
+        "puede sentirse el jugador mañana. Solo estima días con sesión GPS."
     ),
 }
 MODEL_STATUS_LABELS = {
     "approved": "Aprobado",
     "experimental": "Experimental · no disponible para uso operativo",
-    "rejected": "No disponible",
+    "rejected": "Experimental · no validado para uso operativo",
     "none": "No disponible",
 }
 COVERAGE_LABELS = {"high": "Alta", "medium": "Media", "low": "Baja"}
 HISTORY_EVENT_LABELS = {
     "injury": "Inicio de molestia",
-    # Se dibuja en el día de la predicción (t): el resultado real es el del día siguiente.
-    "recovery": "Al día siguiente hubo más dolor muscular de lo habitual",
+    # Se marca en el día de la predicción (t): el resultado real es el del día siguiente.
+    "recovery": "Al día siguiente: más dolor muscular de lo habitual",
+    "readiness": "Al día siguiente: menor disposición de lo habitual",
 }
+_PERCENTILE_AXIS = (
+    "Eje vertical: percentil de la estimación (0–100) frente a las estimaciones de "
+    "validación. 100 = entre las más altas. No es una probabilidad."
+)
 HISTORY_EXPLANATION = {
     "recovery": {
         "what": (
-            "Cada punto es la estimación que el modelo hizo ese día sobre el dolor muscular "
-            "del jugador AL DÍA SIGUIENTE."
+            "Cada punto muestra lo que el modelo estimó ese día sobre el dolor muscular del "
+            "jugador al día siguiente."
         ),
-        "y_axis": (
-            "Eje vertical: percentil de la estimación (0–100) frente a todas las "
-            "estimaciones de validación. 100 = entre las más altas jamás generadas."
-        ),
+        "event": "Los marcadores rojos indican cuándo ocurrió realmente el evento previsto.",
+        "y_axis": _PERCENTILE_AXIS,
         "percentile": (
-            "El percentil ordena; no es una probabilidad. Percentil 94 = la estimación está "
-            "entre el 6 % más alto, no un 94 % de probabilidad."
+            "Evento real: al día siguiente el jugador marcó más dolor muscular de lo habitual "
+            "para él (valor ≤ habitual − 1 desviación, con sus 28 días previos). El marcador "
+            "se coloca en el día de la predicción para comparar predicción(t) con "
+            "resultado(t+1)."
         ),
-        "event": (
-            "Barras rojas: días en los que, al día siguiente, el jugador marcó más dolor "
-            "muscular de lo habitual para él (su valor ≤ habitual − 1 desviación). Se dibujan "
-            "en el día de la predicción para comparar predicción(t) con resultado(t+1)."
+        "horizon": "Horizonte: 1 día.",
+    },
+    "readiness": {
+        "what": (
+            "Cada punto muestra lo que el modelo estimó ese día sobre la disposición para "
+            "entrenar del jugador al día siguiente."
+        ),
+        "event": "Los marcadores rojos indican cuándo ocurrió realmente el evento previsto.",
+        "y_axis": _PERCENTILE_AXIS,
+        "percentile": (
+            "Evento real: al día siguiente el jugador marcó menor disposición de lo habitual "
+            "para él (valor ≤ habitual − 1 desviación). Solo hay estimación en días con GPS."
         ),
         "horizon": "Horizonte: 1 día.",
     },
 }
 PREDICTION_TEXT = {
     "recovery": {
-        "elevated": "Predicción: más dolor muscular de lo habitual mañana (entre las más altas).",
-        "moderate": "Predicción: dolor muscular de mañana algo por encima de lo habitual.",
-        "low": "Predicción: sin más dolor muscular de lo habitual mañana.",
+        "elevated": (
+            "Mayor dolor muscular de lo habitual mañana (entre las estimaciones más altas)."
+        ),
+        "moderate": "Dolor muscular de mañana algo por encima de lo habitual.",
+        "low": "Sin más dolor muscular de lo habitual previsto para mañana.",
+        "insufficient_data": "Sin estimación fiable: cobertura de datos limitada.",
+    },
+    "readiness": {
+        "elevated": "Menor disposición para entrenar de lo habitual mañana (entre las más altas).",
+        "moderate": "Disposición de mañana algo por debajo de lo habitual.",
+        "low": "Sin descenso de disposición previsto para mañana.",
         "insufficient_data": "Sin estimación fiable: cobertura de datos limitada.",
     },
 }
@@ -180,14 +227,14 @@ PREDICTION_REASONS = {
         "Mejora a la referencia en la validación, pero sin evidencia estadística suficiente "
         "(puerta de calidad v2). Se documenta como experimental y no se muestran puntuaciones."
     ),
-    "gate_rejected": (
-        "No mejora de forma fiable a la referencia en la validación (puerta de calidad v2). "
-        "No se muestran predicciones."
-    ),
+    "gate_rejected": INJURY_MODEL_STATEMENT,
     "artifact_missing": "El modelo aprobado no está disponible en este entorno.",
     "no_output_recovery": (
         "Sin predicción hoy: el jugador no respondió el cuestionario de hoy y el modelo "
         "necesita su estado de hoy para estimar el de mañana."
+    ),
+    "no_output_readiness": (
+        "Sin predicción hoy: este modelo necesita el cuestionario de hoy y una sesión con GPS."
     ),
     "no_output": (
         "Sin predicción en esta fecha (el modelo no puntúa días con una molestia abierta "

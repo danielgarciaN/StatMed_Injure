@@ -53,9 +53,18 @@ def _save(tables: dict[str, pd.DataFrame], folder: Path) -> dict[str, int]:
     return {name: len(frame) for name, frame in tables.items()}
 
 
-def run(source: Path, data_dir: Path = DATA_DIR, objective_zips: list[Path] | None = None) -> dict:
+def run(
+    source: Path,
+    data_dir: Path = DATA_DIR,
+    objective_zips: list[Path] | None = None,
+    demo: dict | None = None,
+) -> dict:
     started = datetime.now(UTC)
     summary: dict = {
+        # "real" = solo SoccerMon. "demo" = SoccerMon + escenarios sintéticos de validación
+        # (data/demo). La API y la app lo muestran como MODO VALIDACIÓN.
+        "dataset_mode": "demo" if demo else "real",
+        "demo": demo,
         "pipeline_version": PIPELINE_VERSION,
         "rules_version": RULES_VERSION,
         "started_at": started.isoformat(timespec="seconds"),
@@ -115,13 +124,55 @@ def run(source: Path, data_dir: Path = DATA_DIR, objective_zips: list[Path] | No
     return summary
 
 
+def run_demo(data_dir: Path = DATA_DIR) -> dict:
+    """Conjunto de VALIDACIÓN separado (data/demo). Nunca modifica data/ (SoccerMon real).
+
+    Requiere haber ejecutado antes el pipeline real (usa su Bronze subjetivo y el calendario
+    de cada equipo). El GPS real ya agregado se reutiliza (mismos valores) para no volver a
+    leer ~100 GB.
+    """
+    import shutil
+
+    from src.demo.scenarios import build_demo_source
+
+    real_subjective = layer_dir("bronze", data_dir) / "subjective"
+    real_days = layer_dir("gold", data_dir) / "player_days.parquet"
+    if not real_subjective.exists() or not real_days.exists():
+        raise SystemExit("Ejecuta primero el pipeline real (python -m pipeline.run).")
+    demo_dir = data_dir / "demo"
+    info = build_demo_source(real_subjective, demo_dir, pd.read_parquet(real_days))
+    cache, demo_cache = (
+        layer_dir("silver", data_dir) / "gps_cache",
+        demo_dir / "silver" / "gps_cache",
+    )
+    demo_cache.mkdir(parents=True, exist_ok=True)
+    for path in cache.glob("*.parquet"):
+        shutil.copy2(path, demo_cache / path.name)
+    manifest = layer_dir("bronze", data_dir) / "objective_manifest.json"
+    if manifest.exists():  # huella de los zips reales: evita recalcular su MD5
+        (demo_dir / "bronze").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(manifest, demo_dir / "bronze" / manifest.name)
+    for path in demo_cache.glob("*DEMO.parquet"):
+        path.unlink()  # el GPS sintético se agrega siempre de nuevo
+    zips = objective_zips() + [Path(p) for p in info["demo_zips"]]
+    return run(demo_dir / "source" / "subjective", demo_dir, zips, demo=info)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Pipeline StatMed Injury (SoccerMon)")
     parser.add_argument("--sample", action="store_true", help="Usa la muestra de data/samples")
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--load", action="store_true", help="Carga el resultado en Postgres")
     parser.add_argument("--no-gps", action="store_true", help="No procesa los zips objetivos")
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="Genera data/demo: SoccerMon real + escenarios sintéticos de validación",
+    )
     args = parser.parse_args()
+    if args.demo:
+        run_demo(args.data_dir)
+        return
 
     source = SAMPLE_DIR if args.sample else RAW_ZIP
     if not source.exists():

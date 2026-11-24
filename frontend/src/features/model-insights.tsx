@@ -92,6 +92,7 @@ export function PredictionPanel({ prediction }: { prediction: PlayerPrediction }
             <div className="percentile-box">
               <span className="percentile-value">Percentil {prediction.percentile}</span>
               <p>{prediction.percentile_text}</p>
+              {prediction.percentile_note && <p className="percentile-note">{prediction.percentile_note}</p>}
             </div>
           )}
           <dl className="facts prediction-facts">

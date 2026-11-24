@@ -20,6 +20,7 @@
 | 17 · Documentación y entregas 02/03/04 | Hecho | [docs/entregas/](docs/entregas/) |
 | GPS 2020 (equipos A y B) en el pipeline | Hecho | 4.151 jugador-días agregados en streaming; [gold-schema.md](docs/data/gold-schema.md) |
 | Entrega 03 · Machine Learning completa | Hecho | [03_machine_learning.md](docs/entregas/03_machine_learning.md), [model card](docs/models/model_card.md), registro en `models/` |
+| Iteración 6: Predicciones funcional, disposición en producto, escenarios de validación | Hecho | Ver [docs/project-status.md](docs/project-status.md) y [escenarios](docs/product/physio_validation_scenarios.md) |
 | GPS 2021 (equipos A y B) | Hecho | 5.802 jugador-días más (9.953 en total), compatibilidad verificada; disposición + GPS APROBADO, no desplegado ([detalle](docs/models/gps_and_history_experiment.md)) |
 | Iteración 5: correctitud, UX de fisio, alertas, Predicciones | Hecho | Escalas verificadas, carga sin ceros falsos ([load-definitions.md](docs/data/load-definitions.md)), resumen del seguimiento, gestión de alertas, página Predicciones |
 | ML iteración 4: GPS + histórico walk-forward | Hecho | GPS no aporta de forma demostrable a la recuperación (disposición EXPERIMENTAL); histórico walk-forward 0,42 frente a 0,29 de la persistencia, 17 de 17 meses ([detalle](docs/models/gps_and_history_experiment.md)) |

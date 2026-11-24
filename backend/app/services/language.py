@@ -197,18 +197,22 @@ def feature_value_text(feature: str, value: float | None, metrics: dict) -> str 
 
 
 def percentile_text(percentile: int | None) -> str | None:
-    """Explica el percentil sin presentarlo como probabilidad."""
+    """Explica el percentil en una frase sencilla (sin presentarlo como probabilidad)."""
     if percentile is None:
         return None
-    top = 100 - percentile
-    if percentile >= 75:
-        lead = (
-            f"Esta estimación está entre el {max(top, 1)} % de puntuaciones más altas "
-            "generadas durante la validación."
+    top = max(100 - percentile, 1)
+    if percentile >= 50:
+        return (
+            f"Esta estimación está entre el {top} % de valores más elevados que produjo el "
+            "modelo durante su validación."
         )
-    else:
-        lead = (
-            f"{percentile} de cada 100 estimaciones de la validación fueron iguales o más "
-            "bajas que esta."
-        )
-    return f"{lead} No significa un {percentile} % de probabilidad."
+    return (
+        "Esta estimación está en la mitad baja de los valores que produjo el modelo durante "
+        "su validación."
+    )
+
+
+def percentile_note(percentile: int | None) -> str | None:
+    if percentile is None:
+        return None
+    return f"No significa un {percentile} % de probabilidad."

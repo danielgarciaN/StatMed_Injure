@@ -97,7 +97,7 @@ def series(
 def prediction(
     player_id: str,
     date: date | None = DateParam,
-    type: Literal["injury", "recovery"] = "injury",
+    type: Literal["injury", "recovery", "readiness"] = "injury",
     svc: MonitoringService = Depends(service),
 ):
     """Salida de un modelo de ML (lesión o recuperación), separada de la monitorización."""
@@ -113,7 +113,7 @@ def prediction_history(
     player_id: str,
     date: date | None = DateParam,
     days: int = Query(120, ge=7, le=731),
-    type: Literal["injury", "recovery"] = "injury",
+    type: Literal["injury", "recovery", "readiness"] = "injury",
     svc: MonitoringService = Depends(service),
 ):
     """Histórico de predicciones reales (solo modelo aprobado) con los eventos reales."""
@@ -147,6 +147,21 @@ def injuries(
     player_id: str, date: date | None = DateParam, svc: MonitoringService = Depends(service)
 ):
     return svc.injuries(player_id, date)
+
+
+@router.get(
+    "/teams/{team_id}/predictions",
+    response_model=schemas.PredictionRanking,
+    tags=["modelo"],
+)
+def prediction_ranking(
+    team_id: str,
+    date: date | None = DateParam,
+    model: Literal["recovery", "readiness", "injury"] = "recovery",
+    svc: MonitoringService = Depends(service),
+):
+    """¿Qué jugadores merecen atención según los modelos? Solo modelos aprobados."""
+    return svc.prediction_ranking(team_id, date, model)
 
 
 @router.get("/predictions", response_model=schemas.PredictionsOverview, tags=["modelo"])

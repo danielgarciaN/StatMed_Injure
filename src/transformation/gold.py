@@ -26,6 +26,7 @@ el jugador pudo no entrenar, entrenar sin registrarlo o hacer otro trabajo.
 
 import pandas as pd
 
+from src.demo import is_demo_player
 from src.utils.config import (
     EPISODE_GAP_DAYS,
     ONSET_MIN_HISTORY_DAYS,
@@ -77,11 +78,13 @@ def _with_gps_players(players: pd.DataFrame, gps: pd.DataFrame) -> pd.DataFrame:
     new["team_id"] = new["player_id"].str.extract(r"^Team([^-]+)-")[0]
     names = players.drop_duplicates("team_id").set_index("team_id")["team_name"]
     new["team_name"] = [names.get(team, f"Equipo {team}") for team in new["team_id"]]
-    last = players["player_code"].str[len("A") :].astype(int).groupby(players["team_id"]).max()
+    real = players[~players["player_code"].str.startswith("DEMO-")]
+    last = real["player_code"].str[len("A") :].astype(int).groupby(real["team_id"]).max()
     new["player_code"] = [
         f"{team}{int(last.get(team, 0)) + order:02d}"
         for team, order in zip(new["team_id"], new.groupby("team_id").cumcount() + 1, strict=True)
     ]
+    new["is_synthetic"] = new["player_id"].map(is_demo_player)
     return pd.concat([players, new], ignore_index=True)
 
 

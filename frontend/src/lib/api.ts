@@ -9,6 +9,7 @@ import type {
   Alert,
   AlertActionIn,
   PredictionsOverview,
+  PredictionRanking,
   AlertList,
   Dashboard,
   InjuryHistory,
@@ -109,6 +110,8 @@ export const api = {
   addAlertAction: (id: string, body: AlertActionIn) =>
     post<Alert>(`/alerts/${encodeURIComponent(id)}/actions`, body),
   predictions: () => get<PredictionsOverview>("/predictions"),
+  predictionRanking: (team: string, date: string | undefined, model: ModelType) =>
+    get<PredictionRanking>(`/teams/${team}/predictions`, { date, model }),
   series: (id: string, date?: string, period: SeriesPeriod = "3m") =>
     get<PlayerSeries>(`/players/${encodeURIComponent(id)}/series`, {
       date,
@@ -137,7 +140,7 @@ export const api = {
   meta: () => get<Meta>("/meta"),
 };
 
-export type ModelType = "injury" | "recovery";
+export type ModelType = "injury" | "recovery" | "readiness";
 export type SeriesPeriod = "7d" | "28d" | "3m" | "season";
 
 export type Result<T> = { data: T; error?: undefined } | { data?: undefined; error: string };

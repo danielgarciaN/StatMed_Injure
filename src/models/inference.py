@@ -27,11 +27,16 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from src.demo import is_demo_player
 from src.models.dataset import FEATURE_LABELS
 from src.utils.config import ROOT
 
 METADATA_DIR = ROOT / "models" / "metadata"
-POINTERS = {"injury": "current.json", "recovery": "current_recovery.json"}
+POINTERS = {
+    "injury": "current.json",
+    "recovery": "current_recovery.json",
+    "readiness": "current_readiness.json",
+}
 TOP_FACTORS = 4
 
 OUTPUT_COLUMNS = [
@@ -222,6 +227,19 @@ def build_model_outputs(
             parts.append(_score(recovery_rows.reset_index(drop=True), metadata, "recovery"))
         else:
             parts.append(_merge_history(recovery_rows, metadata, history))
+    if statuses.get("readiness", {}).get("available"):
+        from src.models.recovery_targets import add_recovery_targets
+
+        metadata = current_metadata(metadata_dir, "readiness")
+        rows = add_recovery_targets(data)
+        rows["team_match_day"] = rows["team_match_day"].astype(float)
+        # Solo días con cuestionario y con sesión GPS: sin GPS este modelo no estima.
+        rows = rows[rows["wellness_reported"].astype(bool) & rows["has_gps"].astype(bool)]
+        history = _walk_forward_history(metadata)
+        if history is None:
+            parts.append(_score(rows.reset_index(drop=True), metadata, "readiness"))
+        else:
+            parts.append(_merge_history(rows, metadata, history, "readiness"))
     if not parts:
         return pd.DataFrame(columns=OUTPUT_COLUMNS)
     return pd.concat(parts, ignore_index=True)
@@ -240,16 +258,22 @@ def _walk_forward_history(metadata: dict) -> pd.DataFrame | None:
     return history
 
 
-def _merge_history(rows: pd.DataFrame, metadata: dict, history: pd.DataFrame) -> pd.DataFrame:
+def _merge_history(
+    rows: pd.DataFrame, metadata: dict, history: pd.DataFrame, model_type: str = "recovery"
+) -> pd.DataFrame:
     """Días cubiertos por el walk-forward → su salida. Días posteriores al último mes del
-    walk-forward → modelo registrado (es "hoy"). Meses de arranque → sin salida."""
+    walk-forward → modelo registrado (es "hoy"). Meses de arranque → sin salida.
+
+    Jugadores sintéticos de validación (modo DEMO): el modelo registrado nunca vio sus
+    datos, así que sus días se puntúan con él (sigue siendo fuera de muestra)."""
     keys = rows[["player_id", "date"]].drop_duplicates()
     covered = history.merge(keys, on=["player_id", "date"], how="inner")
     for column in OUTPUT_COLUMNS:  # históricos generados antes de añadir columnas
         if column not in covered:
             covered[column] = None
-    later = rows[rows["date"] > history["date"].max()]
+    demo = rows["player_id"].map(is_demo_player).astype(bool)
+    later = rows[(rows["date"] > history["date"].max()) | demo]
     parts = [covered[OUTPUT_COLUMNS]]
     if not later.empty:
-        parts.append(_score(later.reset_index(drop=True), metadata, "recovery"))
+        parts.append(_score(later.reset_index(drop=True), metadata, model_type))
     return pd.concat(parts, ignore_index=True)

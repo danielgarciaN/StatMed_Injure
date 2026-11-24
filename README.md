@@ -19,7 +19,7 @@ La interfaz usa masculino genérico; los datos de SoccerMon proceden de futbolis
 | **Problema** | Los clubes tienen muchos datos longitudinales por jugador; lo difícil es saber qué ha cambiado y a quién revisar |
 | **Usuarios** | Fisioterapeutas, preparadores físicos, readaptadores, staff médico |
 | **Datos** | [SoccerMon](https://zenodo.org/records/10033832) (CC BY 4.0): 2 equipos femeninos noruegos, 2020–2021. Subjetivo (sRPE, bienestar, molestias) + **GPS STATSports 2020 de ambos equipos (40 GB comprimidos, procesados en streaming)**. 64 jugadores, 27.911 jugador-días |
-| **Producto** | App web con 5 pantallas: Dashboard, Plantilla, Alertas (con gestión del staff), Análisis (perfil con resumen del seguimiento) y Predicciones (qué modelos hay y cuánto fiarse) |
+| **Producto** | App web con 5 pantallas: Dashboard, Plantilla, Alertas (con gestión del staff), Análisis (perfil con resumen del seguimiento) y Predicciones (rankings de recuperación y disposición para mañana; lesión experimental, sin ranking) |
 | **Monitorización** | Capa estadística: valor actual vs. habitual de cada jugador → señales → alertas. **No es ML** |
 | **ML** | Dos decisiones evaluadas con una puerta de calidad prerregistrada. **Recuperación prevista (mañana): APROBADA** (XGBoost supera a la persistencia, PR-AUC 0,39 frente a 0,27) y en producto. **Riesgo de lesión (7 días): RECHAZADO** (ni modelos clásicos ni DeepHit superan a la regla "molestia reciente") |
 
@@ -115,6 +115,8 @@ cd frontend && npm ci && cd ..
 # 1) Datos → Bronze → Silver → Gold → features → señales/alertas
 python -m pipeline.run --sample      # con la muestra versionada (no descarga nada)
 python -m pipeline.run               # dataset completo: subjective.zip (+ objective-Team*.zip si están) en data/raw/
+python -m pipeline.run --demo        # MODO VALIDACIÓN (data/demo): SoccerMon real + 4 jugadores DEMO sintéticos
+                                     # API: DATA_SOURCE=files DATA_DIR=../data/demo uvicorn app.main:app
 
 # 2) Experimento de ML + inferencia (~25 min, necesita el dataset completo)
 python -m src.models.train
@@ -154,6 +156,8 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 | [Linaje de métricas](docs/data/metric-lineage.md) | De la pantalla a la columna de origen |
 | [Métricas, escalas y lenguaje](docs/data/metric-definitions.md) · [Carga y estado del día](docs/data/load-definitions.md) | Escalas verificadas, orientación, auditoría de carga, sin dato ≠ descanso ≠ 0 |
 | [Resumen, alertas y cronología](docs/product/resumen-alertas-timeline.md) · [Predicciones](docs/models/prediction-definitions.md) | Resumen del seguimiento, gestión de alertas, página Predicciones |
+| [Estado del proyecto](docs/project-status.md) | DONE / VALIDATING / PENDING / BLOCKED |
+| [Revisión de reglas con fisio](docs/product/physio_rules_review.md) | Preguntas para pasar de heurística a regla informada por la práctica |
 | [Esquema Gold y GPS](docs/data/gold-schema.md) | Inventario de los zips, Bronze/Silver/Gold con GPS, volumen |
 | [Model cards](docs/models/model_card.md) | Recuperación (aprobado) y lesión (rechazado) |
 | [Predicción de lesión](docs/models/injury_forecasting.md) · [Recuperación](docs/models/recovery_forecasting.md) · [DeepHit](docs/models/deephit_experiment.md) · [Puerta de calidad](docs/models/quality_gate.md) | Experimentos ML de la iteración 3 |

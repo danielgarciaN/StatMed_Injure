@@ -1,0 +1,13 @@
+walk-forward 2020-12 2170 75
+walk-forward 2021-02 2252 237
+walk-forward 2021-03 2451 391
+walk-forward 2021-04 2781 408
+walk-forward 2021-05 3133 489
+walk-forward 2021-06 3565 431
+walk-forward 2021-07 3945 299
+walk-forward 2021-08 4198 586
+walk-forward 2021-09 4649 456
+walk-forward 2021-10 5077 458
+walk-forward 2021-11 5468 170
+readiness-gps-low_readiness_next_day-xgboost-20261124 approved {'rule': 'Reentrenamiento mensual con filas GPS de fecha <= inicio del mes - 2 días', 'min_train_rows': 2000, 'first_month': '2020-12', 'pr_auc': 0.4639, 'baseline_pr_auc': 0.1417, 'months_better': 11, 'months': 11, 'thresholds_note': 'Umbrales de nivel de la validación temporal de la adenda.'}
+exit 0

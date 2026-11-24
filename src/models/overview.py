@@ -135,6 +135,50 @@ def _gps(history: dict | None) -> dict | None:
     }
 
 
+def _readiness(summary: dict | None, history: dict | None) -> dict | None:
+    if not summary:
+        return None
+    evaluation = summary["walk_forward"]["evaluation"]
+    metrics = evaluation["metrics"]
+    gate = (history or {}).get("gps_recovery", {}).get("low_readiness_next_day", {})
+    block = {
+        "status": summary["status"],
+        "dataset": summary["dataset"],
+        "walk_forward": {
+            "pr_auc": _round(metrics["walk_forward"]["pr_auc"]),
+            "baseline_pr_auc": _round(metrics["baseline_persistencia"]["pr_auc"]),
+            "diff_ci": [
+                _round(v) for v in evaluation["bootstrap"]["walk_forward"]["diff_vs_reference_ci95"]
+            ],
+            "months_better": evaluation["months_better"],
+            "months": len(evaluation["monthly"]),
+            "rows": evaluation["rows"],
+            "positives": evaluation["positives"],
+        },
+        "gate": None,
+    }
+    if gate:
+        temporal = gate["temporal_gps"]["metrics"] if "temporal_gps" in gate else {}
+        lopo = gate["leave_one_player_out"]["metrics"]
+        block["gate"] = {
+            "sin_gps": [
+                _round(temporal["xgboost_sin_gps"]["pr_auc"]),
+                _round(lopo["xgboost_sin_gps"]["pr_auc"]),
+            ],
+            "con_gps": [
+                _round(temporal["xgboost_con_gps"]["pr_auc"]),
+                _round(lopo["xgboost_con_gps"]["pr_auc"]),
+            ],
+            "diff_ci_temporal": [
+                _round(v)
+                for v in gate["temporal_gps"]["bootstrap"]["xgboost_con_gps"][
+                    "diff_vs_reference_ci95"
+                ]
+            ],
+        }
+    return block
+
+
 def model_overview(results: Path = RESULTS) -> dict:
     history = _load("gps_history_summary.json", results)
     return {
@@ -143,4 +187,5 @@ def model_overview(results: Path = RESULTS) -> dict:
             _load("injury_summary.json", results), _load("survival_summary.json", results)
         ),
         "gps": _gps(history),
+        "readiness": _readiness(_load("readiness_gps_summary.json", results), history),
     }

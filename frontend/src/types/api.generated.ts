@@ -256,6 +256,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/teams/{team_id}/predictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prediction Ranking
+         * @description ¿Qué jugadores merecen atención según los modelos? Solo modelos aprobados.
+         */
+        get: operations["prediction_ranking_api_v1_teams__team_id__predictions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/predictions": {
         parameters: {
             query?: never;
@@ -524,6 +544,12 @@ export interface components {
             wellness_index: components["schemas"]["TeamMetric"];
             model: components["schemas"]["ModelSnapshot"];
             recovery: components["schemas"]["ModelSnapshot"];
+            readiness?: components["schemas"]["ModelSnapshot"] | null;
+            /**
+             * Model Highlights
+             * @default 0
+             */
+            model_highlights: number;
             /** Attention Players */
             attention_players: components["schemas"]["PlayerSummary"][];
             /** Recent Alerts */
@@ -575,6 +601,11 @@ export interface components {
             /** Why */
             why: string | null;
             tomorrow: components["schemas"]["SummaryItem"] | null;
+            /**
+             * Tomorrow Items
+             * @default []
+             */
+            tomorrow_items: components["schemas"]["SummaryItem"][];
             /** Checks */
             checks: string[];
         };
@@ -863,7 +894,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "monitoring" | "recovery" | "injury";
+            key: "monitoring" | "recovery" | "readiness" | "injury";
             /** Title */
             title: string;
             /** Question */
@@ -975,7 +1006,7 @@ export interface components {
              * @default injury
              * @enum {string}
              */
-            model_type: "injury" | "recovery";
+            model_type: "injury" | "recovery" | "readiness";
             /** Title */
             title?: string | null;
             /** Horizon Days */
@@ -1091,7 +1122,7 @@ export interface components {
              * Model Type
              * @enum {string}
              */
-            model_type: "injury" | "recovery";
+            model_type: "injury" | "recovery" | "readiness";
             /**
              * Status
              * @enum {string}
@@ -1138,6 +1169,8 @@ export interface components {
             prediction_text?: string | null;
             /** Percentile Text */
             percentile_text?: string | null;
+            /** Percentile Note */
+            percentile_note?: string | null;
         };
         /** PlayerProfile */
         PlayerProfile: {
@@ -1276,7 +1309,7 @@ export interface components {
              * Model Type
              * @enum {string}
              */
-            model_type: "injury" | "recovery";
+            model_type: "injury" | "recovery" | "readiness";
             /**
              * Status
              * @enum {string}
@@ -1310,6 +1343,45 @@ export interface components {
             /** Observed Outcome */
             observed_outcome?: boolean | null;
         };
+        /**
+         * PredictionRanking
+         * @description Ranking de un modelo para un equipo y fecha. Vacío si el modelo no está aprobado.
+         */
+        PredictionRanking: {
+            /**
+             * Model Type
+             * @enum {string}
+             */
+            model_type: "injury" | "recovery" | "readiness";
+            /** Title */
+            title: string;
+            /** Question */
+            question: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "approved" | "experimental" | "rejected" | "none";
+            /** Status Label */
+            status_label: string;
+            /** Available */
+            available: boolean;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Horizon Label */
+            horizon_label: string;
+            /** Rows */
+            rows: components["schemas"]["RankingRow"][];
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+        };
         /** PredictionsOverview */
         PredictionsOverview: {
             /** Intro */
@@ -1339,6 +1411,51 @@ export interface components {
             low: number | null;
             /** High */
             high: number | null;
+        };
+        /** RankingFactor */
+        RankingFactor: {
+            /** Label */
+            label: string;
+            /** Value Text */
+            value_text: string | null;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+        };
+        /**
+         * RankingRow
+         * @description Un jugador en el ranking de un modelo APROBADO (prioridad predictiva).
+         */
+        RankingRow: {
+            /** Player Id */
+            player_id: string;
+            /** Player Code */
+            player_code: string;
+            /** Player Name */
+            player_name: string;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Position Label */
+            position_label: string | null;
+            /** Team Name */
+            team_name: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "low" | "moderate" | "elevated" | "insufficient_data";
+            /** Level Label */
+            level_label: string;
+            /** Percentile */
+            percentile: number | null;
+            /** Data Coverage */
+            data_coverage: ("high" | "medium" | "low") | null;
+            /** Data Coverage Label */
+            data_coverage_label: string | null;
+            /** Factors */
+            factors: components["schemas"]["RankingFactor"][];
         };
         /**
          * ReferenceBand
@@ -1500,6 +1617,12 @@ export interface components {
              * Format: date
              */
             default_date: string;
+            /**
+             * Dataset Mode
+             * @default real
+             * @enum {string}
+             */
+            dataset_mode: "real" | "demo";
         };
         /**
          * TeamMetric
@@ -1897,7 +2020,7 @@ export interface operations {
             query?: {
                 /** @description Fecha de consulta (ISO). Por defecto, el último día con datos. */
                 date?: string | null;
-                type?: "injury" | "recovery";
+                type?: "injury" | "recovery" | "readiness";
             };
             header?: never;
             path: {
@@ -1933,7 +2056,7 @@ export interface operations {
                 /** @description Fecha de consulta (ISO). Por defecto, el último día con datos. */
                 date?: string | null;
                 days?: number;
-                type?: "injury" | "recovery";
+                type?: "injury" | "recovery" | "readiness";
             };
             header?: never;
             path: {
@@ -2051,6 +2174,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InjuryHistory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prediction_ranking_api_v1_teams__team_id__predictions_get: {
+        parameters: {
+            query?: {
+                /** @description Fecha de consulta (ISO). Por defecto, el último día con datos. */
+                date?: string | null;
+                model?: "recovery" | "readiness" | "injury";
+            };
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionRanking"];
                 };
             };
             /** @description Validation Error */

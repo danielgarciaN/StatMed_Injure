@@ -49,11 +49,20 @@ def _insert(cursor: psycopg.Cursor, table: str, frame: pd.DataFrame) -> int:
     return len(frame)
 
 
+def assert_real_dataset(run_summary: dict, players: pd.DataFrame) -> None:
+    """Nunca se cargan escenarios de validación (DEMO) en la base de datos real."""
+    if run_summary.get("dataset_mode") == "demo":
+        raise ValueError("El conjunto DEMO (data/demo) no se carga en Supabase.")
+    if "is_synthetic" in players and players["is_synthetic"].fillna(False).astype(bool).any():
+        raise ValueError("Hay jugadores sintéticos en los datos: no se cargan en Supabase.")
+
+
 def load_all(data_dir: Path, dsn: str, run_summary: dict) -> dict[str, int]:
     frames = {
         table: pd.read_parquet(data_dir / layer / f"{name}.parquet")
         for table, (layer, name) in SOURCES.items()
     }
+    assert_real_dataset(run_summary, frames["players"])
     # Columnas enteras que pandas guarda como decimales por tener nulos.
     frames["signals"]["streak"] = frames["signals"]["streak"].astype(int)
     for column in ("observed_days", "session_days", "wellness_days", "gps_days"):

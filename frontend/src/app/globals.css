@@ -1845,3 +1845,109 @@ figcaption {
 .form-ok {
   color: var(--green);
 }
+
+/* ==========================================================================
+   Iteración 6: Predicciones funcional, modo validación, histórico con marcadores
+   ========================================================================== */
+.validation-banner {
+  margin: 0;
+  padding: 8px 24px;
+  background: #efeafa;
+  color: #4a2f8a;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid #d9cff3;
+}
+.concepts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.concept {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  font-size: 14px;
+}
+.concept strong {
+  color: var(--navy);
+}
+.concept-tag {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.filter-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ranking-counts {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.ranking-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ranking-factors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.ranking td {
+  vertical-align: top;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.percentile-note {
+  font-weight: 500;
+}
+.injury-status {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.injury-status p {
+  margin: 0;
+}
+.history-lead {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.button.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--white);
+  color: var(--blue-dark);
+  border: 1px solid var(--blue);
+}

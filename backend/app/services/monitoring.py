@@ -31,6 +31,15 @@ class NotFound(Exception):
     """Equipo, jugador o alerta inexistente."""
 
 
+LEVEL_PRIORITY = {"elevated": 0, "moderate": 1, "low": 2, "insufficient_data": 3}
+
+
+def ranking_key(row) -> tuple:
+    """Prioridad predictiva: nivel (Atención primero), percentil descendente, código."""
+    percentile = row.percentile if row.percentile is not None else -1
+    return (LEVEL_PRIORITY.get(row.level, 9), -percentile, row.player_code)
+
+
 def _outcome(value) -> bool | None:
     """observed_outcome puede llegar como bool, None o NaN (parquet)."""
     if value is None or value != value:  # NaN
@@ -68,14 +77,22 @@ class MonitoringService:
     def teams(self) -> list[schemas.Team]:
         # Los datos solo cambian cuando se vuelve a cargar el pipeline: se memoriza.
         if self._teams is None:
-            self._teams = [
-                schemas.Team(
-                    **team,
-                    organization=self.organization.get("name"),
-                    default_date=self.repository.default_date(team["team_id"]) or team["last_date"],
+            mode = self.run.get("dataset_mode", "real")
+            demo_date = (self.run.get("demo") or {}).get("demo_date")
+            self._teams = []
+            for team in self.repository.teams():
+                default = self.repository.default_date(team["team_id"]) or team["last_date"]
+                # Modo validación: se abre en el día preparado para la prueba.
+                if mode == "demo" and demo_date:
+                    default = date.fromisoformat(demo_date)
+                self._teams.append(
+                    schemas.Team(
+                        **team,
+                        organization=self.organization.get("name"),
+                        default_date=default,
+                        dataset_mode=mode,
+                    )
                 )
-                for team in self.repository.teams()
-            ]
         return self._teams
 
     def team(self, team_id: str) -> schemas.Team:
@@ -525,6 +542,8 @@ class MonitoringService:
             wellness_index=wellness_index,
             model=self._model_snapshot(team.team_id, day, "injury"),
             recovery=self._model_snapshot(team.team_id, day, "recovery"),
+            readiness=self._model_snapshot(team.team_id, day, "readiness"),
+            model_highlights=self._model_highlights(team.team_id, day),
             counts=counts,
             attention_players=[
                 item for item in summaries if item.attention_level in ("priority", "attention")
@@ -763,6 +782,7 @@ class MonitoringService:
                 active_alert=result.active_alert,
                 questionnaire=result.questionnaire,
                 recovery=self.prediction(player_id, day, "recovery"),
+                readiness=self.prediction(player_id, day, "readiness"),
                 streaks=streaks,
                 range_k=self.range_k,
             )
@@ -1143,9 +1163,97 @@ class MonitoringService:
             return statuses[model_type]
         return self.model_status if model_type == "injury" else {"status": "none"}
 
+    def _model_highlights(self, team_id: str, day: date) -> int:
+        """Jugadores en Atención mañana en algún modelo aprobado (0 si no hay salidas)."""
+        players = set()
+        for kind in ("recovery", "readiness"):
+            if not self._status(kind).get("available"):
+                continue
+            for row in self.repository.team_model_outputs(team_id, day, kind):
+                if row["level"] == "elevated":
+                    players.add(row["player_id"])
+        return len(players)
+
+    def prediction_ranking(
+        self, team_id: str, day: date | None, model_type: str
+    ) -> schemas.PredictionRanking:
+        """Ranking de jugadores de un modelo APROBADO, por prioridad predictiva.
+
+        Un modelo no aprobado (p. ej. lesión) nunca devuelve filas: se informa de su estado."""
+        team = self.team(team_id)
+        day = self._resolve_date(team, day)
+        status = self._status(model_type)
+        state = status.get("status", "none")
+        base = {
+            "model_type": model_type,
+            "title": vocabulary.MODEL_TITLES[model_type],
+            "question": vocabulary.MODEL_QUESTIONS[model_type],
+            "status": state,
+            "status_label": vocabulary.MODEL_STATUS_LABELS[state],
+            "date": day,
+            "horizon_label": "Mañana" if model_type != "injury" else "Próximos 7 días",
+        }
+        if not status.get("available"):
+            reason = (
+                vocabulary.INJURY_MODEL_STATEMENT
+                if model_type == "injury"
+                else vocabulary.PREDICTION_REASONS.get(status.get("reason") or "", None)
+            )
+            return schemas.PredictionRanking(
+                **base, available=False, reason=reason, rows=[], counts={}
+            )
+        players = {row["player_id"]: row for row in self.repository.players(team_id)}
+        levels = vocabulary.LEVEL_LABELS[model_type]
+        rows = []
+        for output in self.repository.team_model_outputs(team_id, day, model_type):
+            player = players.get(output["player_id"])
+            if player is None:
+                continue
+            factors = output.get("factors") or []
+            if isinstance(factors, str):
+                factors = json.loads(factors)
+            identity = self._identity(player)
+            rows.append(
+                schemas.RankingRow(
+                    player_id=player["player_id"],
+                    player_code=player["player_code"],
+                    player_name=identity["player_name"],
+                    photo_url=identity["photo_url"],
+                    position_label=identity["position_label"],
+                    team_name=team.name,
+                    level=output["level"],
+                    level_label=levels.get(output["level"], output["level"]),
+                    percentile=int(output["percentile"])
+                    if output.get("percentile") is not None
+                    else None,
+                    data_coverage=output.get("data_coverage"),
+                    data_coverage_label=vocabulary.COVERAGE_LABELS.get(
+                        output.get("data_coverage") or ""
+                    ),
+                    factors=[
+                        schemas.RankingFactor(
+                            label=item["label"],
+                            value_text=language.feature_value_text(
+                                item.get("feature", ""), item.get("value"), self.metrics
+                            ),
+                            direction="up" if item["contribution"] > 0 else "down",
+                        )
+                        for item in factors[:3]
+                    ],
+                )
+            )
+        rows.sort(key=ranking_key)
+        counts = {
+            level: sum(1 for row in rows if row.level == level)
+            for level in ("elevated", "moderate", "low", "insufficient_data")
+        }
+        return schemas.PredictionRanking(
+            **base, available=True, reason=None, rows=rows, counts=counts
+        )
+
     def predictions_overview(self) -> schemas.PredictionsOverview:
         catalog = self.run.get("catalog", {})
-        statuses = {kind: self._status(kind) for kind in ("recovery", "injury")}
+        statuses = {kind: self._status(kind) for kind in ("recovery", "readiness", "injury")}
         return predictions_page.build(catalog.get("model_overview") or {}, statuses)
 
     def prediction(
@@ -1175,7 +1283,11 @@ class MonitoringService:
         )
         if not outputs:
             reason = (
-                ("no_output_recovery" if model_type == "recovery" else "no_output")
+                (
+                    f"no_output_{model_type}"
+                    if f"no_output_{model_type}" in vocabulary.PREDICTION_REASONS
+                    else "no_output"
+                )
                 if status.get("available")
                 else status.get("reason") or "no_experiment"
             )
@@ -1221,6 +1333,11 @@ class MonitoringService:
             prediction_text=vocabulary.PREDICTION_TEXT.get(model_type, {}).get(output["level"]),
             percentile_text=(
                 language.percentile_text(int(output["percentile"]))
+                if output.get("percentile") is not None and output["level"] != "insufficient_data"
+                else None
+            ),
+            percentile_note=(
+                language.percentile_note(int(output["percentile"]))
                 if output.get("percentile") is not None and output["level"] != "insufficient_data"
                 else None
             ),

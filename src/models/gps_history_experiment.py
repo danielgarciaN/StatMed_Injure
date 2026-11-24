@@ -284,12 +284,15 @@ def walk_forward(table: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     return history, {"months": log, "evaluation": evaluate_history(history, labelled)}
 
 
-def evaluate_history(history: pd.DataFrame, labelled: pd.DataFrame) -> dict:
-    merged = labelled[
-        ["player_id", "team_id", "date", "target", PERSISTENCE[PRODUCT_TARGET]]
-    ].merge(history[["player_id", "date", "score"]], on=["player_id", "date"], how="inner")
+def evaluate_history(
+    history: pd.DataFrame, labelled: pd.DataFrame, target: str = PRODUCT_TARGET
+) -> dict:
+    persistence = PERSISTENCE[target]
+    merged = labelled[["player_id", "team_id", "date", "target", persistence]].merge(
+        history[["player_id", "date", "score"]], on=["player_id", "date"], how="inner"
+    )
     merged["walk_forward"] = merged["score"]
-    merged["baseline_persistencia"] = -merged[PERSISTENCE[PRODUCT_TARGET]].fillna(0)
+    merged["baseline_persistencia"] = -merged[persistence].fillna(0)
     names = ["baseline_persistencia", "walk_forward"]
     y = merged["target"].to_numpy()
     metrics = {

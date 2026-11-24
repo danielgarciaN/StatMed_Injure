@@ -29,7 +29,7 @@ export default async function AlertsPage() {
       `${rules.attention_k} veces su variación habitual. Prioridad: ${rules.priority_k} veces, ` +
       `${rules.streak_for_priority} registros seguidos, ${rules.multi_signal_priority}+ cambios a la vez, ` +
       `molestia importante o molestia en los últimos ${rules.recent_complaint_days} días. ` +
-      `Reglas ${rules.version}: criterios de producto, no clínicos.`
+      `Reglas de seguimiento ${rules.version}: criterios estadísticos y heurísticos de producto, pendientes de revisar con práctica profesional; no son umbrales clínicos validados.`
     : undefined;
 
   return (

@@ -142,6 +142,12 @@ export default async function DashboardPage() {
           <p className="muted">
             {data.recovery.players_scored} jugadores con cuestionario hoy · modelo {data.recovery.model_version}
           </p>
+          {data.model_highlights > 0 && (
+            <Link className="text-link" href="/predictions">
+              {data.model_highlights} {data.model_highlights === 1 ? "jugador destacado" : "jugadores destacados"} por
+              los modelos para mañana → Predicciones
+            </Link>
+          )}
         </Section>
       )}
 

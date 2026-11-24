@@ -45,6 +45,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               por el pipeline. No están conectadas a la base de datos.
             </p>
           )}
+          {session.data?.team.dataset_mode === "demo" && (
+            <p className="validation-banner" role="status">
+              MODO VALIDACIÓN · Datos SoccerMon reales junto con jugadores sintéticos de prueba
+              (DEMO). Los jugadores DEMO no son observaciones reales.
+            </p>
+          )}
           {session.data && <Header {...session.data} />}
           <main id="content" className="page">
             {session.data ? children : <ErrorState message={session.error ?? "Sin respuesta"} />}

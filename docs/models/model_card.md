@@ -1,5 +1,17 @@
 # Model cards
 
+## 0. Disposición prevista + GPS · `readiness-gps-low_readiness_next_day-xgboost` — **APPROVED** (en producto desde la iteración 6)
+
+| | |
+|---|---|
+| Tarea | ¿Marcará mañana el jugador menor disposición para entrenar de lo habitual para él? (z(t+1) ≤ −1) |
+| Tipo | XGBoost con las 49 variables de recuperación más 15 GPS (carga del día y de 7 días) |
+| Ámbito | Solo días con cuestionario y sesión GPS (junio–diciembre 2020, febrero–noviembre 2021) |
+| Aprobación | Adenda prerregistrada (commit `4371b85`), puerta v2 sin cambios: con GPS 0,478 / 0,496 frente a 0,425 / 0,462 sin GPS; IC 95 % de la mejora [+0,02, +0,09] / [+0,01, +0,06] |
+| Histórico (walk-forward) | 11 meses: PR-AUC 0,464 frente a 0,142 de la persistencia; gana en 11 de 11 |
+| Salida | Normal / Seguimiento / Atención (umbrales de su validación temporal), percentil y factores con valor |
+| Limitaciones | Sin GPS no hay estimación; disposición es subjetiva (no es disponibilidad médica); no es una predicción de lesión |
+
 ## 1. Recuperación · `recovery-high_soreness_next_day-xgboost` — **APPROVED** (en producto)
 
 | | |

@@ -23,7 +23,17 @@ ml:               ## Flujo ML completo: datos -> perfilado -> lesión -> recuper
 	$(PY) -m src.models.injury_experiment
 	$(PY) -m src.models.recovery_experiment
 	$(PY) -m src.models.gps_history_experiment
+	$(PY) -m src.models.readiness_gps
 	$(PY) -m pipeline.run
+
+readiness:        ## Modelo de producto Disposición prevista + GPS (registro + histórico walk-forward)
+	$(PY) -m src.models.readiness_gps
+
+demo:             ## MODO VALIDACIÓN: data/demo = SoccerMon real + 4 escenarios sintéticos
+	$(PY) -m pipeline.run --demo
+
+api-demo:         ## API sobre el conjunto de validación (nunca toca data/)
+	cd backend && DATA_SOURCE=files DATA_DIR=../data/demo $(PY) -m uvicorn app.main:app --reload --port 8000
 
 survival:         ## Experimento DeepHit (opcional; requiere pip install -e ".[survival]")
 	$(PY) -m src.models.survival
@@ -43,4 +53,4 @@ web:              ## Frontend local en http://localhost:3000
 check: lint test  ## Todo lo que comprueba la CI para Python
 	cd frontend && npm run lint && npm run typecheck && npm run build
 
-.PHONY: setup pipeline pipeline-sample load models ml survival test lint api web check
+.PHONY: setup pipeline pipeline-sample load models ml readiness demo api-demo survival test lint api web check

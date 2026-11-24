@@ -75,3 +75,9 @@ Las D1–D10 vienen del encargo del proyecto; las siguientes (A…) se toman dur
 
 **A25 · Disposición + GPS aprobado, pero no desplegado.** Con 2020–2021 y la puerta sin cambios, el GPS mejora de forma significativa la predicción de disposición baja de mañana. Por la regla prerregistrada, se propone como variante para días con GPS. No se despliega en esta iteración porque añadiría un segundo target que solo existe en días con GPS; es una decisión de producto pendiente.
 
+**A26 · Disposición prevista + GPS en producto.** Lo aprobó la adenda prerregistrada (puerta sin cambios). Se despliega como tercer tipo de modelo (`readiness`), solo en días con cuestionario y sesión GPS, con umbrales de su propia validación temporal y un histórico walk-forward (0,464 frente a 0,142, 11 de 11 meses). Nunca se presenta como lesión.
+
+**A27 · Modelo de lesión congelado.** No se entrenan ni ajustan modelos de lesión hasta tener más episodios. La app usa un único texto de estado ("Experimental · no validado para uso operativo") y la página Predicciones no muestra ranking de lesión.
+
+**A28 · Escenarios de validación en un conjunto de datos separado.** Los jugadores DEMO se generan en formato SoccerMon (incluido GPS crudo a 10 Hz) y pasan por el mismo pipeline, pero solo existen en `data/demo`: IDs con un prefijo reservado, códigos `DEMO-*` sin renumerar a los reales, aviso "MODO VALIDACIÓN" en la app y bloqueo de carga en Supabase. Nada se marca a mano: se documenta lo que el sistema detecta realmente, incluido un resultado no esperado (DEMO-A02).
+

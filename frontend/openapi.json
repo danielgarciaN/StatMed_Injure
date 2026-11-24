@@ -596,7 +596,8 @@
             "schema": {
               "enum": [
                 "injury",
-                "recovery"
+                "recovery",
+                "readiness"
               ],
               "type": "string",
               "default": "injury",
@@ -689,7 +690,8 @@
             "schema": {
               "enum": [
                 "injury",
-                "recovery"
+                "recovery",
+                "readiness"
               ],
               "type": "string",
               "default": "injury",
@@ -905,6 +907,88 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InjuryHistory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/predictions": {
+      "get": {
+        "tags": [
+          "modelo"
+        ],
+        "summary": "Prediction Ranking",
+        "description": "¿Qué jugadores merecen atención según los modelos? Solo modelos aprobados.",
+        "operationId": "prediction_ranking_api_v1_teams__team_id__predictions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fecha de consulta (ISO). Por defecto, el último día con datos.",
+              "title": "Date"
+            },
+            "description": "Fecha de consulta (ISO). Por defecto, el último día con datos."
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "recovery",
+                "readiness",
+                "injury"
+              ],
+              "type": "string",
+              "default": "recovery",
+              "title": "Model"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionRanking"
                 }
               }
             }
@@ -1517,6 +1601,21 @@
           "recovery": {
             "$ref": "#/components/schemas/ModelSnapshot"
           },
+          "readiness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_highlights": {
+            "type": "integer",
+            "title": "Model Highlights",
+            "default": 0
+          },
           "attention_players": {
             "items": {
               "$ref": "#/components/schemas/PlayerSummary"
@@ -1672,6 +1771,14 @@
                 "type": "null"
               }
             ]
+          },
+          "tomorrow_items": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryItem"
+            },
+            "type": "array",
+            "title": "Tomorrow Items",
+            "default": []
           },
           "checks": {
             "items": {
@@ -2604,6 +2711,7 @@
             "enum": [
               "monitoring",
               "recovery",
+              "readiness",
               "injury"
             ],
             "title": "Key"
@@ -2945,7 +3053,8 @@
             "type": "string",
             "enum": [
               "injury",
-              "recovery"
+              "recovery",
+              "readiness"
             ],
             "title": "Model Type",
             "default": "injury"
@@ -3257,7 +3366,8 @@
             "type": "string",
             "enum": [
               "injury",
-              "recovery"
+              "recovery",
+              "readiness"
             ],
             "title": "Model Type"
           },
@@ -3453,6 +3563,17 @@
               }
             ],
             "title": "Percentile Text"
+          },
+          "percentile_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile Note"
           }
         },
         "type": "object",
@@ -3893,7 +4014,8 @@
             "type": "string",
             "enum": [
               "injury",
-              "recovery"
+              "recovery",
+              "readiness"
             ],
             "title": "Model Type"
           },
@@ -4011,6 +4133,95 @@
         ],
         "title": "PredictionPoint"
       },
+      "PredictionRanking": {
+        "properties": {
+          "model_type": {
+            "type": "string",
+            "enum": [
+              "injury",
+              "recovery",
+              "readiness"
+            ],
+            "title": "Model Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "experimental",
+              "rejected",
+              "none"
+            ],
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "horizon_label": {
+            "type": "string",
+            "title": "Horizon Label"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RankingRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_type",
+          "title",
+          "question",
+          "status",
+          "status_label",
+          "available",
+          "reason",
+          "date",
+          "horizon_label",
+          "rows",
+          "counts"
+        ],
+        "title": "PredictionRanking",
+        "description": "Ranking de un modelo para un equipo y fecha. Vacío si el modelo no está aprobado."
+      },
       "PredictionsOverview": {
         "properties": {
           "intro": {
@@ -4118,6 +4329,158 @@
           "high"
         ],
         "title": "RangePoint"
+      },
+      "RankingFactor": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Text"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value_text",
+          "direction"
+        ],
+        "title": "RankingFactor"
+      },
+      "RankingRow": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "title": "Player Id"
+          },
+          "player_code": {
+            "type": "string",
+            "title": "Player Code"
+          },
+          "player_name": {
+            "type": "string",
+            "title": "Player Name"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "position_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Label"
+          },
+          "team_name": {
+            "type": "string",
+            "title": "Team Name"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "elevated",
+              "insufficient_data"
+            ],
+            "title": "Level"
+          },
+          "level_label": {
+            "type": "string",
+            "title": "Level Label"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          },
+          "data_coverage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Coverage"
+          },
+          "data_coverage_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Coverage Label"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/RankingFactor"
+            },
+            "type": "array",
+            "title": "Factors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "player_code",
+          "player_name",
+          "photo_url",
+          "position_label",
+          "team_name",
+          "level",
+          "level_label",
+          "percentile",
+          "data_coverage",
+          "data_coverage_label",
+          "factors"
+        ],
+        "title": "RankingRow",
+        "description": "Un jugador en el ranking de un modelo APROBADO (prioridad predictiva)."
       },
       "ReferenceBand": {
         "properties": {
@@ -4597,6 +4960,15 @@
             "type": "string",
             "format": "date",
             "title": "Default Date"
+          },
+          "dataset_mode": {
+            "type": "string",
+            "enum": [
+              "real",
+              "demo"
+            ],
+            "title": "Dataset Mode",
+            "default": "real"
           }
         },
         "type": "object",

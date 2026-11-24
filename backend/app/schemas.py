@@ -4,17 +4,17 @@ Separación de conceptos, visible en los nombres:
     datos (Gold) -> métricas derivadas -> señales (Signal) -> alertas (Alert) -> modelo
 """
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 AttentionLevel = Literal["priority", "attention", "normal", "no_data"]
 Condition = Literal["complaint_major", "complaint_minor", "illness", "no_issues"]
 ReadingStatus = Literal["within", "below", "above", "no_reference", "no_data"]
 Trend = Literal["up", "down", "stable"]
 AlertCategory = Literal["load", "wellness", "complaint", "illness"]
-AlertStatus = Literal["pending", "reviewed", "dismissed"]
+AlertStatus = Literal["pending", "in_follow_up", "resolved", "dismissed"]
 
 
 class Team(BaseModel):
@@ -27,13 +27,23 @@ class Team(BaseModel):
     default_date: date
 
 
+HealthDirection = Literal["improving", "worsening", "stable", "higher", "lower"]
+Tone = Literal["favorable", "unfavorable", "neutral", "muted"]
+
+
 class MetricReading(BaseModel):
-    """Patrón de métrica: valor actual + referencia habitual + cambio + tendencia."""
+    """Patrón de métrica: valor actual + referencia habitual + cambio + tendencia.
+
+    ``raw_change`` es el cambio numérico (valor − habitual). ``health_direction`` es el
+    cambio de ESTADO (mejora / empeora / estable), decidido en la API con la definición
+    central de la métrica. La UI pinta ``tone`` y escribe ``state_label``/``change_label``.
+    """
 
     metric: str
     label: str
     scale: str
-    higher_is_better: bool
+    description: str = ""
+    higher_is_better: bool | None
     value: float | None
     value_date: date | None
     usual: float | None
@@ -43,6 +53,11 @@ class MetricReading(BaseModel):
     recent_mean: float | None
     trend: Trend | None
     status: ReadingStatus
+    raw_change: float | None = None
+    health_direction: HealthDirection | None = None
+    state_label: str = ""
+    change_label: str | None = None
+    tone: Tone = "muted"
 
 
 class Signal(BaseModel):
@@ -68,6 +83,7 @@ class Signal(BaseModel):
     category: AlertCategory
     category_label: str
     direction: Literal["up", "down"] | None
+    state_label: str | None = None
 
 
 class Questionnaire(BaseModel):
@@ -75,6 +91,27 @@ class Questionnaire(BaseModel):
 
     completed: int
     expected: int
+
+
+class AlertActionIn(BaseModel):
+    """Actuación MANUAL del staff sobre una alerta (no la genera el sistema)."""
+
+    status: AlertStatus
+    action: str | None = Field(default=None, max_length=200)
+    note: str | None = Field(default=None, max_length=2000)
+    author: str = Field(min_length=1, max_length=80)
+
+
+class AlertAction(BaseModel):
+    action_id: str
+    alert_id: str
+    status: AlertStatus
+    status_label: str
+    action: str | None
+    note: str | None
+    author: str
+    created_at: datetime
+    source: Literal["staff"] = "staff"
 
 
 class Alert(BaseModel):
@@ -97,6 +134,7 @@ class Alert(BaseModel):
     n_signals: int
     signals: list[Signal]
     rules_version: str
+    actions: list[AlertAction] = []
 
 
 class PlayerSummary(BaseModel):
@@ -147,6 +185,8 @@ class TeamMetric(BaseModel):
     team_mean_7d: float | None
     delta: float | None
     n_reported: int
+    tone: Tone = "muted"
+    change_label: str | None = None
 
 
 class ModelSnapshot(BaseModel):
@@ -223,9 +263,29 @@ class GpsSummary(BaseModel):
     last_max_speed_kmh: float | None
 
 
+class LoadMetric(BaseModel):
+    """Una métrica de carga con nombre explícito, valor ya formateado y su definición."""
+
+    key: str
+    label: str
+    value: float | None
+    value_text: str
+    detail: str | None
+    help: str
+
+
 class LoadSummary(BaseModel):
     daily_load: float | None
+    day_state: str | None = None
+    day_state_label: str | None = None
     load_7d: MetricReading
+    load_7d_known_days: int | None = None
+    load_7d_usual: float | None = None
+    load_7d_usual_weeks: int | None = None
+    load_7d_vs_usual_ratio: float | None = None
+    load_28d_weekly_mean: float | None = None
+    load_28d_known_days: int | None = None
+    metrics: list[LoadMetric] = []
     load_28d_sum: float | None
     acwr: float | None
     monotony_7d: float | None
@@ -276,6 +336,23 @@ class MonitoringProfile(BaseModel):
     rtp_phase: str | None
 
 
+class SummaryItem(BaseModel):
+    """Una frase del resumen con su procedencia (no se mezclan lógicas)."""
+
+    source: Literal["seguimiento", "prediccion", "contexto"]
+    text: str
+    tone: Tone
+
+
+class FollowUpSummary(BaseModel):
+    """Resumen del seguimiento generado desde datos (determinista, sin LLM)."""
+
+    what: list[SummaryItem]
+    why: str | None
+    tomorrow: SummaryItem | None
+    checks: list[str]
+
+
 class PlayerProfile(BaseModel):
     player: PlayerInfo
     date: date
@@ -290,6 +367,7 @@ class PlayerProfile(BaseModel):
     load: LoadSummary
     questionnaire: Questionnaire | None
     monitoring_profile: MonitoringProfile
+    summary: FollowUpSummary | None = None
 
 
 class RangePoint(BaseModel):
@@ -301,7 +379,8 @@ class RangePoint(BaseModel):
 
 class SeriesPoint(BaseModel):
     date: date
-    daily_load: float
+    daily_load: float | None  # None = carga desconocida (sin dato), no 0
+    day_state: str | None = None
     session_minutes: float
     n_sessions: int
     rpe_mean: float | None
@@ -339,10 +418,24 @@ class PlayerSeries(BaseModel):
 
 class TimelineEvent(BaseModel):
     date: date
-    kind: Literal["session", "match", "alert", "complaint", "illness", "episode_start"]
+    kind: Literal[
+        "session",
+        "match",
+        "rest",
+        "no_data",
+        "alert",
+        "complaint",
+        "illness",
+        "episode_start",
+        "prediction",
+        "staff_action",
+    ]
     title: str
     detail: str
     tone: Literal["neutral", "attention", "priority"]
+    # Procedencia: dato registrado, regla de seguimiento, modelo o nota MANUAL del staff.
+    source: Literal["dato", "seguimiento", "modelo", "staff"] = "dato"
+    date_to: date | None = None  # para tramos agrupados (varios días sin dato / descanso)
 
 
 class Timeline(BaseModel):
@@ -378,6 +471,9 @@ class PredictionFactor(BaseModel):
     label: str
     contribution: float
     direction: Literal["up", "down"]
+    value: float | None = None
+    value_text: str | None = None
+    effect_label: str = ""  # "Aumenta la estimación" / "Reduce la estimación"
 
 
 ModelType = Literal["injury", "recovery"]
@@ -407,13 +503,25 @@ class PlayerPrediction(BaseModel):
     data_coverage_label: str | None = None
     factors: list[PredictionFactor] = []
     disclaimer: str
+    prediction_text: str | None = None
+    percentile_text: str | None = None
 
 
 class PredictionPoint(BaseModel):
-    date: date
+    date: date  # día en que se hace la predicción (t)
     score: float
     percentile: int | None
     level: str
+    # Resultado real del día al que se refiere (recuperación: t+1). None = desconocido.
+    observed_outcome: bool | None = None
+
+
+class HistoryExplanation(BaseModel):
+    what: str
+    y_axis: str
+    percentile: str
+    event: str
+    horizon: str
 
 
 class PredictionHistory(BaseModel):
@@ -426,6 +534,7 @@ class PredictionHistory(BaseModel):
     events: list[date]
     event_label: str
     method_note: str | None = None
+    explanation: HistoryExplanation | None = None
 
 
 class BacktestDay(BaseModel):
@@ -509,3 +618,34 @@ class Meta(BaseModel):
     not_available: list[str]
     limitations: list[str]
     data_dictionary: list[DictionaryEntry]
+
+
+class MethodologyItem(BaseModel):
+    label: str
+    value: str
+
+
+class ModelCard(BaseModel):
+    """Tarjeta de la página Predicciones: lenguaje sencillo delante, métricas detrás."""
+
+    key: Literal["monitoring", "recovery", "injury"]
+    title: str
+    question: str
+    kind: Literal["estadistico", "machine_learning"]
+    status: Literal["active", "approved", "experimental", "rejected", "none"]
+    status_label: str
+    available_for_use: bool
+    predicts: str
+    horizon: str | None
+    data_used: str
+    output: str
+    validation_plain: str | None
+    reason: str | None
+    limitations: list[str]
+    methodology: list[MethodologyItem]
+
+
+class PredictionsOverview(BaseModel):
+    intro: str
+    cards: list[ModelCard]
+    gps_note: str | None

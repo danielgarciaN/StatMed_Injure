@@ -4,6 +4,7 @@ Todo lo "ajustable" del tratamiento de datos está aquí para que sea fácil de 
 y de defender. Los umbrales de señales/alertas viven en ``src/monitoring/config.py``.
 """
 
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,8 +31,31 @@ SOURCE = {
 TEAM_NAMES = {"A": "Equipo A", "B": "Equipo B"}
 # Organización a la que pertenecen los equipos (Organización -> Equipo -> Jugador).
 ORGANIZATION = {"id": "soccermon", "name": "SoccerMon (dataset abierto)"}
-# Datos objetivos (GPS STATSports) de SoccerMon: un zip por equipo y año, en data/raw/.
+# Datos objetivos (GPS STATSports) de SoccerMon: un zip por equipo y año, en data/raw/
+# y, opcionalmente, en carpetas externas (SOCCERMON_OBJECTIVE_DIR, separadas por ``;`` en
+# Windows) para no meter ~60 GB en una carpeta sincronizada (OneDrive) ni en Git.
 OBJECTIVE_ZIP_GLOB = "objective-Team*.zip"
+# MD5 publicados en Zenodo (registro 10033832). La ingesta comprueba cada zip.
+OBJECTIVE_MD5 = {
+    "objective-TeamA-2020.zip": "e70a71d0a2e39f939fcd13ec5c73411e",
+    "objective-TeamB-2020.zip": "c68f9d77ebaf042ab3e75a0714587c3c",
+    "objective-TeamA-2021.zip": "1c0de36af51c13a4fbde463fa808db0e",
+    "objective-TeamB-2021.zip": "4676436c79d2d0ab3fe1c521a8fd2871",
+}
+
+
+def objective_zips() -> list[Path]:
+    """Zips objetivos de data/raw/ y de las carpetas externas configuradas (sin duplicar)."""
+    folders = [RAW_ZIP.parent]
+    extra = os.getenv("SOCCERMON_OBJECTIVE_DIR", "")
+    folders += [Path(item) for item in extra.split(os.pathsep) if item.strip()]
+    found: dict[str, Path] = {}
+    for folder in folders:
+        for path in sorted(folder.glob(OBJECTIVE_ZIP_GLOB)):
+            found.setdefault(path.name, path)
+    return [found[name] for name in sorted(found)]
+
+
 # Umbrales de agregación GPS (fútbol femenino: Park et al. 2019, Bradley & Vescovi 2015).
 GPS_THRESHOLDS = {
     "max_valid_speed": 10.0,  # m/s (36 km/h): por encima es error de señal

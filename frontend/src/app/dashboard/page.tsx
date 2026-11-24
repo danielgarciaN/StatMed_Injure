@@ -5,16 +5,12 @@ import { TeamTrend } from "@/components/charts";
 import { ConditionChip, FollowUpBadge, PlayerAvatar } from "@/components/player";
 import { EmptyState, ErrorState, PageTitle, Section, StatTile } from "@/components/ui";
 import { api, safely } from "@/lib/api";
-import { formatDay, formatDelta, formatNumber } from "@/lib/format";
+import { formatDay, formatNumber } from "@/lib/format";
 import { getSession } from "@/lib/session";
 
 export const metadata = { title: "Dashboard" };
 
 /** En bienestar, más alto = mejor: subir es favorable. Solo es color, no un juicio. */
-function deltaTone(delta: number | null | undefined) {
-  if (delta === null || delta === undefined || Math.abs(delta) < 0.05) return "";
-  return delta > 0 ? "delta-up" : "delta-down";
-}
 
 export default async function DashboardPage() {
   const session = await getSession();
@@ -97,8 +93,8 @@ export default async function DashboardPage() {
                 </div>
                 <div>
                   <span className="team-index-label">Cambio</span>
-                  <span className={`team-index-value ${deltaTone(data.wellness_index.delta)}`}>
-                    {formatDelta(data.wellness_index.delta, 1)}
+                  <span className={`team-index-value tone-text-${data.wellness_index.tone}`}>
+                    {data.wellness_index.change_label ?? "—"}
                   </span>
                 </div>
               </div>
@@ -120,9 +116,7 @@ export default async function DashboardPage() {
                       </td>
                       <td className="num">{formatNumber(item.team_mean)}</td>
                       <td className="num">{formatNumber(item.team_mean_7d)}</td>
-                      <td className={`num ${item.metric === "sleep_duration_h" ? "" : deltaTone(item.delta)}`}>
-                        {formatDelta(item.delta, 1)}
-                      </td>
+                      <td className={`num tone-text-${item.tone}`}>{item.change_label ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -137,7 +131,7 @@ export default async function DashboardPage() {
           id="recuperacion"
           title="Recuperación prevista · mañana"
           actions={<span className="source-chip model">Machine Learning · modelo aprobado</span>}
-          help="Modelo de recuperación: estima qué jugadores estarán mañana por debajo de su rango habitual de dolor muscular. Independiente de las alertas y del modelo de lesión. No es un diagnóstico."
+          help="Modelo de recuperación: estima qué jugadores marcarán mañana más dolor muscular de lo habitual para ellos. Independiente de las alertas y del modelo de lesión. No es un diagnóstico."
         >
           <div className="stat-row narrow">
             <StatTile label="Atención" value={data.recovery.elevated} tone="priority" />

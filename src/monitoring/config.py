@@ -5,6 +5,7 @@ Sirven para ordenar a quién conviene revisar; no predicen lesiones. Si se cambi
 valor, hay que subir ``RULES_VERSION`` (se guarda con cada señal y alerta).
 """
 
+from src.monitoring.metric_definitions import catalog as metric_catalog
 from src.utils.config import EPISODE_GAP_DAYS, VALID_RANGES
 
 RULES_VERSION = "2026.11-v3"
@@ -57,7 +58,12 @@ CATEGORY_LABELS = {
 CATEGORY_ORDER = ["complaint", "load", "wellness", "illness"]
 # Estados de revisión de una alerta (se guardan aparte, en alert_reviews). Toda alerta
 # nace "pendiente"; el staff la marca como revisada o descartada.
-ALERT_STATUSES = {"pending": "Pendiente", "reviewed": "Revisada", "dismissed": "Descartada"}
+ALERT_STATUSES = {
+    "pending": "Pendiente",
+    "in_follow_up": "En seguimiento",
+    "resolved": "Resuelta",
+    "dismissed": "Descartada",
+}
 
 # ---- Perfil de seguimiento por jugador (configuración por defecto) -----------------
 # El staff podrá sobrescribirlo por jugador (tabla player_monitoring_profiles). Hoy no
@@ -84,26 +90,9 @@ NO_DATA_DAYS = 7
 LEVEL_ORDER = {"attention": 1, "priority": 2}
 
 # Etiquetas para el staff (sin jerga estadística).
-METRIC_LABELS = {
-    "fatigue": "Fatiga",
-    "mood": "Estado de ánimo",
-    "readiness": "Disposición para entrenar",
-    "sleep_duration_h": "Horas de sueño",
-    "sleep_quality": "Calidad del sueño",
-    "soreness": "Dolor muscular",
-    "stress": "Estrés",
-    "load_7d_sum": "Carga semanal",
-}
-METRIC_SCALES = {
-    "fatigue": "1-5 (5 = muy fresco)",
-    "mood": "1-5 (5 = muy buen ánimo)",
-    "readiness": "1-10 (10 = listo para entrenar)",
-    "sleep_duration_h": "horas",
-    "sleep_quality": "1-5 (5 = muy buena)",
-    "soreness": "1-5 (5 = sin dolor)",
-    "stress": "1-5 (5 = relajado)",
-    "load_7d_sum": "UA (RPE x minutos)",
-}
+# Derivados de la definición central (no duplicar etiquetas ni escalas aquí).
+METRIC_LABELS = {key: d["display_name"] for key, d in metric_catalog().items()}
+METRIC_SCALES = {key: d["scale_text"] for key, d in metric_catalog().items()}
 BODY_AREA_LABELS = {
     "head_neck": "cabeza/cuello",
     "left_shoulder": "hombro izquierdo",
@@ -158,16 +147,18 @@ def product_catalog() -> dict:
             "reference_window_days": DEFAULT_MONITORING_PROFILE["reference_window_days"],
             "no_data_days": NO_DATA_DAYS,
         },
+        # Definición central (src/monitoring/metric_definitions.py): escala, orientación y
+        # vocabulario de estado. La API interpreta con esto; el frontend no decide nada.
         "metrics": {
             name: {
-                "label": label,
-                "scale": METRIC_SCALES[name],
-                # En bienestar, más alto = mejor. En carga no hay "mejor": se vigila el exceso.
-                "higher_is_better": name != "load_7d_sum",
+                "label": definition["display_name"],
+                "scale": definition["scale_text"],
+                "higher_is_better": definition["higher_is_better"],
                 "min": VALID_RANGES.get(name, (0, None))[0],
                 "max": VALID_RANGES.get(name, (0, None))[1],
+                **definition,
             }
-            for name, label in METRIC_LABELS.items()
+            for name, definition in metric_catalog().items()
         },
         "categories": CATEGORY_LABELS,
         "alert_statuses": ALERT_STATUSES,

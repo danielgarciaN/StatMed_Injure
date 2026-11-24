@@ -15,6 +15,7 @@ se guarda aparte (tabla ``alert_reviews``): toda alerta nace pendiente.
 import pandas as pd
 
 from src.monitoring import config
+from src.monitoring.metric_definitions import DEFINITIONS
 
 MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
@@ -80,20 +81,25 @@ def explain_signal(signal) -> str:
             f"(umbral de revisión: {config.READINESS_LOW})."
         )
 
-    label = config.METRIC_LABELS[signal.metric]
     if signal.signal_type == "load_above_usual":
+        ratio = signal.value / signal.usual if signal.usual else None
         text = (
-            f"La carga acumulada de los últimos 7 días ({format_number(signal.value, 0)} UA) "
-            f"está por encima de su rango habitual "
-            f"({format_number(signal.usual_low, 0)}–{format_number(signal.usual_high, 0)} UA)."
+            f"Carga de los últimos 7 días ({format_number(signal.value, 0)} UA) por encima de "
+            f"su carga semanal habitual ({format_number(signal.usual, 0)} UA"
+            + (f"; {format_number(ratio, 2)} × su referencia" if ratio else "")
+            + f"; rango {format_number(signal.usual_low, 0)}–"
+            + f"{format_number(signal.usual_high, 0)} UA)."
         )
         if signal.streak > 1:
             text += f" Por encima desde el {since}."
         return text
 
     unit = " h" if signal.metric == "sleep_duration_h" else ""
+    # El texto describe el ESTADO ("más dolor muscular"), no el movimiento del número.
+    state = DEFINITIONS[signal.metric].worse_state
     text = (
-        f"{label} por debajo de su rango habitual: {format_number(signal.value)}{unit} "
+        f"{state[0].upper()}{state[1:]} de lo habitual: {format_number(signal.value)}{unit} "
+        f"en su escala {DEFINITIONS[signal.metric].scale_text} "
         f"(habitual {format_number(signal.usual)}{unit}, rango "
         f"{format_number(signal.usual_low)}–{format_number(signal.usual_high)}{unit})."
     )
@@ -123,8 +129,10 @@ def _context(row) -> str:
     parts = []
     if pd.notna(row.load_7d_sum):
         text = f"Carga últimos 7 días: {format_number(row.load_7d_sum, 0)} UA"
+        if pd.notna(row.load_7d_known_days) and row.load_7d_known_days < 7:
+            text += f" ({int(row.load_7d_known_days)} de 7 días con dato)"
         if pd.notna(row.load_7d_usual):
-            text += f" (habitual {format_number(row.load_7d_usual, 0)} UA)"
+            text += f"; carga semanal habitual {format_number(row.load_7d_usual, 0)} UA"
         parts.append(text + ".")
     if row.in_injury_episode and not row.injury_reported:
         parts.append("Episodio de molestias abierto.")
@@ -164,6 +172,7 @@ def build_alerts(
                 "player_id",
                 "date",
                 "load_7d_sum",
+                "load_7d_known_days",
                 "load_7d_usual",
                 "days_since_last_injury",
                 "questionnaire_completed_7d",

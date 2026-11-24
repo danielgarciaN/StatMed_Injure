@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { AlertDetail } from "@/components/alerts";
+import { AlertManagement } from "@/features/alert-management";
 import { FollowUpBadge, PlayerAvatar } from "@/components/player";
 import { ErrorState } from "@/components/ui";
 import { api, safely } from "@/lib/api";
@@ -36,6 +37,7 @@ export default async function AlertPage({ params }: { params: Promise<{ id: stri
         </div>
       </header>
       <AlertDetail alert={alert} />
+      <AlertManagement alert={alert} />
     </>
   );
 }

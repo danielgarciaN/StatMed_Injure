@@ -11,7 +11,7 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from src.utils.config import SOURCE
+from src.utils.config import OBJECTIVE_MD5, SOURCE
 
 
 def _hash(path: Path, algorithm: str) -> str:
@@ -87,7 +87,9 @@ def objective_manifest(zips: list[Path], bronze_dir: Path) -> list[dict]:
                 "mtime": int(stat.st_mtime),
                 "members": len(members),
                 "uncompressed_bytes": sum(info.file_size for info in members),
-                "md5": _hash(zip_path, "md5"),
+                "md5": (md5 := _hash(zip_path, "md5")),
+                "md5_matches_zenodo": md5 == OBJECTIVE_MD5.get(zip_path.name),
+                "location": "data/raw" if zip_path.parent.name == "raw" else "externa",
                 "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
                 "doi": SOURCE["doi"],
             }

@@ -9,7 +9,19 @@ players          jugadoras con su periodo observado
 
 Decisión clave: el *periodo observado* de una jugadora va de su primer a su último
 registro de cualquier tipo. Fuera de él no hay filas (no sabemos si estaba en el club).
-Dentro de él, un día sin sesión tiene carga 0 y ``has_session = False``.
+Dentro de él, cada día tiene un **estado** (``day_state``) que dice qué sabemos de él:
+
+    match       sesión registrada en un día de partido (del equipo o reportado por él)
+    training    sesión registrada
+    injured     sin sesión y dentro de un episodio de molestias reportado
+    ill         sin sesión y con enfermedad reportada
+    team_rest   sin sesión y el equipo tampoco registró sesiones (< 3 jugadores): descanso
+                probable del equipo
+    no_data     sin sesión mientras el equipo sí entrenaba, sin otra información
+
+Regla: SIN DATO ≠ DESCANSO ≠ CARGA 0 ≠ LESIÓN. ``daily_load`` solo vale 0 en
+``team_rest``. En ``no_data``, ``injured`` e ``ill`` la carga es **desconocida** (nula):
+el jugador pudo no entrenar, entrenar sin registrarlo o hacer otro trabajo.
 """
 
 import pandas as pd
@@ -20,6 +32,12 @@ from src.utils.config import (
     SEVERITY_ORDER,
     WELLNESS_VARS,
 )
+
+# Un día es de entrenamiento del equipo si al menos estos jugadores registran sesión.
+TEAM_SESSION_MIN_PLAYERS = 3
+DAY_STATES = ("match", "training", "injured", "ill", "team_rest", "no_data")
+# Estados en los que la carga del día es conocida (para sumas y referencias).
+LOAD_KNOWN_STATES = ("match", "training", "team_rest")
 
 GAME_COLUMNS = ["team_performance", "offensive_performance", "defensive_performance"]
 # Métricas objetivas por jugador-día (Silver ``gps``). Nulas si no hubo registro GPS.
@@ -242,6 +260,7 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         gps[["player_id", "date", *GPS_METRICS]], on=["player_id", "date"], how="left"
     )
     days["has_gps"] = days["total_distance_m"].notna()
+    days = add_day_state(days)
 
     ordered = [
         "player_id",
@@ -253,6 +272,9 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         "rpe_mean",
         "rpe_max",
         "has_session",
+        "team_sessions",
+        "day_state",
+        "load_known",
         *WELLNESS_VARS,
         "wellness_reported",
         "injury_reported",
@@ -297,6 +319,31 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     }
 
 
+def add_day_state(days: pd.DataFrame) -> pd.DataFrame:
+    """Estado del día (ver docstring del módulo). Nunca inventa: sin información → no_data."""
+    days = days.copy()
+    team = (
+        days.groupby(["team_id", "date"])["has_session"].sum().rename("team_sessions").reset_index()
+    )
+    days = days.drop(columns="team_sessions", errors="ignore").merge(
+        team, on=["team_id", "date"], how="left"
+    )
+    session = days["has_session"].astype(bool)
+    state = pd.Series("no_data", index=days.index, dtype=object)
+    state[~session & (days["team_sessions"] < TEAM_SESSION_MIN_PLAYERS)] = "team_rest"
+    state[~session & days["illness_reported"].astype(bool)] = "ill"
+    state[~session & days["in_injury_episode"].astype(bool)] = "injured"
+    state[session] = "training"
+    # Sesión en un día de partido del equipo o con partido reportado por el jugador.
+    match = days["match_reported"].astype(bool) | days["team_match_day"].astype(bool)
+    state[session & match] = "match"
+    days["day_state"] = state
+    days["load_known"] = state.isin(LOAD_KNOWN_STATES)
+    # Carga desconocida = nula (no 0). En team_rest, 0 es un dato.
+    days["daily_load"] = days["daily_load"].where(days["load_known"])
+    return days
+
+
 # Diccionario de datos del Gold player_days: (columna, tipo, unidad/escala, descripción, nulos).
 PLAYER_DAYS_DICTIONARY = [
     ("player_id", "texto", "-", "Identificador anonimizado de la jugadora (TeamX-uuid).", "No"),
@@ -306,8 +353,9 @@ PLAYER_DAYS_DICTIONARY = [
         "daily_load",
         "número",
         "UA (sRPE)",
-        "Carga del día = suma de RPE x minutos de sus sesiones. 0 si no hay sesión.",
-        "No",
+        "Carga del día = suma de RPE x minutos de sus sesiones. 0 solo en descanso del "
+        "equipo (team_rest).",
+        "Sí: carga desconocida (no_data, injured, ill)",
     ),
     ("n_sessions", "entero", "sesiones", "Número de sesiones reportadas ese día.", "No"),
     ("session_minutes", "número", "min", "Minutos totales de sesión del día.", "No"),
@@ -324,6 +372,27 @@ PLAYER_DAYS_DICTIONARY = [
         "booleano",
         "-",
         "Hay al menos una sesión reportada. Falso = descanso o sesión no reportada.",
+        "No",
+    ),
+    (
+        "team_sessions",
+        "entero",
+        "jugadores",
+        "Jugadores del equipo con sesión registrada ese día.",
+        "No",
+    ),
+    (
+        "day_state",
+        "texto",
+        "match | training | injured | ill | team_rest | no_data",
+        "Qué sabemos del día. no_data = sin sesión mientras el equipo entrenaba.",
+        "No",
+    ),
+    (
+        "load_known",
+        "booleano",
+        "-",
+        "La carga del día es conocida (sesión registrada o descanso del equipo).",
         "No",
     ),
     ("fatigue", "número", "1-5 (5 = muy fresca)", "Fatiga percibida.", "Sí: no reportó"),

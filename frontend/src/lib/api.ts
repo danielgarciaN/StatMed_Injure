@@ -7,6 +7,8 @@ import "server-only";
 import { mockGet, USE_MOCKS } from "@/mocks";
 import type {
   Alert,
+  AlertActionIn,
+  PredictionsOverview,
   AlertList,
   Dashboard,
   InjuryHistory,
@@ -71,6 +73,28 @@ async function get<T>(
   return (await response.json()) as T;
 }
 
+async function post<T>(path: string, body: unknown): Promise<T> {
+  if (USE_MOCKS) throw new ApiError(503, "Modo demostración: no se guardan cambios");
+  const token = process.env.API_ACCESS_TOKEN;
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl()}/api/v1${path}`, {
+      method: "POST",
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(503, "No se pudo conectar con la API");
+  }
+  if (!response.ok) throw new ApiError(response.status, "La API no pudo guardar los datos");
+  return (await response.json()) as T;
+}
+
 export const api = {
   teams: () => get<Team[]>("/teams"),
   dashboard: (team: string, date?: string) =>
@@ -82,6 +106,9 @@ export const api = {
   player: (id: string, date?: string) =>
     get<PlayerProfile>(`/players/${encodeURIComponent(id)}`, { date }),
   alert: (id: string) => get<Alert>(`/alerts/${encodeURIComponent(id)}`),
+  addAlertAction: (id: string, body: AlertActionIn) =>
+    post<Alert>(`/alerts/${encodeURIComponent(id)}/actions`, body),
+  predictions: () => get<PredictionsOverview>("/predictions"),
   series: (id: string, date?: string, period: SeriesPeriod = "3m") =>
     get<PlayerSeries>(`/players/${encodeURIComponent(id)}/series`, {
       date,

@@ -54,7 +54,10 @@ def test_gold_daily_load_is_sum_of_session_srpe(tables):
     expected = tables["sessions"].groupby(["player_id", "date"])["srpe"].sum()
     assert (days.loc[expected.index, "daily_load"] == expected).all()
     without_session = days[~days["has_session"]]
-    assert (without_session["daily_load"] == 0).all()
+    # Sin sesión: 0 solo en descanso del equipo; en el resto la carga es desconocida (nula).
+    rest = without_session["day_state"] == "team_rest"
+    assert (without_session.loc[rest, "daily_load"] == 0).all()
+    assert without_session.loc[~rest, "daily_load"].isna().all()
     assert without_session["rpe_mean"].isna().all()
 
 

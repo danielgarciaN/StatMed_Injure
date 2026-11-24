@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { FollowUpBadge, PlayerAvatar } from "@/components/player";
-import { formatDay, formatDelta, formatNumber, metricDecimals, metricUnit } from "@/lib/format";
+import { formatDay, formatNumber, metricDecimals, metricUnit } from "@/lib/format";
 import type { Alert, Signal } from "@/types";
 
 export function alertHref(alert: Alert) {
@@ -79,7 +79,8 @@ function SignalFacts({ signal }: { signal: Signal }) {
           <dt>Cambio</dt>
           <dd className="signal-change">
             {signal.direction && <Arrow size={15} aria-hidden />}
-            {formatDelta(signal.delta, decimals)}
+            {/* Estado real (de la API) + magnitud: "Más dolor muscular de lo habitual · 1,3". */}
+            {signal.state_label ?? "Cambio"} · {formatNumber(Math.abs(signal.delta), decimals)}
             {unit}
           </dd>
         </div>

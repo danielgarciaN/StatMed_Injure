@@ -61,6 +61,14 @@ class Repository(Protocol):
         """Estado de revisión guardado por el staff (sin fila = pendiente)."""
         ...
 
+    def alert_actions(self, alert_ids: list[str]) -> dict[str, list[Row]]:
+        """Actuaciones manuales del staff por alerta, de la más antigua a la más reciente."""
+        ...
+
+    def add_alert_action(self, row: Row) -> Row:
+        """Guarda una actuación manual (solo inserción) y la devuelve con id y fecha."""
+        ...
+
     def monitoring_profile(self, player_id: str) -> Row | None:
         """Perfil de seguimiento configurado por el staff (None = perfil por defecto)."""
         ...

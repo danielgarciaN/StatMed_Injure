@@ -96,3 +96,12 @@ def test_model_status_exposes_history(tmp_path):
     metadata["walk_forward_outputs"] = str(history)
     (tmp_path / "v1.json").write_text(json.dumps(metadata), encoding="utf-8")
     assert model_status(tmp_path, "recovery")["history"]["first_month"] == "2020-09"
+
+
+def test_gps_folds_switch_to_preregistered_2021_addendum():
+    from src.models.gps_history_experiment import GPS_FOLDS_2021, folds_for
+
+    assert folds_for(_rows()) == GPS_FOLDS
+    rows_2021 = _rows("2020-06-01", "2021-12-31")
+    assert folds_for(rows_2021) == GPS_FOLDS_2021
+    assert len(GPS_FOLDS_2021) == 3  # C2 (">= 2 de 3 periodos") sin cambios

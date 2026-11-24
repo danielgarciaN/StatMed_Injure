@@ -6,13 +6,25 @@ contrato. Solo lee datos generados por el pipeline a partir de SoccerMon.
 """
 
 import json
-from datetime import date
+import uuid
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pandas as pd
 
 from app.repositories.base import Row
 from app.repositories.postgres import MIN_REPORTS_FOR_DEFAULT_DATE
+
+ACTION_COLUMNS = [
+    "action_id",
+    "alert_id",
+    "player_id",
+    "status",
+    "action",
+    "note",
+    "author",
+    "created_at",
+]
 
 
 def _rows(frame: pd.DataFrame) -> list[Row]:
@@ -47,6 +59,8 @@ class FilesRepository:
         )
         reviews = data_dir / "reference" / "alert_reviews.csv"
         self._reviews = pd.read_csv(reviews) if reviews.exists() else pd.DataFrame()
+        # Actuaciones del staff en local (en producción: tabla alert_actions de Supabase).
+        self._actions_path = data_dir / "reference" / "alert_actions.csv"
         self._run = json.loads((data_dir / "pipeline_run.json").read_text(encoding="utf-8"))
         self._model = (
             json.loads(model_summary.read_text(encoding="utf-8"))
@@ -131,6 +145,32 @@ class FilesRepository:
             return {}
         rows = _rows(self._reviews[self._reviews["alert_id"].isin(alert_ids)])
         return {row["alert_id"]: row for row in rows}
+
+    def _actions(self) -> pd.DataFrame:
+        if not self._actions_path.exists():
+            return pd.DataFrame(columns=ACTION_COLUMNS)
+        return pd.read_csv(self._actions_path, dtype=str, keep_default_na=False)
+
+    def alert_actions(self, alert_ids: list[str]) -> dict[str, list[Row]]:
+        frame = self._actions()
+        frame = frame[frame["alert_id"].isin(alert_ids)].sort_values("created_at")
+        result: dict[str, list[Row]] = {}
+        for row in frame.to_dict("records"):
+            row = {k: (v if v != "" else None) for k, v in row.items()}
+            row["created_at"] = datetime.fromisoformat(row["created_at"])
+            result.setdefault(row["alert_id"], []).append(row)
+        return result
+
+    def add_alert_action(self, row: Row) -> Row:
+        stored = {
+            **row,
+            "action_id": str(uuid.uuid4()),
+            "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        }
+        frame = pd.concat([self._actions(), pd.DataFrame([stored])], ignore_index=True)
+        self._actions_path.parent.mkdir(parents=True, exist_ok=True)
+        frame[ACTION_COLUMNS].to_csv(self._actions_path, index=False)
+        return {**stored, "created_at": datetime.fromisoformat(stored["created_at"])}
 
     def monitoring_profile(self, player_id: str) -> Row | None:
         player = self.player(player_id)

@@ -1,7 +1,22 @@
 "use client";
-/** Cronología del jugador, con filtro por tipo de evento. */
+/**
+ * Cronología del jugador, con filtro por tipo de evento. Distingue entrenamiento, partido,
+ * descanso, SIN DATO (no es descanso ni carga 0), molestias, alertas, predicciones y
+ * actuaciones manuales del staff. Los tramos sin dato o de descanso vienen agrupados.
+ */
 import { useState } from "react";
-import { Bell, Dumbbell, HeartPulse, ShieldAlert, Thermometer, Trophy } from "lucide-react";
+import {
+  Bell,
+  BrainCircuit,
+  CircleHelp,
+  ClipboardPen,
+  Dumbbell,
+  HeartPulse,
+  Moon,
+  ShieldAlert,
+  Thermometer,
+  Trophy,
+} from "lucide-react";
 import { EmptyState } from "@/components/ui";
 import { formatWeekday } from "@/lib/format";
 import type { TimelineEvent } from "@/types";
@@ -13,6 +28,16 @@ const KINDS: Record<TimelineEvent["kind"], { label: string; icon: typeof Bell }>
   complaint: { label: "Molestias", icon: HeartPulse },
   illness: { label: "Enfermedad", icon: Thermometer },
   episode_start: { label: "Inicio de episodio", icon: ShieldAlert },
+  rest: { label: "Descanso", icon: Moon },
+  no_data: { label: "Sin dato", icon: CircleHelp },
+  prediction: { label: "Predicción", icon: BrainCircuit },
+  staff_action: { label: "Actuación del staff", icon: ClipboardPen },
+};
+const SOURCE_LABELS: Record<TimelineEvent["source"], string | null> = {
+  dato: null,
+  seguimiento: "Seguimiento",
+  modelo: "Modelo",
+  staff: "Staff · manual",
 };
 
 export function TimelineList({ events }: { events: TimelineEvent[] }) {
@@ -58,7 +83,12 @@ export function TimelineList({ events }: { events: TimelineEvent[] }) {
                 </span>
                 <time dateTime={event.date}>{formatWeekday(event.date)}</time>
                 <div>
-                  <strong>{event.title}</strong>
+                  <strong>
+                    {event.title}
+                    {SOURCE_LABELS[event.source] && (
+                      <span className={`source-tag source-${event.source}`}>{SOURCE_LABELS[event.source]}</span>
+                    )}
+                  </strong>
                   <p>{event.detail}</p>
                 </div>
               </li>

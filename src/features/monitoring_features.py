@@ -13,6 +13,7 @@ que una ventana de N filas equivale a N días.
 import numpy as np
 import pandas as pd
 
+from src.demo import real_only
 from src.utils.config import WELLNESS_VARS
 
 # --- Parámetros de las ventanas (documentados en docs/methodology/features.md) -----
@@ -250,7 +251,7 @@ def team_reference_bands(features: pd.DataFrame) -> dict:
     con toda la temporada observada del equipo, como haría un club con su histórico.
     """
     out: dict = {}
-    for team, group in features.groupby("team_id"):
+    for team, group in real_only(features).groupby("team_id"):
         out[str(team)] = {
             metric: {
                 "p75": round(float(group[metric].quantile(0.75)), 2),

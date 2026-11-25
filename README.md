@@ -115,8 +115,7 @@ cd frontend && npm ci && cd ..
 # 1) Datos → Bronze → Silver → Gold → features → señales/alertas
 python -m pipeline.run --sample      # con la muestra versionada (no descarga nada)
 python -m pipeline.run               # dataset completo: subjective.zip (+ objective-Team*.zip si están) en data/raw/
-python -m pipeline.run --demo        # MODO VALIDACIÓN (data/demo): SoccerMon real + 4 jugadores DEMO sintéticos
-                                     # API: DATA_SOURCE=files DATA_DIR=../data/demo uvicorn app.main:app
+python -m pipeline.run --no-validation-players   # solo SoccerMon (sin los 4 perfiles sintéticos de validación)
 
 # 2) Experimento de ML + inferencia (~25 min, necesita el dataset completo)
 python -m src.models.train

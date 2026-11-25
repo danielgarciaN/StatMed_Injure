@@ -45,12 +45,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               por el pipeline. No están conectadas a la base de datos.
             </p>
           )}
-          {session.data?.team.dataset_mode === "demo" && (
-            <p className="validation-banner" role="status">
-              MODO VALIDACIÓN · Datos SoccerMon reales junto con jugadores sintéticos de prueba
-              (DEMO). Los jugadores DEMO no son observaciones reales.
-            </p>
-          )}
           {session.data && <Header {...session.data} />}
           <main id="content" className="page">
             {session.data ? children : <ErrorState message={session.error ?? "Sin respuesta"} />}
@@ -58,6 +52,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer className="footer">
             <span>
               StatMed Injury · Datos: SoccerMon (CC BY 4.0), 2020–2021
+              {session.data && session.data.team.synthetic_players > 0 &&
+                ` · incluye ${session.data.team.synthetic_players} perfiles sintéticos de validación`}
             </span>
             <span>Apoyo a la decisión del staff · No sustituye al criterio médico</span>
           </footer>

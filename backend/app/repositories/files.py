@@ -112,6 +112,10 @@ class FilesRepository:
 
     def default_date(self, team_id: str) -> date | None:
         team = self._daily[self._daily["team_id"] == team_id]
+        # La fecha por defecto la marcan los datos reales, no los perfiles de validación.
+        if "is_synthetic" in self._players:
+            flagged = self._players["is_synthetic"].fillna(False).astype(bool)
+            team = team[~team["player_id"].isin(self._players.loc[flagged, "player_id"])]
         reports = team.groupby("date")["wellness_reported"].sum()
         enough = reports[reports >= MIN_REPORTS_FOR_DEFAULT_DATE]
         return enough.index.max().date() if len(enough) else None

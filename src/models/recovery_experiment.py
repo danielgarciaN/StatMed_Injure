@@ -23,6 +23,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from src.demo import real_only
 from src.evaluation.experiment import (
     SCHEMES,
     alert_budget,
@@ -95,9 +96,9 @@ PERSISTENCE = {
 
 
 def load() -> pd.DataFrame:
-    days = pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet")
-    features = pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet")
-    episodes = pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet")
+    days = real_only(pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet"))
+    features = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet"))
+    episodes = real_only(pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet"))
     table = build_model_table(days, features, episodes)
     table = add_recovery_targets(table)
     table["team_match_day"] = table["team_match_day"].astype(float)

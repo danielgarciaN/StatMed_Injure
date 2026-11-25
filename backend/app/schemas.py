@@ -25,8 +25,8 @@ class Team(BaseModel):
     first_date: date
     last_date: date
     default_date: date
-    # "real" = SoccerMon. "demo" = SoccerMon + escenarios sintéticos (MODO VALIDACIÓN).
-    dataset_mode: Literal["real", "demo"] = "real"
+    # Perfiles sintéticos de validación en el conjunto (total, no por equipo).
+    synthetic_players: int = 0
 
 
 HealthDirection = Literal["improving", "worsening", "stable", "higher", "lower"]

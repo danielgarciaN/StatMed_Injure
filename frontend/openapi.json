@@ -4961,14 +4961,10 @@
             "format": "date",
             "title": "Default Date"
           },
-          "dataset_mode": {
-            "type": "string",
-            "enum": [
-              "real",
-              "demo"
-            ],
-            "title": "Dataset Mode",
-            "default": "real"
+          "synthetic_players": {
+            "type": "integer",
+            "title": "Synthetic Players",
+            "default": 0
           }
         },
         "type": "object",

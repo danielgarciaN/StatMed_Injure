@@ -31,6 +31,7 @@ from datetime import UTC, datetime
 import numpy as np
 import pandas as pd
 
+from src.demo import real_only
 from src.models.dataset import build_model_table
 from src.utils.config import DATA_DIR, ROOT, WELLNESS_VARS
 
@@ -285,9 +286,9 @@ def summarize(folds: dict) -> dict:
 
 
 def main() -> None:
-    days = pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet")
-    features = pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet")
-    episodes = pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet")
+    days = real_only(pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet"))
+    features = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet"))
+    episodes = real_only(pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet"))
     rows = survival_table(days, features, episodes).reset_index(drop=True)
     x, columns = window_matrix(days, rows)
     dataset = {

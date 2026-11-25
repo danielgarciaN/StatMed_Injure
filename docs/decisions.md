@@ -81,3 +81,5 @@ Las D1–D10 vienen del encargo del proyecto; las siguientes (A…) se toman dur
 
 **A28 · Escenarios de validación en un conjunto de datos separado.** Los jugadores DEMO se generan en formato SoccerMon (incluido GPS crudo a 10 Hz) y pasan por el mismo pipeline, pero solo existen en `data/demo`: IDs con un prefijo reservado, códigos `DEMO-*` sin renumerar a los reales, aviso "MODO VALIDACIÓN" en la app y bloqueo de carga en Supabase. Nada se marca a mano: se documenta lo que el sistema detecta realmente, incluido un resultado no esperado (DEMO-A02).
 
+**A29 · Los perfiles de validación pasan al conjunto normal (sustituye a A28).** A petición del autor, para la prueba a ciegas con el fisioterapeuta: cuatro perfiles sintéticos (A41, A42, B39, B40) con código e id corrientes, sin modo aparte. Se mantienen identificados (`is_synthetic`, lista cerrada), fuera de todo entrenamiento y métrica, sin alterar ninguna fila real (comprobado), y el pie de la app indica que existen sin decir cuáles. Se quitan con `--no-validation-players`.
+

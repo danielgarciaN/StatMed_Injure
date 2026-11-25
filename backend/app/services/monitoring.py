@@ -77,22 +77,15 @@ class MonitoringService:
     def teams(self) -> list[schemas.Team]:
         # Los datos solo cambian cuando se vuelve a cargar el pipeline: se memoriza.
         if self._teams is None:
-            mode = self.run.get("dataset_mode", "real")
-            demo_date = (self.run.get("demo") or {}).get("demo_date")
-            self._teams = []
-            for team in self.repository.teams():
-                default = self.repository.default_date(team["team_id"]) or team["last_date"]
-                # Modo validación: se abre en el día preparado para la prueba.
-                if mode == "demo" and demo_date:
-                    default = date.fromisoformat(demo_date)
-                self._teams.append(
-                    schemas.Team(
-                        **team,
-                        organization=self.organization.get("name"),
-                        default_date=default,
-                        dataset_mode=mode,
-                    )
+            self._teams = [
+                schemas.Team(
+                    **team,
+                    organization=self.organization.get("name"),
+                    default_date=self.repository.default_date(team["team_id"]) or team["last_date"],
+                    synthetic_players=self.run.get("synthetic_players", 0),
                 )
+                for team in self.repository.teams()
+            ]
         return self._teams
 
     def team(self, team_id: str) -> schemas.Team:
@@ -1646,8 +1639,10 @@ class MonitoringService:
 
     def _limitations(self) -> list[str]:
         """Limitaciones con cifras calculadas sobre los datos cargados."""
-        players = self.repository.players()
-        with_episodes = {episode["player_id"] for episode in self.repository.episodes()}
+        # Cifras de SoccerMon: los perfiles sintéticos de validación no cuentan.
+        players = [p for p in self.repository.players() if not p.get("is_synthetic")]
+        real = {player["player_id"] for player in players}
+        with_episodes = {e["player_id"] for e in self.repository.episodes()} & real
         return [
             "Las molestias son autorreportadas (dolor leve o importante por zona); "
             "no son diagnósticos médicos.",

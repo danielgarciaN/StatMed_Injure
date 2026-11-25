@@ -26,7 +26,7 @@ el jugador pudo no entrenar, entrenar sin registrarlo o hacer otro trabajo.
 
 import pandas as pd
 
-from src.demo import is_demo_player
+from src.demo import VALIDATION_CODES, is_demo_player, real_only
 from src.utils.config import (
     EPISODE_GAP_DAYS,
     ONSET_MIN_HISTORY_DAYS,
@@ -78,12 +78,16 @@ def _with_gps_players(players: pd.DataFrame, gps: pd.DataFrame) -> pd.DataFrame:
     new["team_id"] = new["player_id"].str.extract(r"^Team([^-]+)-")[0]
     names = players.drop_duplicates("team_id").set_index("team_id")["team_name"]
     new["team_name"] = [names.get(team, f"Equipo {team}") for team in new["team_id"]]
-    real = players[~players["player_code"].str.startswith("DEMO-")]
+    real = real_only(players)
     last = real["player_code"].str[len("A") :].astype(int).groupby(real["team_id"]).max()
-    new["player_code"] = [
-        f"{team}{int(last.get(team, 0)) + order:02d}"
-        for team, order in zip(new["team_id"], new.groupby("team_id").cumcount() + 1, strict=True)
-    ]
+    # Los códigos reservados a los perfiles de validación no se reutilizan.
+    counters, codes = {team: int(number) for team, number in last.items()}, []
+    for team in new["team_id"]:
+        counters[team] = counters.get(team, 0) + 1
+        while f"{team}{counters[team]:02d}" in VALIDATION_CODES.values():
+            counters[team] += 1
+        codes.append(f"{team}{counters[team]:02d}")
+    new["player_code"] = codes
     new["is_synthetic"] = new["player_id"].map(is_demo_player)
     return pd.concat([players, new], ignore_index=True)
 
@@ -331,12 +335,18 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
 def add_day_state(days: pd.DataFrame) -> pd.DataFrame:
     """Estado del día (ver docstring del módulo). Nunca inventa: sin información → no_data."""
     days = days.copy()
+    # Solo jugadores reales: los perfiles de validación no cambian el estado de nadie.
     team = (
-        days.groupby(["team_id", "date"])["has_session"].sum().rename("team_sessions").reset_index()
+        real_only(days)
+        .groupby(["team_id", "date"])["has_session"]
+        .sum()
+        .rename("team_sessions")
+        .reset_index()
     )
     days = days.drop(columns="team_sessions", errors="ignore").merge(
         team, on=["team_id", "date"], how="left"
     )
+    days["team_sessions"] = days["team_sessions"].fillna(0).astype(int)
     session = days["has_session"].astype(bool)
     state = pd.Series("no_data", index=days.index, dtype=object)
     state[~session & (days["team_sessions"] < TEAM_SESSION_MIN_PLAYERS)] = "team_rest"

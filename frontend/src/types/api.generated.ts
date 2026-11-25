@@ -1618,11 +1618,10 @@ export interface components {
              */
             default_date: string;
             /**
-             * Dataset Mode
-             * @default real
-             * @enum {string}
+             * Synthetic Players
+             * @default 0
              */
-            dataset_mode: "real" | "demo";
+            synthetic_players: number;
         };
         /**
          * TeamMetric

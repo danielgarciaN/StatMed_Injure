@@ -25,9 +25,9 @@
 |---|---|
 | UX con fisioterapeuta | Prueba con los escenarios de [physio_validation_scenarios.md](product/physio_validation_scenarios.md) |
 | Reglas estadísticas | Revisión con [physio_rules_review.md](product/physio_rules_review.md) |
-| Escenarios demo | Generados y procesados (`python -m pipeline.run --demo`); pendiente de usarlos en la prueba |
+| Perfiles de validación | Cuatro perfiles sintéticos integrados en el conjunto normal (fuera de los modelos); pendiente de usarlos en la prueba |
 | Página Predicciones | Pendiente de valorar su utilidad real con el fisio |
-| Recuperación en jugadores con carga alta | En el caso DEMO-A02 (estable, carga alta habitual) el modelo dio Atención: revisar con el fisio si es un falso positivo útil o un sesgo |
+| Recuperación en jugadores con carga alta | En el perfil A42 (control estable, carga alta habitual) el modelo dio Atención: revisar con el fisio si es un falso positivo útil o un sesgo |
 
 ## PENDING
 

@@ -264,16 +264,20 @@ def _merge_history(
     """Días cubiertos por el walk-forward → su salida. Días posteriores al último mes del
     walk-forward → modelo registrado (es "hoy"). Meses de arranque → sin salida.
 
-    Jugadores sintéticos de validación (modo DEMO): el modelo registrado nunca vio sus
-    datos, así que sus días se puntúan con él (sigue siendo fuera de muestra)."""
+    Perfiles de validación: se puntúan con modelos mensuales entrenados SOLO con datos
+    reales anteriores, igual que el resto del histórico (``src.demo.scoring``)."""
     keys = rows[["player_id", "date"]].drop_duplicates()
     covered = history.merge(keys, on=["player_id", "date"], how="inner")
     for column in OUTPUT_COLUMNS:  # históricos generados antes de añadir columnas
         if column not in covered:
             covered[column] = None
-    demo = rows["player_id"].map(is_demo_player).astype(bool)
-    later = rows[(rows["date"] > history["date"].max()) | demo]
+    validation = rows["player_id"].map(is_demo_player).astype(bool)
+    later = rows[(rows["date"] > history["date"].max()) & ~validation]
     parts = [covered[OUTPUT_COLUMNS]]
     if not later.empty:
         parts.append(_score(later.reset_index(drop=True), metadata, model_type))
+    if validation.any():
+        from src.demo.scoring import score_validation
+
+        parts.append(score_validation(rows[validation], metadata, model_type))
     return pd.concat(parts, ignore_index=True)

@@ -1849,16 +1849,6 @@ figcaption {
 /* ==========================================================================
    Iteración 6: Predicciones funcional, modo validación, histórico con marcadores
    ========================================================================== */
-.validation-banner {
-  margin: 0;
-  padding: 8px 24px;
-  background: #efeafa;
-  color: #4a2f8a;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  border-bottom: 1px solid #d9cff3;
-}
 .concepts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

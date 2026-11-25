@@ -21,6 +21,8 @@ Controles anti-leakage aplicados aquí (cada uno tiene su test en tests/test_lea
 import numpy as np
 import pandas as pd
 
+from src.demo import real_only
+
 HORIZONS = (1, 3, 5, 7, 14)
 PRIMARY_HORIZON = 7
 MIN_HISTORY_DAYS = 28
@@ -207,6 +209,8 @@ def build_model_table(
     Si se pasan las señales, añade ``signals_3d``: nº de señales de bienestar/carga en
     los días t-2..t (lo usa el baseline "regla de monitorización").
     """
+    # Nunca se entrena ni se evalúa con perfiles sintéticos de validación.
+    player_days = real_only(player_days)
     days = add_targets(player_days, episodes)
     days = _subjective_window(days)
     table = days.merge(

@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 import numpy as np
 import pandas as pd
 
+from src.demo import real_only
 from src.evaluation.experiment import (
     basic_metrics,
     folds_better,
@@ -205,8 +206,8 @@ def gps_recovery(table: pd.DataFrame) -> dict:
 
 # ------------------------------------------------------------------ 2. lesión (descriptivo)
 def injury_gps_description() -> dict:
-    features = pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet")
-    episodes = pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet")
+    features = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet"))
+    episodes = real_only(pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet"))
     columns = ["hsr_7d_sum", "distance_7d_sum", "accdec_7d_sum", "sprint_7d_sum"]
     features = features[features["distance_7d_sum"].notna()]
     episodes = episodes[episodes["onset_observed"].astype(bool)]

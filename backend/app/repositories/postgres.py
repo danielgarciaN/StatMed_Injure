@@ -65,8 +65,12 @@ class PostgresRepository:
         rows = self._query(
             """
             select max(date) as date from (
-              select date from public.player_days where team_id = %(team_id)s
-              group by date having count(*) filter (where wellness_reported) >= %(minimum)s
+              select d.date from public.player_days d
+              join public.players p using (player_id)
+              where d.team_id = %(team_id)s
+                and not coalesce((to_jsonb(p) ->> 'is_synthetic')::boolean, false)
+              group by d.date
+              having count(*) filter (where d.wellness_reported) >= %(minimum)s
             ) days
             """,
             {"team_id": team_id, "minimum": MIN_REPORTS_FOR_DEFAULT_DATE},

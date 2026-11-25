@@ -17,10 +17,9 @@ dataset_load     métricas de carga precalculadas por el dataset (solo para cont
 import json
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
-from src.demo import is_demo_player
+from src.demo import VALIDATION_CODES, is_demo_player
 from src.utils.config import (
     DATASET_LOAD_FILES,
     TEAM_NAMES,
@@ -41,8 +40,7 @@ def _read_wide(path: Path, value_name: str) -> pd.DataFrame:
 
 
 def _players(player_ids: list[str]) -> pd.DataFrame:
-    # Jugadores sintéticos de validación (solo en data/demo) al final: los códigos de los
-    # jugadores reales no cambian nunca por su presencia.
+    # Perfiles de validación al final y con código fijo: los códigos reales no cambian.
     real = sorted(pid for pid in player_ids if not is_demo_player(pid))
     demo = sorted(pid for pid in player_ids if is_demo_player(pid))
     players = pd.DataFrame({"player_id": real + demo})
@@ -51,10 +49,9 @@ def _players(player_ids: list[str]) -> pd.DataFrame:
     players["team_name"] = [TEAM_NAMES.get(team, f"Equipo {team}") for team in players["team_id"]]
     players["is_synthetic"] = players["player_id"].map(is_demo_player)
     # Código legible y estable: orden alfabético del id dentro del equipo (A01, A02...).
-    # Los sintéticos: DEMO-A01, DEMO-B01... (numeración propia).
-    order = players.groupby(["team_id", "is_synthetic"]).cumcount() + 1
+    order = players.groupby("team_id").cumcount() + 1
     code = players["team_id"] + order.astype(str).str.zfill(2)
-    players["player_code"] = np.where(players["is_synthetic"], "DEMO-" + code, code)
+    players["player_code"] = players["player_id"].map(VALIDATION_CODES).fillna(code)
     return players
 
 

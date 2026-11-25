@@ -24,6 +24,7 @@ import pandas as pd
 
 from src.alerts.build import build_alerts, explain_signals
 from src.cleaning.silver import build_silver
+from src.demo import VALIDATION_CODES
 from src.features.monitoring_features import build_features, team_reference_bands
 from src.ingestion.bronze import ingest, objective_manifest
 from src.ingestion.gps import build_gps
@@ -57,14 +58,12 @@ def run(
     source: Path,
     data_dir: Path = DATA_DIR,
     objective_zips: list[Path] | None = None,
-    demo: dict | None = None,
+    validation: bool = False,
 ) -> dict:
     started = datetime.now(UTC)
     summary: dict = {
-        # "real" = solo SoccerMon. "demo" = SoccerMon + escenarios sintéticos de validación
-        # (data/demo). La API y la app lo muestran como MODO VALIDACIÓN.
-        "dataset_mode": "demo" if demo else "real",
-        "demo": demo,
+        # Nº de perfiles sintéticos de validación incluidos (marcados con is_synthetic).
+        "synthetic_players": len(VALIDATION_CODES) if validation else 0,
         "pipeline_version": PIPELINE_VERSION,
         "rules_version": RULES_VERSION,
         "started_at": started.isoformat(timespec="seconds"),
@@ -82,6 +81,8 @@ def run(
             objective_zips, layer_dir("bronze", data_dir)
         )
         silver["gps"] = build_gps(objective_zips, silver_dir)
+    if validation:
+        silver = add_validation_players(silver, data_dir)
     summary["silver"] = _save(silver, silver_dir)
     (silver_dir / "quality_report.json").write_text(
         json.dumps(quality, indent=2, ensure_ascii=False), encoding="utf-8"
@@ -124,38 +125,26 @@ def run(
     return summary
 
 
-def run_demo(data_dir: Path = DATA_DIR) -> dict:
-    """Conjunto de VALIDACIÓN separado (data/demo). Nunca modifica data/ (SoccerMon real).
+def add_validation_players(silver: dict, data_dir: Path) -> dict:
+    """Silver real + perfiles sintéticos de validación, por el MISMO código que los reales.
 
-    Requiere haber ejecutado antes el pipeline real (usa su Bronze subjetivo y el calendario
-    de cada equipo). El GPS real ya agregado se reutiliza (mismos valores) para no volver a
-    leer ~100 GB.
+    Bronze no se toca: la copia ampliada vive en data/validation. El calendario (días de
+    entrenamiento, partido y GPS) es el del equipo real.
     """
-    import shutil
+    from src.demo.scenarios import build_validation_source
 
-    from src.demo.scenarios import build_demo_source
-
-    real_subjective = layer_dir("bronze", data_dir) / "subjective"
-    real_days = layer_dir("gold", data_dir) / "player_days.parquet"
-    if not real_subjective.exists() or not real_days.exists():
-        raise SystemExit("Ejecuta primero el pipeline real (python -m pipeline.run).")
-    demo_dir = data_dir / "demo"
-    info = build_demo_source(real_subjective, demo_dir, pd.read_parquet(real_days))
-    cache, demo_cache = (
-        layer_dir("silver", data_dir) / "gps_cache",
-        demo_dir / "silver" / "gps_cache",
+    folder, silver_dir = data_dir / "validation", layer_dir("silver", data_dir)
+    zips = build_validation_source(
+        layer_dir("bronze", data_dir) / "subjective",
+        folder,
+        build_gold(silver)["player_days"],
+        silver_dir / "gps_cache",
     )
-    demo_cache.mkdir(parents=True, exist_ok=True)
-    for path in cache.glob("*.parquet"):
-        shutil.copy2(path, demo_cache / path.name)
-    manifest = layer_dir("bronze", data_dir) / "objective_manifest.json"
-    if manifest.exists():  # huella de los zips reales: evita recalcular su MD5
-        (demo_dir / "bronze").mkdir(parents=True, exist_ok=True)
-        shutil.copy2(manifest, demo_dir / "bronze" / manifest.name)
-    for path in demo_cache.glob("*DEMO.parquet"):
-        path.unlink()  # el GPS sintético se agrega siempre de nuevo
-    zips = objective_zips() + [Path(p) for p in info["demo_zips"]]
-    return run(demo_dir / "source" / "subjective", demo_dir, zips, demo=info)
+    extended, _ = build_silver(folder)
+    if "gps" in silver:
+        gps = build_gps(zips, silver_dir)
+        extended["gps"] = pd.concat([silver["gps"], gps], ignore_index=True)
+    return extended
 
 
 def main() -> None:
@@ -165,20 +154,18 @@ def main() -> None:
     parser.add_argument("--load", action="store_true", help="Carga el resultado en Postgres")
     parser.add_argument("--no-gps", action="store_true", help="No procesa los zips objetivos")
     parser.add_argument(
-        "--demo",
+        "--no-validation-players",
         action="store_true",
-        help="Genera data/demo: SoccerMon real + escenarios sintéticos de validación",
+        help="Solo SoccerMon: sin los perfiles sintéticos de la prueba con el fisioterapeuta",
     )
     args = parser.parse_args()
-    if args.demo:
-        run_demo(args.data_dir)
-        return
 
     source = SAMPLE_DIR if args.sample else RAW_ZIP
     if not source.exists():
         parser.error(f"No existe {source}. Consulta data/README.md para obtener los datos.")
     objective = [] if args.sample or args.no_gps else objective_zips()
-    summary = run(source, args.data_dir, objective)
+    validation = not (args.sample or args.no_validation_players) and args.data_dir == DATA_DIR
+    summary = run(source, args.data_dir, objective, validation=validation)
     if args.load:
         from dotenv import load_dotenv
 

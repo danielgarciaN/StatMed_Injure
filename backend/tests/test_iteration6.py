@@ -39,8 +39,8 @@ def team(client):
     return client.get("/api/v1/teams").json()[0]
 
 
-def test_real_pipeline_is_never_in_validation_mode(client):
-    assert {t["dataset_mode"] for t in client.get("/api/v1/teams").json()} == {"real"}
+def test_sample_has_no_synthetic_profiles(client):
+    assert {t["synthetic_players"] for t in client.get("/api/v1/teams").json()} == {0}
 
 
 def test_ranking_order_is_predictive_priority():

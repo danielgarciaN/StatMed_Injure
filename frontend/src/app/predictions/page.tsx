@@ -10,6 +10,7 @@ import { ErrorState, PageTitle, Section } from "@/components/ui";
 import { RankingTable } from "@/features/prediction-ranking";
 import { api, safely } from "@/lib/api";
 import { formatDay } from "@/lib/format";
+import { dateForTeam } from "@/lib/predictions";
 import { getSession } from "@/lib/session";
 import type { PredictionRanking, RankingRow } from "@/types";
 
@@ -140,7 +141,7 @@ export default async function PredictionsPage({
     : "todas";
   const team =
     session.teams.find((t) => t.team_id === params.equipo) ?? session.team;
-  const date = session.date;
+  const date = dateForTeam(team, session);
   const [recovery, readiness, injury] = await Promise.all([
     safely(api.predictionRanking(team.team_id, date, "recovery")),
     safely(api.predictionRanking(team.team_id, date, "readiness")),

@@ -48,6 +48,7 @@ import {
   readingSummary,
   readingTone,
 } from "@/lib/format";
+import { dateForTeam } from "@/lib/predictions";
 import { getSession } from "@/lib/session";
 import type { MetricReading, PredictionHistory } from "@/types";
 
@@ -119,14 +120,26 @@ export default async function AnalysisPage({
   ]);
   const period = (PERIODS.find((item) => item.value === periodo)?.value ??
     "3m") as SeriesPeriod;
-  let squad = await safely(api.squad(session.team.team_id, session.date));
+  let day = session.date;
+  let squad = await safely(api.squad(session.team.team_id, day));
   if (!squad.data) return <ErrorState message={squad.error} />;
-  // Enlace a un jugador de otro equipo (p. ej. desde Predicciones): se abre su equipo.
-  if (requested && !squad.data.players.some((item) => item.player_id === requested)) {
-    const other = await safely(api.player(requested, session.date));
-    if (other.data) {
-      const theirs = await safely(api.squad(other.data.player.team_id, session.date));
-      if (theirs.data) squad = theirs;
+  // Enlace a un jugador de otro equipo (p. ej. desde Predicciones): se abre su equipo, y
+  // en la fecha por defecto de ESE equipo si el usuario no ha elegido otra.
+  if (
+    requested &&
+    !squad.data.players.some((item) => item.player_id === requested)
+  ) {
+    const other = await safely(api.player(requested));
+    const team = session.teams.find(
+      (item) => item.team_id === other.data?.player.team_id,
+    );
+    if (team) {
+      const theirDay = dateForTeam(team, session);
+      const theirs = await safely(api.squad(team.team_id, theirDay));
+      if (theirs.data) {
+        squad = theirs;
+        day = theirDay;
+      }
     }
   }
   const players = squad.data?.players ?? [];
@@ -136,7 +149,7 @@ export default async function AnalysisPage({
   if (!selected)
     return (
       <>
-        <PageTitle title="Análisis" question={formatDay(session.date)} />
+        <PageTitle title="Análisis" question={formatDay(day)} />
         <EmptyState title="No hay jugadores con datos en esta fecha" />
       </>
     );
@@ -153,15 +166,15 @@ export default async function AnalysisPage({
     readiness,
     readinessHistory,
   ] = await Promise.all([
-    safely(api.player(id, session.date)),
-    safely(api.series(id, session.date, period)),
-    safely(api.timeline(id, session.date, TIMELINE_DAYS)),
-    safely(api.injuries(id, session.date)),
-    safely(api.prediction(id, session.date, "injury")),
-    safely(api.prediction(id, session.date, "recovery")),
-    safely(api.predictionHistory(id, session.date, "recovery", 90)),
-    safely(api.prediction(id, session.date, "readiness")),
-    safely(api.predictionHistory(id, session.date, "readiness", 90)),
+    safely(api.player(id, day)),
+    safely(api.series(id, day, period)),
+    safely(api.timeline(id, day, TIMELINE_DAYS)),
+    safely(api.injuries(id, day)),
+    safely(api.prediction(id, day, "injury")),
+    safely(api.prediction(id, day, "recovery")),
+    safely(api.predictionHistory(id, day, "recovery", 90)),
+    safely(api.prediction(id, day, "readiness")),
+    safely(api.predictionHistory(id, day, "readiness", 90)),
   ]);
   if (!profile.data) return <ErrorState message={profile.error} />;
   const { data } = profile;

@@ -44,13 +44,6 @@ export function RankingTable({
       </EmptyState>
     );
   return (
-    <EmptyState title="Ningún jugador con estos filtros">
-      {ranking.model_type === "readiness"
-        ? "Este modelo solo estima días con cuestionario y sesión GPS."
-        : "El modelo necesita el cuestionario de hoy para estimar mañana."}
-    </EmptyState>
-  );
-  return (
     <div className="table-wrap">
       <table className="table ranking">
         <thead>

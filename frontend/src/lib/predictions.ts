@@ -1,5 +1,5 @@
 /** Lógica pura de Predicciones (con tests): percentil en lenguaje sencillo y marcadores. */
-import type { PredictionHistory } from "../types/index.ts";
+import type { PredictionHistory, Team } from "../types/index.ts";
 
 /** Altura fija del marcador de evento: pegado al eje, nunca parece una puntuación. */
 export const EVENT_MARKER_Y = 3;
@@ -28,4 +28,19 @@ export function historyChartData(
       event: events.has(point.date) ? EVENT_MARKER_Y : null,
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * Fecha con la que mirar un equipo que no es el de la sesión: la elegida por el usuario si
+ * cae en el periodo de ese equipo; si no ha elegido ninguna, la de por defecto del equipo.
+ */
+export function dateForTeam(
+  team: Pick<Team, "default_date" | "first_date" | "last_date">,
+  session: { date: string; isDefaultDate: boolean },
+): string {
+  const chosen =
+    !session.isDefaultDate &&
+    session.date >= team.first_date &&
+    session.date <= team.last_date;
+  return chosen ? session.date : team.default_date;
 }

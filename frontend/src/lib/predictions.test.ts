@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   EVENT_MARKER_Y,
+  dateForTeam,
   historyChartData,
   percentileSentence,
 } from "./predictions.ts";
@@ -44,4 +45,24 @@ test("los eventos reales son marcadores bajos en el día de la predicción, no b
   assert.equal(data[0].event, EVENT_MARKER_Y);
   assert.ok(EVENT_MARKER_Y < 10); // pegado al eje: no se confunde con una puntuación
   assert.equal(data[1].event, null);
+});
+
+test("otro equipo se mira en su fecha por defecto salvo que el usuario elija una válida", () => {
+  const teamB = {
+    first_date: "2020-01-09",
+    last_date: "2021-12-27",
+    default_date: "2021-11-09",
+  };
+  assert.equal(
+    dateForTeam(teamB, { date: "2021-12-31", isDefaultDate: true }),
+    "2021-11-09",
+  );
+  assert.equal(
+    dateForTeam(teamB, { date: "2021-10-01", isDefaultDate: false }),
+    "2021-10-01",
+  );
+  assert.equal(
+    dateForTeam(teamB, { date: "2021-12-31", isDefaultDate: false }),
+    "2021-11-09",
+  );
 });

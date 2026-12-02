@@ -162,3 +162,24 @@ def test_alert_actions_can_live_outside_the_read_only_files(pipeline_output):
         assert response.status_code == 200 and response.json()["status"] == "in_follow_up"
     assert len(store.rows) == 1
     assert (csv.read_bytes() if csv.exists() else None) == before  # el disco no se toca
+
+
+def test_app_keeps_working_if_the_alert_action_store_is_down(pipeline_output):
+    class Down:
+        def alert_actions(self, alert_ids):
+            raise ConnectionError("Supabase pausado")
+
+        def add_alert_action(self, row):
+            raise ConnectionError("Supabase pausado")
+
+    repository = FilesRepository(pipeline_output["dir"], actions=Down())
+    settings = Settings(data_source="files", api_access_token=TOKEN, _env_file=None)
+    with TestClient(create_app(settings, repository), raise_server_exceptions=False) as client:
+        client.headers["Authorization"] = f"Bearer {TOKEN}"
+        team = client.get("/api/v1/teams").json()[0]["team_id"]
+        assert client.get(f"/api/v1/teams/{team}/dashboard").status_code == 200
+        alerts = client.get(f"/api/v1/teams/{team}/alerts?days=60")
+        assert alerts.status_code == 200
+        alert_id = alerts.json()["alerts"][0]["alert_id"]
+        body = {"status": "resolved", "author": "Fisio"}
+        assert client.post(f"/api/v1/alerts/{alert_id}/actions", json=body).status_code >= 500

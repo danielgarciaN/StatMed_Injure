@@ -6,6 +6,7 @@ contrato. Solo lee datos generados por el pipeline a partir de SoccerMon.
 """
 
 import json
+import logging
 import uuid
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -14,6 +15,8 @@ import pandas as pd
 
 from app.repositories.base import Row
 from app.repositories.postgres import MIN_REPORTS_FOR_DEFAULT_DATE
+
+logger = logging.getLogger(__name__)
 
 ACTION_COLUMNS = [
     "action_id",
@@ -160,7 +163,11 @@ class FilesRepository:
 
     def alert_actions(self, alert_ids: list[str]) -> dict[str, list[Row]]:
         if self._action_store is not None:
-            return self._action_store.alert_actions(alert_ids)
+            try:
+                return self._action_store.alert_actions(alert_ids)
+            except Exception:  # p. ej. Supabase pausado: el resto de la app sigue funcionando
+                logger.warning("Gestión de alertas no disponible (lectura)", exc_info=True)
+                return {}
         frame = self._actions()
         frame = frame[frame["alert_id"].isin(alert_ids)].sort_values("created_at")
         result: dict[str, list[Row]] = {}

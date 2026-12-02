@@ -36,7 +36,10 @@ def _rows(frame: pd.DataFrame) -> list[Row]:
 
 
 class FilesRepository:
-    def __init__(self, data_dir: Path, model_summary: Path | None = None):
+    def __init__(self, data_dir: Path, model_summary: Path | None = None, actions=None):
+        # ``actions``: repositorio (p. ej. Postgres) donde guardar la gestión de alertas. Sin
+        # él se usa un CSV local (válido en desarrollo, no en un despliegue sin disco).
+        self._action_store = actions
         gold, monitoring = data_dir / "gold", data_dir / "monitoring"
         self._players = pd.read_parquet(gold / "players.parquet")
         days = pd.read_parquet(gold / "player_days.parquet")
@@ -156,6 +159,8 @@ class FilesRepository:
         return pd.read_csv(self._actions_path, dtype=str, keep_default_na=False)
 
     def alert_actions(self, alert_ids: list[str]) -> dict[str, list[Row]]:
+        if self._action_store is not None:
+            return self._action_store.alert_actions(alert_ids)
         frame = self._actions()
         frame = frame[frame["alert_id"].isin(alert_ids)].sort_values("created_at")
         result: dict[str, list[Row]] = {}
@@ -166,6 +171,8 @@ class FilesRepository:
         return result
 
     def add_alert_action(self, row: Row) -> Row:
+        if self._action_store is not None:
+            return self._action_store.add_alert_action(row)
         stored = {
             **row,
             "action_id": str(uuid.uuid4()),

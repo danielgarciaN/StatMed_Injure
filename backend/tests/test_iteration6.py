@@ -125,3 +125,38 @@ def test_readiness_has_its_own_no_output_reason(client, team):
     assert body["model_type"] == "readiness"
     if not body["available"] and body["status"] == "approved":
         assert "GPS" in body["reason"]
+
+
+def test_alert_actions_can_live_outside_the_read_only_files(pipeline_output):
+    """En producción (sin disco) la gestión de alertas se guarda en otro repositorio."""
+
+    class Store:
+        def __init__(self):
+            self.rows = []
+
+        def alert_actions(self, alert_ids):
+            return {
+                aid: [r for r in self.rows if r["alert_id"] == aid]
+                for aid in alert_ids
+                if any(r["alert_id"] == aid for r in self.rows)
+            }
+
+        def add_alert_action(self, row):
+            from datetime import UTC, datetime
+
+            stored = {**row, "action_id": str(len(self.rows)), "created_at": datetime.now(UTC)}
+            self.rows.append(stored)
+            return stored
+
+    store = Store()
+    repository = FilesRepository(pipeline_output["dir"], actions=store)
+    settings = Settings(data_source="files", api_access_token=TOKEN, _env_file=None)
+    with TestClient(create_app(settings, repository)) as client:
+        client.headers["Authorization"] = f"Bearer {TOKEN}"
+        team = client.get("/api/v1/teams").json()[0]["team_id"]
+        alert = client.get(f"/api/v1/teams/{team}/alerts?days=60").json()["alerts"][0]
+        body = {"status": "in_follow_up", "author": "Fisio", "note": "Llamada"}
+        response = client.post(f"/api/v1/alerts/{alert['alert_id']}/actions", json=body)
+        assert response.status_code == 200 and response.json()["status"] == "in_follow_up"
+    assert len(store.rows) == 1
+    assert not (pipeline_output["dir"] / "reference" / "alert_actions.csv").exists()

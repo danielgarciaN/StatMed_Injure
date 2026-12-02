@@ -149,6 +149,8 @@ def test_alert_actions_can_live_outside_the_read_only_files(pipeline_output):
             return stored
 
     store = Store()
+    csv = pipeline_output["dir"] / "reference" / "alert_actions.csv"
+    before = csv.read_bytes() if csv.exists() else None
     repository = FilesRepository(pipeline_output["dir"], actions=store)
     settings = Settings(data_source="files", api_access_token=TOKEN, _env_file=None)
     with TestClient(create_app(settings, repository)) as client:
@@ -159,4 +161,4 @@ def test_alert_actions_can_live_outside_the_read_only_files(pipeline_output):
         response = client.post(f"/api/v1/alerts/{alert['alert_id']}/actions", json=body)
         assert response.status_code == 200 and response.json()["status"] == "in_follow_up"
     assert len(store.rows) == 1
-    assert not (pipeline_output["dir"] / "reference" / "alert_actions.csv").exists()
+    assert (csv.read_bytes() if csv.exists() else None) == before  # el disco no se toca

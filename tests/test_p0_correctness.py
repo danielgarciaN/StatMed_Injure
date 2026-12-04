@@ -102,6 +102,41 @@ def test_load_reference_ignores_unknown_and_injury_weeks():
     assert last["load_7d_vs_usual_ratio"] == pytest.approx(3.0, rel=0.01)
 
 
+def _gps_squad(missing: dict[str, list[int]], team_off: list[int], length: int = 10):
+    """4 jugadores con 1000 m/día de GPS; `missing` quita días a un jugador y `team_off`
+    son días sin GPS para nadie (el equipo no registró)."""
+    frames = []
+    for i in range(4):
+        player = f"TeamA-p{i}"
+        has = [d not in team_off and d not in missing.get(player, []) for d in range(length)]
+        frame = make_days({"daily_load": [100.0] * length}, player=player)
+        frame["has_gps"] = has
+        for column in ("total_distance_m", "hsr_distance_m", "sprint_distance_m"):
+            frame[column] = [1000.0 if h else np.nan for h in has]
+        frame["accelerations"] = [10.0 if h else np.nan for h in has]
+        frame["decelerations"] = [10.0 if h else np.nan for h in has]
+        frame["max_speed_kmh"] = [30.0 if h else np.nan for h in has]
+        frames.append(frame)
+    return build_features(pd.concat(frames, ignore_index=True)).set_index(["player_id", "date"])
+
+
+def test_unknown_gps_day_is_not_zero():
+    # p0 no tiene GPS los días 8 y 9 mientras el equipo sí registró → desconocidos.
+    out = _gps_squad({"TeamA-p0": [8, 9]}, team_off=[])
+    last = out.loc["TeamA-p0"].iloc[-1]
+    assert last["gps_known_days_7d"] == 5
+    assert math.isnan(last["distance_7d_sum"])  # antes: 5000 (dos ceros falsos)
+    assert out.loc["TeamA-p1"].iloc[-1]["distance_7d_sum"] == 7000
+
+
+def test_day_without_team_gps_is_a_known_zero():
+    out = _gps_squad({}, team_off=[5])
+    last = out.loc["TeamA-p0"].iloc[-1]
+    assert last["gps_known_days_7d"] == 7
+    assert last["distance_7d_sum"] == 6000
+    assert last["accdec_7d_sum"] == 6 * 20
+
+
 def test_weekly_mean_28d_and_ratio_are_different_metrics():
     load = [100.0] * 21 + [300.0] * 7
     last = build_features(make_days({"daily_load": load})).iloc[-1]

@@ -39,9 +39,11 @@
   jugadores) y un prerregistro nuevo.
 - Presentación final.
 - Conclusiones del TFM.
-- Supabase: aplicar las migraciones pendientes (`20261125100000`, `20261126100000`,
-  `20261204100000`) antes de `--load`. La app desplegada lee ficheros y solo usa Supabase para
-  la gestión de alertas.
+- Supabase (`statmed-injury`): solo están aplicadas `initial_soccermon_schema` y
+  `alert_actions_for_public_deployment` (comprobado el 4-dic-2026). La app desplegada lee
+  ficheros y usa Supabase únicamente para la gestión de alertas, así que no hace falta más.
+  Antes de un `--load` completo hay que aplicar en orden las migraciones restantes de
+  `supabase/migrations/`, incluida `20261204100000_feature_columns_parity`.
 
 ## BLOCKED / NEED MORE DATA
 

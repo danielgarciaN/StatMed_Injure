@@ -1,0 +1,77 @@
+{
+  "note": "Puerta v2 (sin cambios) del GPS frente al mismo modelo sin GPS, antes y después de la corrección GPS de 7 días (649997a).",
+  "targets": {
+    "high_soreness_next_day": {
+      "before": {
+        "status": "rejected",
+        "pr_auc_temporal": 0.4303976450022089,
+        "pr_auc_lopo": 0.41227280896559926,
+        "diff_ci_low_temporal": -0.014540645949167827,
+        "diff_ci_low_lopo": -0.020167160833235137,
+        "folds_better": 2
+      },
+      "after": {
+        "status": "experimental",
+        "pr_auc_temporal": 0.43861645172195385,
+        "pr_auc_lopo": 0.41785110811639553,
+        "diff_ci_low_temporal": -0.00989455256045991,
+        "diff_ci_low_lopo": -0.015756068242647445,
+        "folds_better": 3
+      }
+    },
+    "low_readiness_next_day": {
+      "before": {
+        "status": "approved",
+        "pr_auc_temporal": 0.478074813929784,
+        "pr_auc_lopo": 0.49574239638873974,
+        "diff_ci_low_temporal": 0.021328957487888097,
+        "diff_ci_low_lopo": 0.01063040518384603,
+        "folds_better": 3
+      },
+      "after": {
+        "status": "approved",
+        "pr_auc_temporal": 0.47355003101790877,
+        "pr_auc_lopo": 0.5025456802502545,
+        "diff_ci_low_temporal": 0.01981740123887764,
+        "diff_ci_low_lopo": 0.017001266743083762,
+        "folds_better": 3
+      }
+    },
+    "high_fatigue_next_day": {
+      "before": {
+        "status": "rejected",
+        "pr_auc_temporal": 0.3627466957653925,
+        "pr_auc_lopo": 0.36669612090040893,
+        "diff_ci_low_temporal": -0.011807944541789512,
+        "diff_ci_low_lopo": -0.011889157070779918,
+        "folds_better": 3
+      },
+      "after": {
+        "status": "experimental",
+        "pr_auc_temporal": 0.36113966425896354,
+        "pr_auc_lopo": 0.3681880520107515,
+        "diff_ci_low_temporal": -0.014210091079551894,
+        "diff_ci_low_lopo": -0.010402768394234648,
+        "folds_better": 3
+      }
+    },
+    "wellness_drop_next_day": {
+      "before": {
+        "status": "experimental",
+        "pr_auc_temporal": 0.25255017941341756,
+        "pr_auc_lopo": 0.26195020754991005,
+        "diff_ci_low_temporal": 0.001255372874628069,
+        "diff_ci_low_lopo": -0.01940171268165755,
+        "folds_better": 3
+      },
+      "after": {
+        "status": "experimental",
+        "pr_auc_temporal": 0.26069814987461304,
+        "pr_auc_lopo": 0.2662065340315612,
+        "diff_ci_low_temporal": 0.013428603187866867,
+        "diff_ci_low_lopo": -0.01619809173026253,
+        "folds_better": 2
+      }
+    }
+  }
+}

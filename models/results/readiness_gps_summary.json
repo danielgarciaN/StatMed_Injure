@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-11-24T13:44:13+00:00",
-  "version": "readiness-gps-low_readiness_next_day-xgboost-20261124",
+  "created_at": "2026-12-04T18:41:26+00:00",
+  "version": "readiness-gps-low_readiness_next_day-xgboost-20261204",
   "status": "approved",
   "dataset": {
     "rows": 5622,
@@ -124,14 +124,14 @@
         "walk_forward": {
           "n": 3141,
           "positives": 393,
-          "pr_auc": 0.4638984691080334,
-          "roc_auc": 0.8003813090065964,
-          "precision_at_5": 0.6751592356687898,
-          "recall_at_5": 0.2697201017811705,
-          "reviews_per_hit_at_5": 1.4811320754716981,
-          "precision_at_10": 0.5445859872611465,
-          "recall_at_10": 0.4351145038167939,
-          "reviews_per_hit_at_10": 1.8362573099415205
+          "pr_auc": 0.46187716673151885,
+          "roc_auc": 0.8006859487908856,
+          "precision_at_5": 0.6560509554140127,
+          "recall_at_5": 0.26208651399491095,
+          "reviews_per_hit_at_5": 1.5242718446601942,
+          "precision_at_10": 0.5668789808917197,
+          "recall_at_10": 0.4529262086513995,
+          "reviews_per_hit_at_10": 1.7640449438202248
         }
       },
       "bootstrap": {
@@ -148,12 +148,12 @@
         },
         "walk_forward": {
           "pr_auc_ci95": [
-            0.3747837474004915,
-            0.5421015050108811
+            0.37404483005836897,
+            0.5412288432294448
           ],
           "diff_vs_reference_ci95": [
-            0.23143270952659184,
-            0.40264732073147297
+            0.2310662982856862,
+            0.40249016747086996
           ],
           "share_boot_better_than_reference": 1.0
         }
@@ -164,77 +164,77 @@
           "rows": 57,
           "positives": 9,
           "baseline_persistencia": 0.1519,
-          "walk_forward": 0.6299
+          "walk_forward": 0.6134
         },
         {
           "month": "2021-02",
           "rows": 179,
           "positives": 22,
           "baseline_persistencia": 0.2009,
-          "walk_forward": 0.4022
+          "walk_forward": 0.3985
         },
         {
           "month": "2021-03",
           "rows": 302,
           "positives": 32,
           "baseline_persistencia": 0.1279,
-          "walk_forward": 0.3104
+          "walk_forward": 0.3449
         },
         {
           "month": "2021-04",
           "rows": 330,
           "positives": 30,
           "baseline_persistencia": 0.1856,
-          "walk_forward": 0.2927
+          "walk_forward": 0.29
         },
         {
           "month": "2021-05",
           "rows": 388,
           "positives": 43,
           "baseline_persistencia": 0.0826,
-          "walk_forward": 0.5449
+          "walk_forward": 0.5245
         },
         {
           "month": "2021-06",
           "rows": 351,
           "positives": 43,
           "baseline_persistencia": 0.0823,
-          "walk_forward": 0.5882
+          "walk_forward": 0.5803
         },
         {
           "month": "2021-07",
           "rows": 223,
           "positives": 39,
           "baseline_persistencia": 0.218,
-          "walk_forward": 0.8136
+          "walk_forward": 0.7879
         },
         {
           "month": "2021-08",
           "rows": 436,
           "positives": 57,
           "baseline_persistencia": 0.1729,
-          "walk_forward": 0.484
+          "walk_forward": 0.4913
         },
         {
           "month": "2021-09",
           "rows": 370,
           "positives": 49,
           "baseline_persistencia": 0.1823,
-          "walk_forward": 0.4421
+          "walk_forward": 0.4433
         },
         {
           "month": "2021-10",
           "rows": 371,
           "positives": 50,
           "baseline_persistencia": 0.1895,
-          "walk_forward": 0.5105
+          "walk_forward": 0.5229
         },
         {
           "month": "2021-11",
           "rows": 134,
           "positives": 19,
           "baseline_persistencia": 0.2687,
-          "walk_forward": 0.4945
+          "walk_forward": 0.4542
         }
       ],
       "months_better": 11

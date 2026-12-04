@@ -1,12 +1,15 @@
 """Inferencia: de los modelos registrados a la tabla ``model_outputs`` que lee la API.
 
-Dos tipos de modelo, separados (y separados de la monitorización estadística):
+Modelos de producto, separados de la monitorización estadística:
 
-    injury     riesgo de que empiece un episodio de molestias en 7 días
     recovery   estado previsto mañana (p. ej. dolor muscular por debajo de lo habitual)
+    readiness  disposición prevista mañana (días con GPS)
 
-Punteros del registro: ``models/metadata/current.json`` (lesión) y
-``models/metadata/current_recovery.json`` (recuperación). Cada versión tiene un estado
+El modelo de lesión se retiró de la aplicación en la iteración final (no superó la puerta
+v2); su registro (``models/metadata/current.json``) se conserva solo como investigación.
+
+Punteros del registro: ``models/metadata/current_recovery.json`` y
+``current_readiness.json``. Cada versión tiene un estado
 de la puerta de calidad v2: approved / experimental / rejected.
 
 Regla de producto: SOLO los modelos **approved** escriben salidas. Experimental y
@@ -33,7 +36,6 @@ from src.utils.config import ROOT
 
 METADATA_DIR = ROOT / "models" / "metadata"
 POINTERS = {
-    "injury": "current.json",
     "recovery": "current_recovery.json",
     "readiness": "current_readiness.json",
 }
@@ -57,7 +59,9 @@ OUTPUT_COLUMNS = [
 ]
 
 
-def current_metadata(metadata_dir: Path = METADATA_DIR, model_type: str = "injury") -> dict | None:
+def current_metadata(
+    metadata_dir: Path = METADATA_DIR, model_type: str = "recovery"
+) -> dict | None:
     pointer = metadata_dir / POINTERS[model_type]
     if not pointer.exists():
         return None
@@ -72,7 +76,7 @@ def _status_of(metadata: dict) -> str:
     return "approved" if metadata.get("approved") else "rejected"
 
 
-def model_status(metadata_dir: Path = METADATA_DIR, model_type: str = "injury") -> dict:
+def model_status(metadata_dir: Path = METADATA_DIR, model_type: str = "recovery") -> dict:
     """Estado del modelo para el producto (lo publica el pipeline y lo lee la API)."""
     metadata = current_metadata(metadata_dir, model_type)
     if metadata is None:
@@ -210,11 +214,6 @@ def build_model_outputs(
     data = player_days.merge(
         features.drop(columns=["team_id"]), on=["player_id", "date"], validate="one_to_one"
     )
-    if statuses.get("injury", {}).get("available"):
-        metadata = current_metadata(metadata_dir, "injury")
-        # Fuera de episodios: dentro de uno no tiene sentido predecir su inicio.
-        injury_rows = data[~data["in_injury_episode"].astype(bool)].reset_index(drop=True)
-        parts.append(_score(injury_rows, metadata, "injury"))
     if statuses.get("recovery", {}).get("available"):
         from src.models.recovery_targets import add_recovery_targets
 

@@ -17,7 +17,6 @@ export type SeriesPoint = Schemas["SeriesPoint"];
 export type Timeline = Schemas["Timeline"];
 export type TimelineEvent = Schemas["TimelineEvent"];
 export type InjuryHistory = Schemas["InjuryHistory"];
-export type ModelInsights = Schemas["ModelInsights"];
 export type Meta = Schemas["Meta"];
 export type TeamMetric = Schemas["TeamMetric"];
 export type TeamTrendPoint = Schemas["TeamTrendPoint"];

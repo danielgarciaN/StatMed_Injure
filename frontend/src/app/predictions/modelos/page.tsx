@@ -6,8 +6,7 @@
  */
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { EmptyState, ErrorState, PageTitle, Section } from "@/components/ui";
-import { ModelInsightsSection } from "@/features/model-insights";
+import { ErrorState, PageTitle, Section } from "@/components/ui";
 import { api, safely } from "@/lib/api";
 import type { ModelCard } from "@/types";
 
@@ -28,7 +27,6 @@ const LETTER: Record<ModelCard["key"], string> = {
   monitoring: "A",
   recovery: "B",
   readiness: "C",
-  injury: "D",
 };
 
 function Card({ card }: { card: ModelCard }) {
@@ -110,10 +108,7 @@ function Card({ card }: { card: ModelCard }) {
 }
 
 export default async function PredictionsPage() {
-  const [overview, insights] = await Promise.all([
-    safely(api.predictions()),
-    safely(api.modelInsights()),
-  ]);
+  const overview = await safely(api.predictions());
   if (!overview.data) return <ErrorState message={overview.error} />;
   const { data } = overview;
   return (
@@ -165,16 +160,6 @@ export default async function PredictionsPage() {
           <p>{data.gps_note}</p>
         </Section>
       )}
-
-      <Section title="Experimento del modelo de lesión (avanzado)">
-        {insights.data ? (
-          <ModelInsightsSection insights={insights.data} />
-        ) : (
-          <EmptyState title="Sin resultados del experimento">
-            {insights.error}
-          </EmptyState>
-        )}
-      </Section>
     </>
   );
 }

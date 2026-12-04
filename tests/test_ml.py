@@ -11,7 +11,14 @@ from src.evaluation.validation import rolling_origin_splits
 from src.features.monitoring_features import build_features
 from src.ingestion.gps import aggregate_frame
 from src.models.candidates import fit_model
-from src.models.inference import OUTPUT_COLUMNS, build_model_outputs, model_status
+from src.models.inference import (
+    OUTPUT_COLUMNS,
+    POINTERS,
+    _score,
+    build_model_outputs,
+    current_metadata,
+    model_status,
+)
 from tests.conftest import make_days
 
 # --------------------------------------------------------------------- GPS
@@ -111,7 +118,9 @@ def _fake_registry(tmp_path, approved: bool):
         ],
     }
     (tmp_path / "test-v1.json").write_text(json.dumps(meta))
-    (tmp_path / "current.json").write_text(json.dumps({"version": "test-v1", "approved": approved}))
+    pointer = {"version": "test-v1", "approved": approved}
+    (tmp_path / "current_recovery.json").write_text(json.dumps(pointer))
+    (tmp_path / "current.json").write_text(json.dumps(pointer))  # registro de lesión (retirado)
     days = pd.DataFrame(
         {
             "player_id": ["p1", "p1", "p2"],
@@ -128,21 +137,35 @@ def _fake_registry(tmp_path, approved: bool):
 
 def test_no_outputs_without_approved_model(tmp_path):
     days, feats = _fake_registry(tmp_path, approved=False)
-    status = model_status(tmp_path)
+    status = model_status(tmp_path, "recovery")
     assert status["available"] is False and status["reason"] == "gate_rejected"
-    out = build_model_outputs(days, feats, {"injury": status}, tmp_path)
+    out = build_model_outputs(days, feats, {"recovery": status}, tmp_path)
     assert out.empty and list(out.columns) == OUTPUT_COLUMNS
+
+
+def test_withdrawn_injury_model_never_writes_outputs(tmp_path):
+    """Iteración final: el modelo de lesión se retiró de la app. Aunque su registro dijera
+    "approved", la inferencia no lo puntúa."""
+    days, feats = _fake_registry(tmp_path, approved=True)
+    assert "injury" not in POINTERS
+    out = build_model_outputs(days, feats, {"injury": {"available": True}}, tmp_path)
+    assert out.empty
 
 
 def test_inference_writes_real_scores_levels_and_factors(tmp_path):
     days, feats = _fake_registry(tmp_path, approved=True)
-    status = model_status(tmp_path)
+    status = model_status(tmp_path, "recovery")
     assert status["available"] is True
-    out = build_model_outputs(days, feats, {"injury": status}, tmp_path)
-    assert len(out) == 2  # el día dentro de un episodio no se puntúa
+    rows = days.merge(feats.drop(columns="team_id"), on=["player_id", "date"])
+    out = _score(
+        rows[~rows["in_injury_episode"]].reset_index(drop=True),
+        current_metadata(tmp_path, "recovery"),
+        "recovery",
+    )
+    assert len(out) == 2
     assert set(out["level"]) <= {"low", "moderate", "elevated", "insufficient_data"}
     assert set(out["data_coverage"]) <= {"high", "medium", "low"}
-    assert (out["model_type"] == "injury").all()
+    assert (out["model_type"] == "recovery").all()
     assert out["percentile"].between(0, 100).all()
     high = out.set_index("player_id").loc["p1"]
     factors = json.loads(high["factors"])

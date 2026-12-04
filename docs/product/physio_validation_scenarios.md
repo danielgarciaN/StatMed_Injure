@@ -80,7 +80,7 @@ mejorar ningún resultado**.
 - **Detectado:** Prioridad, Carga + Bienestar. 4.357 UA frente a 3.092, **1,41 ×**. Alertas
   de bienestar el 30-oct, 1-nov y 6-nov; Prioridad el 8-nov, **3 días antes** de la molestia.
 - **Recuperación:** **Atención, P100**. **Disposición:** Seguimiento, P89.
-- **Modelo de lesión:** sin predicción ni ranking, como debe ser.
+- **Modelo de lesión:** no aparece (retirado de la aplicación en la iteración final).
 - Avanzando la fecha al 11-nov aparece la molestia y "¿Qué veía el sistema?".
 
 ## Qué observar del fisioterapeuta (sin explicarle nada al principio)

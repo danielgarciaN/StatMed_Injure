@@ -77,15 +77,8 @@ POSITION_LABELS = {
 }
 FOOT_LABELS = {"right": "Derecha", "left": "Izquierda", "both": "Ambas"}
 
-PREDICTION_LEVEL_LABELS = {"low": "Bajo", "moderate": "Moderado", "elevated": "Elevado"}
 # Etiquetas de nivel por tipo de modelo (sin lenguaje diagnóstico).
 LEVEL_LABELS = {
-    "injury": {
-        "low": "Bajo",
-        "moderate": "Moderado",
-        "elevated": "Elevado",
-        "insufficient_data": "Datos insuficientes",
-    },
     "recovery": {
         "low": "Normal",
         "moderate": "Seguimiento",
@@ -100,26 +93,14 @@ LEVEL_LABELS = {
     },
 }
 MODEL_TITLES = {
-    "injury": "Modelo de lesión",
     "recovery": "Recuperación prevista",
     "readiness": "Disposición prevista",
 }
 MODEL_QUESTIONS = {
     "recovery": "¿Cómo puede responder el jugador mañana?",
     "readiness": "¿Cómo de preparado puede sentirse para entrenar mañana?",
-    "injury": "¿Hay patrones recientes parecidos a los que precedieron lesiones?",
 }
-# Estado del modelo de lesión (congelado hasta tener más datos). Texto único en toda la app.
-INJURY_MODEL_STATEMENT = (
-    "Los experimentos actuales encuentran cierta señal, pero todavía no existe evidencia "
-    "suficiente para utilizar el modelo de lesión como herramienta operativa. Se reevaluará "
-    "al incorporar más episodios y mayor cobertura de datos."
-)
 MODEL_WHAT_IT_DOES = {
-    "injury": (
-        "Analiza el histórico reciente del jugador y estima si su patrón actual se parece a "
-        "los que precedieron molestias en los datos de entrenamiento."
-    ),
     "recovery": (
         "El modelo analiza cómo ha respondido el jugador anteriormente a cargas y estados "
         "similares e intenta anticipar si mañana puede presentar mayor dolor muscular de lo "
@@ -138,7 +119,6 @@ MODEL_STATUS_LABELS = {
 }
 COVERAGE_LABELS = {"high": "Alta", "medium": "Media", "low": "Baja"}
 HISTORY_EVENT_LABELS = {
-    "injury": "Inicio de molestia",
     # Se marca en el día de la predicción (t): el resultado real es el del día siguiente.
     "recovery": "Al día siguiente: más dolor muscular de lo habitual",
     "readiness": "Al día siguiente: menor disposición de lo habitual",
@@ -203,31 +183,16 @@ HISTORY_COMPARISON = {
     False: "En ese histórico NO ordena mejor que repetir el estado de hoy: PR-AUC {pr_auc} "
     "frente a {baseline} de la persistencia.",
 }
-BACKTEST_MODEL_NOTE = {
-    "approved": "Percentil del modelo de lesión aprobado en cada día.",
-    "experimental": (
-        "El modelo de lesión es experimental: no se muestran sus puntuaciones. "
-        "Se ven los datos, señales y alertas del seguimiento diario."
-    ),
-    "rejected": "No hay un modelo de lesión aprobado: se ven los datos, señales y alertas.",
-    "none": "No hay un modelo de lesión aprobado: se ven los datos, señales y alertas.",
-}
-PREDICTION_WHAT_IT_DOES = (
-    "Analiza el histórico reciente del jugador y estima si su patrón actual se parece a los "
-    "que precedieron molestias en los datos de entrenamiento."
-)
 PREDICTION_DISCLAIMER = "Estimación basada en patrones históricos. No constituye un diagnóstico."
 PREDICTION_REASONS = {
     "no_experiment": "Todavía no hay un experimento de modelo cargado.",
-    "quality_gate_not_passed": (
-        "El modelo no ha superado a la regla simple de referencia en la validación, así "
-        "que no se muestran predicciones operativas. El experimento completo está abajo."
-    ),
     "gate_experimental": (
         "Mejora a la referencia en la validación, pero sin evidencia estadística suficiente "
         "(puerta de calidad v2). Se documenta como experimental y no se muestran puntuaciones."
     ),
-    "gate_rejected": INJURY_MODEL_STATEMENT,
+    "gate_rejected": (
+        "El modelo no ha superado la puerta de calidad: no se muestran puntuaciones."
+    ),
     "artifact_missing": "El modelo aprobado no está disponible en este entorno.",
     "no_output_recovery": (
         "Sin predicción hoy: el jugador no respondió el cuestionario de hoy y el modelo "

@@ -3,8 +3,8 @@
     python scripts/build_deploy_snapshot.py
 
 Nada de datos crudos (zips, GPS 10 Hz, Bronze, Silver). Son las salidas del pipeline tal cual:
-Gold, monitorización (features, señales, alertas), salidas de los modelos aprobados, el
-resumen de la ejecución (reglas y catálogo) y el resumen del experimento de lesión.
+Gold, monitorización (features, señales, alertas), salidas de los modelos aprobados y el
+resumen de la ejecución (reglas y catálogo).
 """
 
 import json
@@ -35,7 +35,6 @@ def main() -> None:
         target = OUT / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(DATA / name, target)
-    shutil.copy2(ROOT / "models" / "results" / "injury_summary.json", OUT / "injury_summary.json")
     run = json.loads((OUT / "pipeline_run.json").read_text(encoding="utf-8"))
     assert "C:" not in json.dumps(run), "pipeline_run.json contiene rutas locales"
     size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())

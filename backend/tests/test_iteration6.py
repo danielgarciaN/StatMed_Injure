@@ -1,4 +1,4 @@
-"""Iteración 6: Predicciones funcional, disposición prevista, lesión congelada, real ≠ demo."""
+"""Iteración 6 (+ final): Predicciones funcional, disposición prevista, sin lesión, real ≠ demo."""
 
 import os
 
@@ -10,7 +10,6 @@ import pytest  # noqa: E402
 from app.core.config import Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.repositories.files import FilesRepository  # noqa: E402
-from app.services import vocabulary  # noqa: E402
 from app.services.monitoring import ranking_key  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -72,29 +71,19 @@ def test_recovery_ranking_contract(client, team):
             assert len(row["factors"]) <= 3
 
 
-def test_injury_model_never_ranks_players(client, team):
-    ranking = client.get(f"/api/v1/teams/{team['team_id']}/predictions?model=injury").json()
-    assert ranking["available"] is False
-    assert ranking["rows"] == []
-    assert ranking["reason"] == vocabulary.INJURY_MODEL_STATEMENT
-    assert "no validado" in ranking["status_label"]
-
-
-def test_injury_prediction_is_never_shown_for_any_player(client, team):
-    squad = client.get(f"/api/v1/teams/{team['team_id']}/squad").json()["players"]
-    for player in squad[:5]:
-        prediction = client.get(f"/api/v1/players/{player['player_id']}/prediction?type=injury")
-        body = prediction.json()
-        assert body["available"] is False and body["level"] is None and body["factors"] == []
-
-
-def test_predictions_page_has_four_concepts_and_frozen_injury(client):
+def test_predictions_page_has_three_concepts_without_injury(client):
+    """Decisión B de la iteración final: el modelo de lesión no aparece en la aplicación."""
     overview = client.get("/api/v1/predictions").json()
-    keys = [card["key"] for card in overview["cards"]]
-    assert keys == ["monitoring", "recovery", "readiness", "injury"]
-    injury = overview["cards"][-1]
-    assert injury["reason"] == vocabulary.INJURY_MODEL_STATEMENT
-    assert not injury["available_for_use"]
+    assert [card["key"] for card in overview["cards"]] == ["monitoring", "recovery", "readiness"]
+    blob = str(overview).lower()
+    assert "modelo de lesión" not in blob and "lesión próxima" not in blob
+
+
+def test_injury_model_cannot_be_requested(client, team):
+    squad = client.get(f"/api/v1/teams/{team['team_id']}/squad").json()["players"]
+    pid = squad[0]["player_id"]
+    assert client.get(f"/api/v1/players/{pid}/prediction?type=injury").status_code == 422
+    assert client.get(f"/api/v1/players/{pid}/prediction-history?type=injury").status_code == 422
 
 
 def test_history_markers_are_aligned_with_observed_outcomes(client, team):

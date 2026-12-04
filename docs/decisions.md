@@ -83,3 +83,8 @@ Las D1–D10 vienen del encargo del proyecto; las siguientes (A…) se toman dur
 
 **A29 · Los perfiles de validación pasan al conjunto normal (sustituye a A28).** A petición del autor, para la prueba a ciegas con el fisioterapeuta: cuatro perfiles sintéticos (A41, A42, B39, B40) con código e id corrientes, sin modo aparte. Se mantienen identificados (`is_synthetic`, lista cerrada), fuera de todo entrenamiento y métrica, sin alterar ninguna fila real (comprobado), y el pie de la app indica que existen sin decir cuáles. Se quitan con `--no-validation-players`.
 
+**A30 · Modelo de lesión retirado de la aplicación (iteración final, decisión B).** Se aplicó el prerregistro `974cbf5` sin cambiar criterios:
+- 6 candidatos de clasificación; el elegido con los cortes 1–2 (LR-abs-locf) es REJECTED y ningún candidato cumple C1;
+- Cox, riesgo discreto y DeepHit no superan a la regla "molestia reciente" en el tiempo.
+
+Se elimina de la aplicación (inferencia, API, perfil, Predicciones, modelos, dashboard y backtesting); la investigación se conserva en el repositorio. Antes se corrigieron las sumas GPS de 7 días (día sin registro ≠ 0); Disposición + GPS se reevaluó y sigue APPROVED. Sustituye a A27.

@@ -75,37 +75,6 @@ def _recovery(summary: dict | None, history: dict | None) -> dict | None:
     return block
 
 
-def _injury(summary: dict | None, survival: dict | None) -> dict | None:
-    if not summary or "principal" not in summary:
-        return None
-    best = summary["best_model"]
-    temporal = summary["principal"]["rolling_origin"]
-    lopo = summary["principal"]["leave_one_player_out"]
-    base = temporal["best_baseline"]
-    block = {
-        "model": best,
-        "status": summary["gates"][best]["status"],
-        "criteria": summary["gates"][best]["criteria"],
-        "dataset": summary["dataset"],
-        "horizon_days": summary.get("horizon_days"),
-        "pr_auc_temporal": _round(temporal["metrics"][best]["pr_auc"]),
-        "pr_auc_lopo": _round(lopo["metrics"][best]["pr_auc"]),
-        "baseline": base,
-        "baseline_pr_auc_temporal": _round(temporal["metrics"][base]["pr_auc"]),
-        "baseline_pr_auc_lopo": _round(lopo["metrics"][lopo["best_baseline"]]["pr_auc"]),
-        "deephit": None,
-    }
-    if survival and survival.get("chronological"):
-        selected = survival["chronological"].get(survival.get("selected_config"), {})
-        c_index = selected.get("c_index_mean", {})
-        block["deephit"] = {
-            "c_index": _round(c_index.get("deephit")),
-            "baseline_c_index": _round(c_index.get("baseline_lesion_reciente")),
-            "brier_7d": _round(selected.get("brier_7d_mean", {}).get("deephit")),
-        }
-    return block
-
-
 def _gps(history: dict | None) -> dict | None:
     if not history or "gps_recovery" not in history:
         return None
@@ -183,9 +152,6 @@ def model_overview(results: Path = RESULTS) -> dict:
     history = _load("gps_history_summary.json", results)
     return {
         "recovery": _recovery(_load("recovery_summary.json", results), history),
-        "injury": _injury(
-            _load("injury_summary.json", results), _load("survival_summary.json", results)
-        ),
         "gps": _gps(history),
         "readiness": _readiness(_load("readiness_gps_summary.json", results), history),
     }

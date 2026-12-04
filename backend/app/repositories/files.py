@@ -39,7 +39,7 @@ def _rows(frame: pd.DataFrame) -> list[Row]:
 
 
 class FilesRepository:
-    def __init__(self, data_dir: Path, model_summary: Path | None = None, actions=None):
+    def __init__(self, data_dir: Path, actions=None):
         # ``actions``: repositorio (p. ej. Postgres) donde guardar la gestión de alertas. Sin
         # él se usa un CSV local (válido en desarrollo, no en un despliegue sin disco).
         self._action_store = actions
@@ -68,11 +68,6 @@ class FilesRepository:
         # Actuaciones del staff en local (en producción: tabla alert_actions de Supabase).
         self._actions_path = data_dir / "reference" / "alert_actions.csv"
         self._run = json.loads((data_dir / "pipeline_run.json").read_text(encoding="utf-8"))
-        self._model = (
-            json.loads(model_summary.read_text(encoding="utf-8"))
-            if model_summary and model_summary.exists()
-            else None
-        )
 
     @staticmethod
     def _filter(
@@ -202,7 +197,9 @@ class FilesRepository:
             return pd.DataFrame()
         return self._outputs[self._outputs["model_type"] == model_type]
 
-    def team_model_outputs(self, team_id: str, day: date, model_type: str = "injury") -> list[Row]:
+    def team_model_outputs(
+        self, team_id: str, day: date, model_type: str = "recovery"
+    ) -> list[Row]:
         outputs = self._outputs_of(model_type)
         if outputs.empty:
             return []
@@ -210,7 +207,7 @@ class FilesRepository:
         frame = outputs[(outputs["date"] == pd.Timestamp(day)) & outputs["player_id"].isin(team)]
         return _rows(frame)
 
-    def model_outputs(self, player_id, date_from, date_to, model_type="injury") -> list[Row]:
+    def model_outputs(self, player_id, date_from, date_to, model_type="recovery") -> list[Row]:
         outputs = self._outputs_of(model_type)
         if outputs.empty:
             return []
@@ -219,9 +216,6 @@ class FilesRepository:
 
     def pipeline_run(self) -> Row | None:
         return self._run
-
-    def model_run(self) -> Row | None:
-        return self._model
 
     def data_dictionary(self) -> list[Row]:
         frame = self._dictionary.rename(columns={"column": "column_name"})

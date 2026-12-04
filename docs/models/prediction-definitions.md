@@ -1,13 +1,16 @@
 # Predicciones: definiciones para el producto
 
-## Cuatro conceptos separados
+## Tres conceptos separados
 
 | | Pregunta | Qué es | Estado |
 |---|---|---|---|
 | A · Seguimiento estadístico | ¿Qué está ocurriendo ahora? | Compara al jugador consigo mismo. **No es ML** | Siempre activo |
 | B · Recuperación prevista | ¿Cómo podría responder mañana? | ML: más dolor muscular de lo habitual mañana | Aprobado (puerta v2) |
 | C · Disposición prevista | ¿Cómo de preparado puede sentirse mañana? | ML con GPS: menor disposición de lo habitual mañana (solo días con GPS) | Aprobado (adenda GPS 2021) |
-| D · Modelo de lesión | ¿Hay patrones recientes parecidos a los que precedieron lesiones? | ML experimental. **No diagnostica** | Experimental · no validado para uso operativo: sin salidas ni ranking |
+
+El **modelo de lesión** se investigó hasta la iteración final y se **retiró de la
+aplicación** (decisión B, [injury_final_results.md](injury_final_results.md)): no hay
+tarjeta, ranking, salida por jugador ni endpoint.
 
 La página **Predicciones** (`/predictions`) explica cada modelo en lenguaje sencillo: qué
 predice, el horizonte, qué datos usa, qué devuelve, el resultado de la validación, sus
@@ -62,8 +65,7 @@ C-index) quedan detrás de "Ver metodología". Las cifras llegan del catálogo d
     percentil descendente.
 - **Filtros:** equipo, modelo, resultado y cobertura. La fecha se elige con el selector
   global.
-- **Modelo de lesión:** estado y texto fijo, más el enlace "Ver investigación". **Sin
-  ranking**; la API devuelve `rows: []` aunque se pida.
+- **Modelo de lesión:** retirado. `model=injury` devuelve 422.
 - **Percentil:** "Percentil 94 · Esta estimación está entre el 6 % de valores más elevados
   que produjo el modelo durante su validación". Debajo: "No significa un 94 % de
   probabilidad".

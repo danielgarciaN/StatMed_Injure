@@ -55,8 +55,6 @@ class Repository(Protocol):
         """Resumen de la última ejecución del pipeline (incluye reglas y vocabulario)."""
         ...
 
-    def model_run(self) -> Row | None: ...
-
     def alert_reviews(self, alert_ids: list[str]) -> dict[str, Row]:
         """Estado de revisión guardado por el staff (sin fila = pendiente)."""
         ...
@@ -73,12 +71,14 @@ class Repository(Protocol):
         """Perfil de seguimiento configurado por el staff (None = perfil por defecto)."""
         ...
 
-    def team_model_outputs(self, team_id: str, day: date, model_type: str = "injury") -> list[Row]:
+    def team_model_outputs(
+        self, team_id: str, day: date, model_type: str = "recovery"
+    ) -> list[Row]:
         """Salidas del modelo de los jugadores del equipo en ``day`` (vacío si no hay)."""
         ...
 
     def model_outputs(
-        self, player_id: str, date_from: date, date_to: date, model_type: str = "injury"
+        self, player_id: str, date_from: date, date_to: date, model_type: str = "recovery"
     ) -> list[Row]:
         """Salidas de un tipo de modelo para un jugador en un periodo (orden por fecha)."""
         ...

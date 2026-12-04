@@ -181,7 +181,9 @@ class PostgresRepository:
         )
         return rows[0] if rows else None
 
-    def team_model_outputs(self, team_id: str, day: date, model_type: str = "injury") -> list[Row]:
+    def team_model_outputs(
+        self, team_id: str, day: date, model_type: str = "recovery"
+    ) -> list[Row]:
         return self._optional_query(
             """
             select o.* from public.model_outputs o
@@ -191,7 +193,7 @@ class PostgresRepository:
             {"team_id": team_id, "day": day, "type": model_type},
         )
 
-    def model_outputs(self, player_id, date_from, date_to, model_type="injury") -> list[Row]:
+    def model_outputs(self, player_id, date_from, date_to, model_type="recovery") -> list[Row]:
         return self._optional_query(
             """
             select * from public.model_outputs
@@ -209,10 +211,6 @@ class PostgresRepository:
 
     def pipeline_run(self) -> Row | None:
         rows = self._query("select summary from public.pipeline_runs order by run_id desc limit 1")
-        return rows[0]["summary"] if rows else None
-
-    def model_run(self) -> Row | None:
-        rows = self._query("select summary from public.model_runs order by run_id desc limit 1")
         return rows[0]["summary"] if rows else None
 
     def data_dictionary(self) -> list[Row]:

@@ -93,8 +93,8 @@ Un test impide que en los textos aparezcan "z-score", "desviación estándar", "
 - **Lo que SoccerMon no tiene** (GPS, CMJ, fuerza, asimetrías, disponibilidad oficial, RTP)
   aparece como **"No disponible en este dataset"**. Los componentes están preparados para cuando
   haya datos, pero no se rellenan con valores inventados.
-- **Sin probabilidades de lesión.** *Model insights* explica que ningún modelo superó a la
-  regla simple y por eso no se muestran puntuaciones (entrega 03).
+- **Sin probabilidades de lesión.** Ningún modelo de lesión superó a la regla simple. Tras la
+  iteración final se retiró de la aplicación: no hay tarjeta, ranking ni sección (entrega 03).
 - **Modo demostración** (`NEXT_PUBLIC_USE_MOCKS=true`) aislado en `frontend/src/mocks/`, con
   el banner visible "Datos de demostración".
 

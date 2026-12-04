@@ -6,7 +6,6 @@ de ``models/results``. Aquí solo se redactan; no se evalúa ni se redondea a fa
 
 from app import schemas
 from app.services.language import number
-from app.services.vocabulary import INJURY_MODEL_STATEMENT
 
 INTRO = (
     "Los modelos analizan patrones históricos de cada jugador para estimar posibles "
@@ -200,59 +199,6 @@ def readiness_card(block: dict | None, status: dict) -> schemas.ModelCard:
     )
 
 
-def injury_card(block: dict | None, status: dict) -> schemas.ModelCard:
-    state = status.get("status", "none") if block else "none"
-    methodology: list[schemas.MethodologyItem] = []
-    if block:
-        methodology = [
-            schemas.MethodologyItem(
-                label="PR-AUC temporal / por jugador",
-                value=(
-                    f"{_num(block['pr_auc_temporal'])} / {_num(block['pr_auc_lopo'])} frente a "
-                    f"{_num(block['baseline_pr_auc_temporal'])} / "
-                    f"{_num(block['baseline_pr_auc_lopo'])} de la regla «molestia reciente»"
-                ),
-            ),
-            schemas.MethodologyItem(
-                label="Eventos disponibles",
-                value=(
-                    f"{block['dataset']['onsets_observed']} inicios de molestia observados en "
-                    f"{block['dataset']['players_with_positives']} jugadores"
-                ),
-            ),
-        ]
-        if block.get("deephit"):
-            methodology.append(
-                schemas.MethodologyItem(
-                    label="Supervivencia (DeepHit) · C-index",
-                    value=(
-                        f"{_num(block['deephit']['c_index'])} frente a "
-                        f"{_num(block['deephit']['baseline_c_index'])} de la regla simple"
-                    ),
-                )
-            )
-    return schemas.ModelCard(
-        key="injury",
-        title="Modelo de lesión · próximos días",
-        question="¿El patrón reciente se parece a patrones que precedieron lesiones?",
-        kind="machine_learning",
-        status=state,
-        status_label=STATUS_LABELS.get(state, state),
-        available_for_use=bool(status.get("available")),
-        predicts="Si empezará un episodio de molestias en los próximos 7 días. No diagnostica.",
-        horizon="7 días",
-        data_used="Bienestar, carga, comparaciones personales e historial de molestias.",
-        output="Ninguna salida en la aplicación mientras no supere la puerta de calidad.",
-        validation_plain=None,
-        reason=INJURY_MODEL_STATEMENT if state != "approved" else None,
-        limitations=[
-            "Muy pocos eventos (molestias autorreportadas, no diagnósticos).",
-            "Se mantiene visible como experimento; no se usa para decidir.",
-        ],
-        methodology=methodology,
-    )
-
-
 def gps_note(block: dict | None) -> str | None:
     if not block or not block.get("targets"):
         return None
@@ -298,7 +244,6 @@ def build(overview: dict, statuses: dict) -> schemas.PredictionsOverview:
             monitoring_card(),
             recovery_card(overview.get("recovery"), statuses.get("recovery", {})),
             readiness_card(overview.get("readiness"), statuses.get("readiness", {})),
-            injury_card(overview.get("injury"), statuses.get("injury", {})),
         ],
         gps_note=gps_note(overview.get("gps")),
     )

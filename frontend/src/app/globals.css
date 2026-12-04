@@ -1921,14 +1921,6 @@ figcaption {
 .percentile-note {
   font-weight: 500;
 }
-.injury-status {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-}
-.injury-status p {
-  margin: 0;
-}
 .history-lead {
   margin: 0 0 8px;
   font-size: 14px;

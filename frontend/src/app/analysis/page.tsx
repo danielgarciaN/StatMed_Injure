@@ -81,7 +81,6 @@ const ANCHORS = [
   ["lesiones", "Molestias"],
   ["recuperacion", "Recuperación"],
   ["disposicion", "Disposición"],
-  ["modelo", "Lesión (ML)"],
 ];
 
 /** Histórico: dos frases a la vista; la metodología, detrás de "Ver metodología". */
@@ -160,7 +159,6 @@ export default async function AnalysisPage({
     series,
     timeline,
     injuries,
-    prediction,
     recovery,
     recoveryHistory,
     readiness,
@@ -170,7 +168,6 @@ export default async function AnalysisPage({
     safely(api.series(id, day, period)),
     safely(api.timeline(id, day, TIMELINE_DAYS)),
     safely(api.injuries(id, day)),
-    safely(api.prediction(id, day, "injury")),
     safely(api.prediction(id, day, "recovery")),
     safely(api.predictionHistory(id, day, "recovery", 90)),
     safely(api.prediction(id, day, "readiness")),
@@ -296,7 +293,7 @@ export default async function AnalysisPage({
       {/* ---------- Tres capas, lado a lado (nunca se mezclan) ---------- */}
       <section
         className="dual-status three"
-        aria-label="Seguimiento, recuperación prevista y modelo de lesión"
+        aria-label="Seguimiento, recuperación prevista y disposición prevista"
       >
         <article className="dual-card">
           <span className="source-chip">
@@ -328,15 +325,17 @@ export default async function AnalysisPage({
           </a>
         </article>
         <article className="dual-card model">
-          <span className="source-chip model">3 · Modelo de lesión · ML</span>
-          <h3>¿Patrón asociado a lesión próxima?</h3>
-          {prediction.data ? (
-            <PredictionSummary prediction={prediction.data} />
+          <span className="source-chip model">
+            3 · Disposición prevista · ML
+          </span>
+          <h3>¿Cómo de preparado puede sentirse mañana?</h3>
+          {readiness.data ? (
+            <PredictionSummary prediction={readiness.data} />
           ) : (
-            <ErrorState message={prediction.error} />
+            <ErrorState message={readiness.error} />
           )}
-          <a className="text-link" href="#modelo">
-            Ver modelo de lesión
+          <a className="text-link" href="#disposicion">
+            Ver disposición
           </a>
         </article>
       </section>
@@ -695,27 +694,6 @@ export default async function AnalysisPage({
           <HistoryBlock history={readinessHistory.data} />
         </Section>
       )}
-
-      {/* ---------- Modelo de lesión (ML, separado) ---------- */}
-      <h2 className="area-title" id="modelo">
-        Modelo de lesión{" "}
-        <span className="source-chip model">Machine Learning</span>
-        {prediction.data && <ModelStatusBadge prediction={prediction.data} />}
-      </h2>
-      <Section title="Riesgo de inicio de molestias · 7 días">
-        {prediction.data ? (
-          <PredictionPanel prediction={prediction.data} />
-        ) : (
-          <ErrorState message={prediction.error} />
-        )}
-      </Section>
-      <p className="stat-note">
-        El experimento completo del modelo de lesión está en{" "}
-        <Link className="text-link" href="/predictions">
-          Predicciones
-        </Link>
-        .
-      </p>
     </>
   );
 }

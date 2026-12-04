@@ -114,7 +114,6 @@ def run(
         **product_catalog(),
         "team_references": team_reference_bands(features),
         "organization": ORGANIZATION,
-        "model_status": statuses["injury"],
         "model_statuses": statuses,
         # Cifras ya calculadas de los experimentos, para la página "Predicciones".
         "model_overview": model_overview(),

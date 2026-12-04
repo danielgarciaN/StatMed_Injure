@@ -553,7 +553,7 @@
           "modelo"
         ],
         "summary": "Prediction",
-        "description": "Salida de un modelo de ML (lesión o recuperación), separada de la monitorización.",
+        "description": "Salida de un modelo de ML aprobado, separada de la monitorización.",
         "operationId": "prediction_api_v1_players__player_id__prediction_get",
         "security": [
           {
@@ -595,12 +595,11 @@
             "required": false,
             "schema": {
               "enum": [
-                "injury",
                 "recovery",
                 "readiness"
               ],
               "type": "string",
-              "default": "injury",
+              "default": "recovery",
               "title": "Type"
             }
           }
@@ -689,12 +688,11 @@
             "required": false,
             "schema": {
               "enum": [
-                "injury",
                 "recovery",
                 "readiness"
               ],
               "type": "string",
-              "default": "injury",
+              "default": "recovery",
               "title": "Type"
             }
           }
@@ -973,8 +971,7 @@
             "schema": {
               "enum": [
                 "recovery",
-                "readiness",
-                "injury"
+                "readiness"
               ],
               "type": "string",
               "default": "recovery",
@@ -1021,32 +1018,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PredictionsOverview"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/model-insights": {
-      "get": {
-        "tags": [
-          "modelo"
-        ],
-        "summary": "Model Insights",
-        "operationId": "model_insights_api_v1_model_insights_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelInsights"
                 }
               }
             }
@@ -1469,20 +1440,6 @@
             },
             "type": "array",
             "title": "Days"
-          },
-          "model_status": {
-            "type": "string",
-            "enum": [
-              "approved",
-              "experimental",
-              "rejected",
-              "none"
-            ],
-            "title": "Model Status"
-          },
-          "model_note": {
-            "type": "string",
-            "title": "Model Note"
           }
         },
         "type": "object",
@@ -1492,9 +1449,7 @@
           "onset_date",
           "body_areas",
           "severity_label",
-          "days",
-          "model_status",
-          "model_note"
+          "days"
         ],
         "title": "Backtest",
         "description": "¿Qué veía el sistema antes de una molestia pasada? (7 días previos)."
@@ -1552,17 +1507,6 @@
               }
             ],
             "title": "Alert Level"
-          },
-          "model_score_percentile": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model Score Percentile"
           }
         },
         "type": "object",
@@ -1571,8 +1515,7 @@
           "daily_load",
           "readings",
           "signals",
-          "alert_level",
-          "model_score_percentile"
+          "alert_level"
         ],
         "title": "BacktestDay"
       },
@@ -1594,9 +1537,6 @@
           },
           "wellness_index": {
             "$ref": "#/components/schemas/TeamMetric"
-          },
-          "model": {
-            "$ref": "#/components/schemas/ModelSnapshot"
           },
           "recovery": {
             "$ref": "#/components/schemas/ModelSnapshot"
@@ -1652,7 +1592,6 @@
           "window",
           "counts",
           "wellness_index",
-          "model",
           "recovery",
           "attention_players",
           "recent_alerts",
@@ -2631,79 +2570,6 @@
         ],
         "title": "MetricRef"
       },
-      "ModelCandidate": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "baseline",
-              "model"
-            ],
-            "title": "Kind"
-          },
-          "pr_auc_temporal": {
-            "type": "number",
-            "title": "Pr Auc Temporal"
-          },
-          "pr_auc_temporal_ci": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array",
-            "title": "Pr Auc Temporal Ci"
-          },
-          "pr_auc_by_player": {
-            "type": "number",
-            "title": "Pr Auc By Player"
-          },
-          "pr_auc_by_player_ci": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array",
-            "title": "Pr Auc By Player Ci"
-          },
-          "roc_auc_temporal": {
-            "type": "number",
-            "title": "Roc Auc Temporal"
-          },
-          "recall_top_temporal": {
-            "type": "number",
-            "title": "Recall Top Temporal"
-          },
-          "precision_top_temporal": {
-            "type": "number",
-            "title": "Precision Top Temporal"
-          },
-          "selection_score": {
-            "type": "number",
-            "title": "Selection Score"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "label",
-          "kind",
-          "pr_auc_temporal",
-          "pr_auc_temporal_ci",
-          "pr_auc_by_player",
-          "pr_auc_by_player_ci",
-          "roc_auc_temporal",
-          "recall_top_temporal",
-          "precision_top_temporal",
-          "selection_score"
-        ],
-        "title": "ModelCandidate"
-      },
       "ModelCard": {
         "properties": {
           "key": {
@@ -2711,8 +2577,7 @@
             "enum": [
               "monitoring",
               "recovery",
-              "readiness",
-              "injury"
+              "readiness"
             ],
             "title": "Key"
           },
@@ -2832,217 +2697,6 @@
         "title": "ModelCard",
         "description": "Tarjeta de la página Predicciones: lenguaje sencillo delante, métricas detrás."
       },
-      "ModelFactor": {
-        "properties": {
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "direction": {
-            "type": "string",
-            "title": "Direction"
-          }
-        },
-        "type": "object",
-        "required": [
-          "label",
-          "direction"
-        ],
-        "title": "ModelFactor"
-      },
-      "ModelInsights": {
-        "properties": {
-          "available": {
-            "type": "boolean",
-            "title": "Available"
-          },
-          "shown_in_product": {
-            "type": "boolean",
-            "title": "Shown In Product"
-          },
-          "headline": {
-            "type": "string",
-            "title": "Headline"
-          },
-          "conclusion": {
-            "type": "string",
-            "title": "Conclusion"
-          },
-          "target": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target"
-          },
-          "horizon_days": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Horizon Days"
-          },
-          "rows": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rows"
-          },
-          "positives": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Positives"
-          },
-          "prevalence": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prevalence"
-          },
-          "players_with_positives": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Players With Positives"
-          },
-          "best_baseline": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Best Baseline"
-          },
-          "selected": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Selected"
-          },
-          "top_share": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Top Share"
-          },
-          "candidates": {
-            "items": {
-              "$ref": "#/components/schemas/ModelCandidate"
-            },
-            "type": "array",
-            "title": "Candidates",
-            "default": []
-          },
-          "factors": {
-            "items": {
-              "$ref": "#/components/schemas/ModelFactor"
-            },
-            "type": "array",
-            "title": "Factors",
-            "default": []
-          },
-          "horizons": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Horizons",
-            "default": []
-          },
-          "best_model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Best Model"
-          },
-          "registry_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Registry Version"
-          },
-          "cautions": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Cautions",
-            "default": []
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "available",
-          "shown_in_product",
-          "headline",
-          "conclusion"
-        ],
-        "title": "ModelInsights"
-      },
       "ModelSnapshot": {
         "properties": {
           "available": {
@@ -3052,12 +2706,11 @@
           "model_type": {
             "type": "string",
             "enum": [
-              "injury",
               "recovery",
               "readiness"
             ],
             "title": "Model Type",
-            "default": "injury"
+            "default": "recovery"
           },
           "title": {
             "anyOf": [
@@ -3365,7 +3018,6 @@
           "model_type": {
             "type": "string",
             "enum": [
-              "injury",
               "recovery",
               "readiness"
             ],
@@ -3588,7 +3240,7 @@
           "disclaimer"
         ],
         "title": "PlayerPrediction",
-        "description": "Salida de un modelo (lesión o recuperación) para un jugador. Separada de la\nmonitorización estadística y entre tipos."
+        "description": "Salida de un modelo aprobado (recuperación o disposición) para un jugador. Separada de la\nmonitorización estadística y entre tipos."
       },
       "PlayerProfile": {
         "properties": {
@@ -4013,7 +3665,6 @@
           "model_type": {
             "type": "string",
             "enum": [
-              "injury",
               "recovery",
               "readiness"
             ],
@@ -4138,7 +3789,6 @@
           "model_type": {
             "type": "string",
             "enum": [
-              "injury",
               "recovery",
               "readiness"
             ],

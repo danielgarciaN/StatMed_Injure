@@ -14,7 +14,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
 
 from app.api.routes import router
-from app.core.config import ROOT, Settings
+from app.core.config import Settings
 from app.repositories.base import Repository
 from app.repositories.postgres import PostgresRepository
 from app.services.monitoring import MonitoringService, NotFound
@@ -51,16 +51,13 @@ def create_app(settings: Settings | None = None, repository: Repository | None =
         elif repo is None:
             from app.repositories.files import FilesRepository
 
-            summary = settings.data_dir / "injury_summary.json"
-            if not summary.exists():
-                summary = ROOT / "models" / "results" / "injury_summary.json"
             # Ficheros procesados + (opcional) Supabase SOLO para la gestión de alertas, que
             # es lo único que se escribe y debe persistir entre peticiones en producción.
             actions = None
             if settings.database_url and settings.database_url.get_secret_value():
                 pool = _pool(settings)
                 actions = PostgresRepository(pool)
-            repo = FilesRepository(settings.data_dir, summary, actions=actions)
+            repo = FilesRepository(settings.data_dir, actions=actions)
         app.state.service = MonitoringService(repo)
         try:
             yield

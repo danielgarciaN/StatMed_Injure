@@ -1,8 +1,8 @@
 /**
  * Predicciones — herramienta de la mañana: "¿qué jugadores merecen atención según los
- * modelos?". Arriba, cuatro conceptos en una línea; debajo, rankings de los modelos
- * APROBADOS (recuperación y disposición) con filtros. El modelo de lesión se muestra con
- * su estado experimental y sin ranking. La metodología está en /predictions/modelos.
+ * modelos?". Arriba, tres conceptos en una línea; debajo, rankings de los modelos
+ * APROBADOS (recuperación y disposición) con filtros. La metodología está en
+ * /predictions/modelos.
  */
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
@@ -31,11 +31,6 @@ const CONCEPTS = [
     title: "Disposición prevista",
     text: "Cómo de preparado podría sentirse mañana.",
     tag: "ML · validado",
-  },
-  {
-    title: "Modelo de lesión",
-    text: "Investigación experimental sobre lesión futura.",
-    tag: "Experimental",
   },
 ];
 const MODELS = [
@@ -142,10 +137,9 @@ export default async function PredictionsPage({
   const team =
     session.teams.find((t) => t.team_id === params.equipo) ?? session.team;
   const date = dateForTeam(team, session);
-  const [recovery, readiness, injury] = await Promise.all([
+  const [recovery, readiness] = await Promise.all([
     safely(api.predictionRanking(team.team_id, date, "recovery")),
     safely(api.predictionRanking(team.team_id, date, "readiness")),
-    safely(api.predictionRanking(team.team_id, date, "injury")),
   ]);
   const teamOptions = session.teams.map((t) => ({
     value: t.team_id,
@@ -250,22 +244,6 @@ export default async function PredictionsPage({
           )}
         </Section>
       )}
-
-      <Section id="lesion" title="Modelo de lesión">
-        <div className="injury-status">
-          <span className="badge badge-no_data">
-            <span className="dot" aria-hidden />
-            {injury.data?.status_label ?? "Experimental"}
-          </span>
-          <p>
-            Estamos investigando si los patrones recientes permiten anticipar
-            lesiones. {injury.data?.reason}
-          </p>
-          <Link className="text-link" href="/predictions/modelos#modelo-injury">
-            Ver investigación
-          </Link>
-        </div>
-      </Section>
     </>
   );
 }

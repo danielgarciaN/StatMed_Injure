@@ -12,8 +12,8 @@ notebook [`01_eda`](../../notebooks/01_eda/eda_soccermon.ipynb).
 | Artículo | Midoglu et al., *Scientific Data* 11, 553 (2024) |
 | Licencia | **CC BY 4.0** (uso y redistribución con atribución) |
 | Privacidad | Datos anonimizados por los autores (ids aleatorios, sin metadatos personales); consentimiento informado de las jugadoras para la publicación abierta; estudio aprobado por la autoridad noruega de protección de datos |
-| Qué usamos | Solo `subjective.zip` (706 kB): autorreportes en la app PmSys |
-| Qué no usamos | Los ~99 GB de GPS (`objective-*.zip`). Nunca se cargaría GPS crudo en la base de datos |
+| Qué usamos | **Los 5 ficheros del registro** (única versión): `subjective.zip` (706 kB, autorreportes en la app PmSys) y los 4 zips GPS STATSports `objective-Team{A,B}-{2020,2021}.zip` (≈ 100 GB). MD5 verificado en los 5 |
+| Cómo se usa el GPS | Se agrega en streaming a jugador-día (9.953 jugador-días). El GPS crudo (10 Hz) no entra en Git, Silver, Gold, Supabase ni Vercel |
 
 Cómo se recogen los datos (según el artículo): las jugadoras reportan en una app la carga
 **después de cada sesión** (duración y RPE 1–10), el bienestar **una vez al día**, y las
@@ -138,9 +138,20 @@ coincide con las columnas reales.
 
 ## 5. Lo que este dataset no tiene
 
-GPS (en esta fase), frecuencia cardiaca, CMJ, fuerza, movilidad, asimetrías, disponibilidad
-oficial, RTP, diagnósticos, posición, edad. En la app aparecen como **"No disponible en este
+Frecuencia cardiaca fiable (solo en el 26 % de los días GPS), CMJ, fuerza, movilidad,
+asimetrías, disponibilidad oficial, RTP, diagnósticos, mecanismo de lesión, posición y edad. En la app aparecen como **"No disponible en este
 dataset"**, nunca con datos inventados.
+
+### Auditoría final de eventos (iteración final)
+
+Sobre los 78 jugadores reales y 30.336 jugador-días:
+- 40 episodios de molestias y **33 inicios observados**, en **12 jugadores**;
+- dos jugadores acumulan 14 inicios;
+- por equipo, A 30 y B 3; por año, 2020 24 y 2021 9; por gravedad, leve 23 e importante 10;
+- 8 inicios con sesión GPS la víspera y 15 con GPS en los 7 días previos.
+
+Los "210 positivos" del modelo de lesión son filas (hasta 7 por inicio), no 210 lesiones.
+Detalle: [injury_final_results.md](../models/injury_final_results.md).
 
 ## 6. Riesgos y limitaciones
 

@@ -2,7 +2,7 @@
   "synthetic_players": 4,
   "pipeline_version": "1.0.0",
   "rules_version": "2026.11-v3",
-  "started_at": "2026-11-25T15:00:24+00:00",
+  "started_at": "2026-12-04T19:09:35+00:00",
   "source": "subjective.zip",
   "bronze_files": 19,
   "bronze_objective": [
@@ -337,33 +337,7 @@
       "id": "soccermon",
       "name": "SoccerMon (dataset abierto)"
     },
-    "model_status": {
-      "available": false,
-      "reason": "gate_rejected",
-      "model_type": "injury",
-      "status": "rejected",
-      "version": "injury7d-xgboost-v3-20261124",
-      "model": "xgboost",
-      "target": "injury_onset_next_7",
-      "label": null,
-      "horizon_days": 7,
-      "created_at": "2026-11-24T11:08:34+00:00",
-      "history": null
-    },
     "model_statuses": {
-      "injury": {
-        "available": false,
-        "reason": "gate_rejected",
-        "model_type": "injury",
-        "status": "rejected",
-        "version": "injury7d-xgboost-v3-20261124",
-        "model": "xgboost",
-        "target": "injury_onset_next_7",
-        "label": null,
-        "horizon_days": 7,
-        "created_at": "2026-11-24T11:08:34+00:00",
-        "history": null
-      },
       "recovery": {
         "available": true,
         "reason": null,
@@ -389,17 +363,17 @@
         "reason": null,
         "model_type": "readiness",
         "status": "approved",
-        "version": "readiness-gps-low_readiness_next_day-xgboost-20261124",
+        "version": "readiness-gps-low_readiness_next_day-xgboost-20261204",
         "model": "xgboost",
         "target": "low_readiness_next_day",
         "label": "Disposici\u00f3n baja ma\u00f1ana",
         "horizon_days": 1,
-        "created_at": "2026-11-24T13:44:13+00:00",
+        "created_at": "2026-12-04T18:41:26+00:00",
         "history": {
           "rule": "Reentrenamiento mensual con filas GPS de fecha <= inicio del mes - 2 d\u00edas",
           "min_train_rows": 2000,
           "first_month": "2020-12",
-          "pr_auc": 0.4639,
+          "pr_auc": 0.4619,
           "baseline_pr_auc": 0.1417,
           "months_better": 11,
           "months": 11,
@@ -462,40 +436,10 @@
           "baseline_recall_at_10": 0.286
         }
       },
-      "injury": {
-        "model": "xgboost",
-        "status": "rejected",
-        "criteria": {
-          "C1_mejora_significativa": false,
-          "C2_estabilidad": false,
-          "C3_carga_falsas_alertas": false,
-          "C4_utilidad_operativa": false,
-          "mejor_en_estimacion_puntual": false
-        },
-        "dataset": {
-          "rows": 23572,
-          "positives": 210,
-          "prevalence": 0.008908874936365179,
-          "players": 50,
-          "players_with_positives": 10,
-          "onsets_observed": 33
-        },
-        "horizon_days": 7,
-        "pr_auc_temporal": 0.054,
-        "pr_auc_lopo": 0.126,
-        "baseline": "baseline_lesion_reciente",
-        "baseline_pr_auc_temporal": 0.062,
-        "baseline_pr_auc_lopo": 0.104,
-        "deephit": {
-          "c_index": 0.757,
-          "baseline_c_index": 0.853,
-          "brier_7d": 0.556
-        }
-      },
       "gps": {
         "targets": {
           "high_soreness_next_day": {
-            "status": "rejected",
+            "status": "experimental",
             "rows": 5620,
             "date_range": [
               "2020-06-01",
@@ -506,8 +450,8 @@
               0.415
             ],
             "con_gps": [
-              0.43,
-              0.412
+              0.439,
+              0.418
             ]
           },
           "low_readiness_next_day": {
@@ -522,12 +466,12 @@
               0.462
             ],
             "con_gps": [
-              0.478,
-              0.496
+              0.474,
+              0.503
             ]
           },
           "high_fatigue_next_day": {
-            "status": "rejected",
+            "status": "experimental",
             "rows": 5620,
             "date_range": [
               "2020-06-01",
@@ -538,8 +482,8 @@
               0.361
             ],
             "con_gps": [
-              0.363,
-              0.367
+              0.361,
+              0.368
             ]
           },
           "wellness_drop_next_day": {
@@ -554,17 +498,17 @@
               0.262
             ],
             "con_gps": [
-              0.253,
-              0.262
+              0.261,
+              0.266
             ]
           }
         },
-        "injury_onsets_with_gps": 18,
+        "injury_onsets_with_gps": 8,
         "injury_median_percentiles": {
-          "hsr_7d_sum": 73.1,
-          "distance_7d_sum": 69.3,
-          "accdec_7d_sum": 62.8,
-          "sprint_7d_sum": 84.4
+          "hsr_7d_sum": 77.5,
+          "distance_7d_sum": 71.0,
+          "accdec_7d_sum": 65.1,
+          "sprint_7d_sum": 83.1
         }
       },
       "readiness": {
@@ -575,11 +519,11 @@
           "players": 46
         },
         "walk_forward": {
-          "pr_auc": 0.464,
+          "pr_auc": 0.462,
           "baseline_pr_auc": 0.142,
           "diff_ci": [
             0.231,
-            0.403
+            0.402
           ],
           "months_better": 11,
           "months": 11,
@@ -592,12 +536,12 @@
             0.462
           ],
           "con_gps": [
-            0.478,
-            0.496
+            0.474,
+            0.503
           ],
           "diff_ci_temporal": [
-            0.021,
-            0.087
+            0.02,
+            0.081
           ]
         }
       }
@@ -611,7 +555,7 @@
     "license": "CC BY 4.0",
     "citation": "Midoglu, C. et al. SoccerMon: A Large-Scale Multivariate Soccer Athlete Health, Performance, and Position Monitoring Dataset. Scientific Data 11, 553 (2024).",
     "zip_md5": "a3e86aeca611f77c9331a535eae00bf7",
-    "bronze_manifest_ingested_at": "2026-11-25T15:00:24+00:00"
+    "bronze_manifest_ingested_at": "2026-12-04T19:09:35+00:00"
   },
-  "finished_at": "2026-11-25T15:02:35+00:00"
+  "finished_at": "2026-12-04T19:10:22+00:00"
 }

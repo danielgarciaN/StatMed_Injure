@@ -24,7 +24,6 @@ export default async function BacktestPage({
   if (!player || !episode) return <EmptyState title="Elige una molestia desde el perfil del jugador" />;
   const { data, error } = await safely(api.backtest(player, episode));
   if (!data) return <ErrorState message={error} />;
-  const modelApproved = data.model_status === "approved";
   return (
     <>
       <Link className="back-link" href={`/analysis?player=${encodeURIComponent(player)}#lesiones`}>
@@ -34,7 +33,10 @@ export default async function BacktestPage({
         title="¿Qué veía el sistema?"
         question={`7 días antes de la molestia del ${formatDay(data.onset_date)} · ${data.body_areas.join(", ")} · dolor ${data.severity_label}`}
       />
-      <Section title="Seguimiento diario de los 7 días previos" description={data.model_note}>
+      <Section
+        title="Seguimiento diario de los 7 días previos"
+        description="Datos, señales y alertas del seguimiento diario en la semana anterior."
+      >
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -48,7 +50,6 @@ export default async function BacktestPage({
                 ))}
                 <th>Señales</th>
                 <th>Alerta</th>
-                {modelApproved && <th className="num">Percentil modelo</th>}
               </tr>
             </thead>
             <tbody>
@@ -63,7 +64,6 @@ export default async function BacktestPage({
                   ))}
                   <td>{day.signals.length ? day.signals.join(", ") : <span className="muted">—</span>}</td>
                   <td>{day.alert_level ? <FollowUpBadge level={day.alert_level} /> : <span className="muted">—</span>}</td>
-                  {modelApproved && <td className="num">{day.model_score_percentile ?? "—"}</td>}
                 </tr>
               ))}
             </tbody>

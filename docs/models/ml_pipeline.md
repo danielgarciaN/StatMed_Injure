@@ -14,13 +14,16 @@ reciente". La arquitectura queda preparada para repetir el estudio con más dato
 
 | | Monitorización estadística | Modelo de ML |
 |---|---|---|
-| Pregunta | ¿Este dato se sale de lo habitual **en él**? | ¿Se parece este momento a los que precedieron lesiones de otros? |
-| Aprende de | Nada (reglas versionadas) | Histórico etiquetado con lesiones |
+| Pregunta | ¿Este dato se sale de lo habitual **en él**? | ¿Cómo puede responder mañana (dolor muscular, disposición)? |
+| Aprende de | Nada (reglas versionadas) | Histórico etiquetado del propio cuestionario |
 | Produce | Señales y alertas descriptivas | Nivel estimado + factores explicados |
 | Código | `src/features`, `src/monitoring`, `src/alerts` | `src/models`, `src/evaluation` |
 | Tabla | `signals`, `alerts` | `model_outputs` |
-| API | `/teams/{id}/alerts`, `/alerts/{id}` | `/players/{id}/prediction`, `/model-insights` |
-| Interfaz | Área **"Seguimiento diario"** | Área **"Modelo"** (separada) |
+| API | `/teams/{id}/alerts`, `/alerts/{id}` | `/players/{id}/prediction?type=recovery\|readiness`, `/teams/{id}/predictions` |
+| Interfaz | Área **"Seguimiento diario"** | Áreas **"Recuperación prevista"** y **"Disposición prevista"** (separadas) |
+
+El modelo de lesión es solo investigación (`src/models/injury_*.py`, `survival.py`): la
+iteración final lo retiró de la inferencia, la API y la interfaz.
 
 ## Flujo
 

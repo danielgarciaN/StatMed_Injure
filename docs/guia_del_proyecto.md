@@ -290,7 +290,7 @@ escribe; los roles públicos de Supabase no tienen acceso. El frontend **nunca**
 | `GET /api/v1/players/{id}/series?days=` | Series diarias con rango habitual |
 | `GET /api/v1/players/{id}/timeline?days=` | Cronología |
 | `GET /api/v1/players/{id}/injuries` | Episodios |
-| `GET /api/v1/model-insights` | Resultado del experimento y puerta de calidad |
+| `GET /api/v1/predictions` | Tarjetas de los modelos (qué predicen, validación y estado) |
 | `GET /api/v1/meta` | Fuente, licencia, reglas, diccionario, limitaciones |
 
 Hay dos repositorios con el mismo contrato: `PostgresRepository` (producción) y
@@ -441,9 +441,14 @@ Registro completo: [docs/decisions.md](decisions.md). Las más importantes:
 ## 16. Posibles preguntas del profesor, con respuesta
 
 **¿Por qué no hay un modelo de predicción de lesiones en la app?**
-Porque lo evaluamos con rigor y no supera a una regla trivial. Con 30 eventos
-autorreportados en 10 jugadoras, enseñar una "probabilidad de lesión" sería engañoso. El
-valor del producto está en la monitorización explicable.
+Porque lo evaluamos con rigor y no supera a una regla trivial.
+- Se probaron cuatro iteraciones; la última fue prerregistrada e incluyó Cox y DeepHit.
+- Con 33 inicios autorreportados en 12 jugadoras, enseñar una "probabilidad de lesión"
+  sería engañoso, así que el modelo se retiró de la aplicación (decisión B,
+  [resultados](models/injury_final_results.md)).
+
+El valor del producto está en la monitorización explicable y en dos modelos de mañana que sí
+superan la puerta: recuperación y disposición con GPS.
 
 **¿Entonces el ML no sirve para nada?**
 Sirve para saber qué *no* se puede afirmar: que carga y bienestar subjetivos no predicen

@@ -56,7 +56,7 @@ Bronze (zip original) → Silver (limpio) → Gold (jugador-día) → features �
 | Estado de la alerta (Pendiente) | `alert.status` | `alert_reviews` (staff) | Sin fila = pendiente |
 | Contexto ("Carga 7 días… Cuestionario 7 de 7") | `alert.context` | `alerts` | Solo frases cuyo dato existe |
 | Análisis predictivo | `/players/{id}/prediction` | `model_outputs` | Vacía mientras ningún modelo pase la puerta de calidad |
-| Experimento de modelos | `/model-insights` | `models/results/summary.json` | `python -m src.models.train` |
+| Tarjetas de modelos (Predicciones) | `/predictions` | catálogo `model_overview` (copia de `models/results/*_summary.json`) | `python -m pipeline.run` |
 
 ## Ficha del jugador
 

@@ -213,8 +213,6 @@ def test_timeline_marks_no_data_and_staff_actions(client, team):
 def test_predictions_overview_contract(client):
     overview = client.get("/api/v1/predictions").json()
     keys = [card["key"] for card in overview["cards"]]
-    assert keys == ["monitoring", "recovery", "readiness", "injury"]
+    assert keys == ["monitoring", "recovery", "readiness"]  # lesión retirada (decisión B)
     monitoring = overview["cards"][0]
     assert monitoring["kind"] == "estadistico" and monitoring["status"] == "active"
-    injury = overview["cards"][-1]
-    assert not injury["available_for_use"] or injury["status"] == "approved"

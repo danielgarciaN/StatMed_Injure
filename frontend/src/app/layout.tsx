@@ -8,7 +8,7 @@ import { USE_MOCKS } from "@/mocks";
 import "./globals.css";
 
 // Interfaz: Inter (sans fina y legible, cifras tabulares). Títulos: Source Serif 4.
-// Mismo contraste serif + sans que la interfaz de Claude, con fuentes libres (OFL).
+// Contraste serif + sans con fuentes libres (OFL).
 const sans = Inter({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600"],

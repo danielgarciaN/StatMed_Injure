@@ -1,7 +1,16 @@
 # StatMed Injury
 
+[![CI](https://github.com/danielgarciaN/StatMed_Injure/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/danielgarciaN/StatMed_Injure/actions/workflows/ci.yml)
+
 **Monitorización preventiva y apoyo a la decisión para el staff de un equipo de fútbol.**
 Trabajo Final de Máster (Data Science / IA) · Daniel García Nilo.
+
+**Demo en producción: <https://statmed-injury.vercel.app>**
+
+Este es mi TFM. Partí de una pregunta que me hicieron en un club profesional: con tantos
+datos diarios por jugador, ¿cómo sabe el fisio a quién revisar hoy? Construí el pipeline de
+datos sobre SoccerMon, la capa de monitorización, los modelos y la aplicación web; en este
+repositorio está todo, incluidos los experimentos que no salieron como esperaba.
 
 > ¿Cómo está la plantilla hoy? ¿Quién requiere revisión? ¿Qué ha cambiado en este jugador
 > respecto a lo que es habitual *en él*? ¿Qué explica una alerta?
@@ -77,7 +86,7 @@ dataset son reportes diarios: agrupadas, **40 episodios**; **33 inicios observad
 jugadores** (dos acumulan 14). Esquema:
 [docs/data/gold-schema.md](docs/data/gold-schema.md).
 
-**Monitorización** — Alerta en el 14,5 % de los jugadora-días: unas 3,7 alertas diarias en un
+**Monitorización** — Alerta en el 14,5 % de los jugador-días: unas 3,7 alertas diarias en un
 equipo de 21 jugadores. Cada una explica qué cambió, desde cuándo y frente a qué valor habitual.
 Reglas v2: incluyen el semáforo de fisio (molestia en los últimos 14 días = prioridad).
 

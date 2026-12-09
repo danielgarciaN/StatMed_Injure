@@ -48,7 +48,7 @@ validaron el problema, pero **no se usan datos del club ni hay colaboración act
 ```
 /
 ├── README.md                puerta de entrada
-├── STATUS.md                estado del trabajo y pendientes
+├── vercel.json              despliegue (web + API en un mismo proyecto)
 ├── pyproject.toml           dependencias de Python y configuración de pytest/ruff
 ├── Makefile                 atajos (make pipeline, make test, ...)
 ├── .env.example             variables necesarias (sin valores)

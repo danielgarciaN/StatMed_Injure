@@ -41,7 +41,7 @@ modelos. La lógica de "alertas" vive en el frontend como motor de demostración
 - Nunca se commitearon `.env`, `.env.local` ni `.vercel/`. Solo `.env.example`.
 - En disco (ignorados por Git) sí existen `.env` y `.env.local` con credenciales de las
   **cuentas antiguas** (`DATABASE_URL`, `PIPELINE_DATABASE_URL`, `MIGRATION_DATABASE_URL`,
-  `SUPABASE_ACCESS_TOKEN`, `VERCEL_OIDC_TOKEN`, …). **Acción recomendada para Daniel:**
+  `SUPABASE_ACCESS_TOKEN`, `VERCEL_OIDC_TOKEN`, …). **Acción pendiente por mi parte:**
   revocar el `SUPABASE_ACCESS_TOKEN` antiguo y las contraseñas de los roles de la base de
   datos antigua, ya que dejan de usarse.
 
@@ -59,7 +59,7 @@ Cuentas nuevas comprobadas por MCP:
 
 - **Supabase:** organización `danielgarciaN's Org` con dos proyectos **inactivos** ajenos
   (`MiriamWeb`, `portfolio`). No existe proyecto para StatMed → hay que crearlo.
-- **Vercel:** el conector necesita que Daniel autorice el equipo `danielgarcians-projects`.
+- **Vercel:** el conector necesita que autorice el equipo `danielgarcians-projects`.
 
 ## 4. Datos
 

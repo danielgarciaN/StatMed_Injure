@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 from xgboost import DMatrix
 
+from src.demo import real_only
 from src.evaluation.experiment import (
     SCHEMES,
     alert_budget,
@@ -55,10 +56,10 @@ BUDGET = 0.10
 
 # --------------------------------------------------------------------- datos
 def load() -> tuple[pd.DataFrame, pd.DataFrame]:
-    days = pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet")
-    features = pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet")
-    episodes = pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet")
-    signals = pd.read_parquet(DATA_DIR / "monitoring" / "signals.parquet")
+    days = real_only(pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet"))
+    features = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet"))
+    episodes = real_only(pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet"))
+    signals = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "signals.parquet"))
     table = build_model_table(days, features, episodes, signals)
     onsets = episodes[episodes["onset_observed"]][["player_id", "start_date"]]
     return table, onsets

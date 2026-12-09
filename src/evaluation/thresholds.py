@@ -27,6 +27,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from src.demo import real_only
 from src.models.dataset import PRIMARY_HORIZON, build_model_table, modelling_rows  # noqa: E402
 from src.utils.config import DATA_DIR, ROOT  # noqa: E402
 
@@ -417,10 +418,10 @@ def plot(results: list[dict]) -> None:
 
 
 def main() -> None:
-    days = pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet")
-    sessions = pd.read_parquet(DATA_DIR / "gold" / "player_sessions.parquet")
-    features = pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet")
-    episodes = pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet")
+    days = real_only(pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet"))
+    sessions = real_only(pd.read_parquet(DATA_DIR / "gold" / "player_sessions.parquet"))
+    features = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet"))
+    episodes = real_only(pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet"))
 
     table = build_model_table(days, features, episodes)
     table = table.merge(_extra_features(days, sessions), on=["player_id", "date"], how="left")

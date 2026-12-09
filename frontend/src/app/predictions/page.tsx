@@ -1,152 +1,249 @@
 /**
- * Predicciones — qué modelos existen, qué intentan predecir, con qué datos, qué devuelven,
- * qué precisión tienen, sus limitaciones y si están disponibles o son experimentales.
- * Lenguaje sencillo delante; las métricas técnicas, detrás de "Ver metodología".
- * Todo el contenido (textos con cifras reales) llega de la API.
+ * Predicciones — herramienta de la mañana: "¿qué jugadores merecen atención según los
+ * modelos?". Arriba, tres conceptos en una línea; debajo, rankings de los modelos
+ * APROBADOS (recuperación y disposición) con filtros. La metodología está en
+ * /predictions/modelos.
  */
-import { EmptyState, ErrorState, PageTitle, Section } from "@/components/ui";
-import { ModelInsightsSection } from "@/features/model-insights";
+import Link from "next/link";
+import { BookOpen } from "lucide-react";
+import { ErrorState, PageTitle, Section } from "@/components/ui";
+import { RankingTable } from "@/features/prediction-ranking";
 import { api, safely } from "@/lib/api";
-import type { ModelCard } from "@/types";
+import { formatDay } from "@/lib/format";
+import { dateForTeam } from "@/lib/predictions";
+import { getSession } from "@/lib/session";
+import type { PredictionRanking, RankingRow } from "@/types";
 
 export const metadata = { title: "Predicciones" };
 
-const STATUS_TONE: Record<ModelCard["status"], string> = {
-  active: "normal",
-  approved: "normal",
-  experimental: "attention",
-  rejected: "no_data",
-  none: "no_data",
-};
-const KIND_LABEL: Record<ModelCard["kind"], string> = {
-  estadistico: "Estadística individual · no es ML",
-  machine_learning: "Machine Learning",
-};
-const LETTER: Record<ModelCard["key"], string> = { monitoring: "A", recovery: "B", injury: "C" };
+const CONCEPTS = [
+  {
+    title: "Seguimiento estadístico",
+    text: "Qué está pasando ahora (no es ML).",
+    tag: "Estadística",
+  },
+  {
+    title: "Recuperación prevista",
+    text: "Cómo podría responder mañana.",
+    tag: "ML · validado",
+  },
+  {
+    title: "Disposición prevista",
+    text: "Cómo de preparado podría sentirse mañana.",
+    tag: "ML · validado",
+  },
+];
+const MODELS = [
+  { value: "todos", label: "Todos" },
+  { value: "recovery", label: "Recuperación" },
+  { value: "readiness", label: "Disposición" },
+] as const;
+const LEVELS = [
+  { value: "todos", label: "Todos" },
+  { value: "elevated", label: "Atención" },
+  { value: "moderate", label: "Seguimiento" },
+  { value: "low", label: "Normal" },
+  { value: "insufficient_data", label: "Datos insuficientes" },
+] as const;
+const COVERAGES = [
+  { value: "todas", label: "Todas" },
+  { value: "high", label: "Alta" },
+  { value: "medium", label: "Media" },
+  { value: "low", label: "Baja" },
+] as const;
 
-function Card({ card }: { card: ModelCard }) {
-  return (
-    <article className={`model-card model-card-${card.key}`}>
-      <header>
-        <span className="model-card-letter" aria-hidden>
-          {LETTER[card.key]}
-        </span>
-        <div>
-          <span className={`source-chip ${card.kind === "machine_learning" ? "model" : ""}`}>{KIND_LABEL[card.kind]}</span>
-          <h2>{card.title}</h2>
-          <p className="model-card-question">{card.question}</p>
-        </div>
-        <span className={`badge badge-${STATUS_TONE[card.status]}`}>
-          <span className="dot" aria-hidden />
-          {card.status_label}
-        </span>
-      </header>
-      <dl className="model-card-facts">
-        <div>
-          <dt>Qué predice</dt>
-          <dd>{card.predicts}</dd>
-        </div>
-        {card.horizon && (
-          <div>
-            <dt>Horizonte</dt>
-            <dd>{card.horizon}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Datos que usa</dt>
-          <dd>{card.data_used}</dd>
-        </div>
-        <div>
-          <dt>Qué devuelve</dt>
-          <dd>{card.output}</dd>
-        </div>
-        {card.validation_plain && (
-          <div>
-            <dt>Resultado de la validación</dt>
-            <dd>{card.validation_plain}</dd>
-          </div>
-        )}
-        {card.reason && (
-          <div>
-            <dt>Por qué no se usa</dt>
-            <dd>{card.reason}</dd>
-          </div>
-        )}
-      </dl>
-      <ul className="cautions">
-        {card.limitations.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-      {card.methodology.length > 0 && (
-        <details className="model-details">
-          <summary>Ver metodología</summary>
-          <dl className="methodology">
-            {card.methodology.map((item) => (
-              <div key={item.label}>
-                <dt>{item.label}</dt>
-                <dd>{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      )}
-    </article>
+type Params = {
+  modelo?: string;
+  estado?: string;
+  cobertura?: string;
+  equipo?: string;
+};
+
+function filterRows(rows: RankingRow[], estado: string, cobertura: string) {
+  return rows.filter(
+    (row) =>
+      (estado === "todos" || row.level === estado) &&
+      (cobertura === "todas" || row.data_coverage === cobertura),
   );
 }
 
-export default async function PredictionsPage() {
-  const [overview, insights] = await Promise.all([safely(api.predictions()), safely(api.modelInsights())]);
-  if (!overview.data) return <ErrorState message={overview.error} />;
-  const { data } = overview;
+function Filter({
+  label,
+  name,
+  options,
+  current,
+  params,
+}: {
+  label: string;
+  name: keyof Params;
+  options: readonly { value: string; label: string }[];
+  current: string;
+  params: Params;
+}) {
+  const href = (value: string) => {
+    const query = new URLSearchParams(
+      Object.entries({ ...params, [name]: value }).filter(([, v]) => v) as [
+        string,
+        string,
+      ][],
+    );
+    return `/predictions?${query}`;
+  };
+  return (
+    <div className="filter-group">
+      <span className="filter-label">{label}</span>
+      <nav className="segmented" aria-label={label}>
+        {options.map((option) => (
+          <Link
+            key={option.value}
+            href={href(option.value)}
+            aria-current={option.value === current ? "true" : undefined}
+          >
+            {option.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function Counts({ ranking }: { ranking: PredictionRanking }) {
+  if (!ranking.available) return null;
+  const c = ranking.counts;
+  return (
+    <p className="ranking-counts">
+      <strong>{c.elevated ?? 0}</strong> en Atención ·{" "}
+      <strong>{c.moderate ?? 0}</strong> en Seguimiento · {c.low ?? 0} Normal ·{" "}
+      {c.insufficient_data ?? 0} con datos insuficientes
+    </p>
+  );
+}
+
+export default async function PredictionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
+  const [params, session] = await Promise.all([searchParams, getSession()]);
+  const modelo = MODELS.some((m) => m.value === params.modelo)
+    ? params.modelo!
+    : "todos";
+  const estado = LEVELS.some((m) => m.value === params.estado)
+    ? params.estado!
+    : "todos";
+  const cobertura = COVERAGES.some((m) => m.value === params.cobertura)
+    ? params.cobertura!
+    : "todas";
+  const team =
+    session.teams.find((t) => t.team_id === params.equipo) ?? session.team;
+  const date = dateForTeam(team, session);
+  const [recovery, readiness] = await Promise.all([
+    safely(api.predictionRanking(team.team_id, date, "recovery")),
+    safely(api.predictionRanking(team.team_id, date, "readiness")),
+  ]);
+  const teamOptions = session.teams.map((t) => ({
+    value: t.team_id,
+    label: t.name,
+  }));
+  const current = { ...params, equipo: team.team_id };
+
   return (
     <>
-      <PageTitle title="Predicciones" question="Qué modelos hay, qué estiman y cuánto podemos fiarnos de ellos" />
-      <section className="intro-box" aria-labelledby="intro-title">
-        <h2 id="intro-title">¿Qué hace esta sección?</h2>
-        <p>{data.intro}</p>
-      </section>
+      <PageTitle
+        title="Predicciones"
+        question={`¿Qué jugadores merecen atención según los modelos? · ${team.name} · ${formatDay(date)}`}
+      >
+        <Link className="button secondary" href="/predictions/modelos">
+          <BookOpen size={16} aria-hidden /> Cómo funcionan los modelos
+        </Link>
+      </PageTitle>
 
-      <div className="model-cards">
-        {data.cards.map((card) => (
-          <Card key={card.key} card={card} />
+      <div className="concepts">
+        {CONCEPTS.map((concept) => (
+          <article key={concept.title} className="concept">
+            <span className="concept-tag">{concept.tag}</span>
+            <strong>{concept.title}</strong>
+            <span>{concept.text}</span>
+          </article>
         ))}
       </div>
 
-      <Section title="Cómo leer una predicción">
-        <ul className="reading-guide">
-          <li>
-            <strong>Nivel (Normal / Seguimiento / Atención):</strong> Atención = la estimación está entre
-            el 10 % más alto de las generadas en la validación; Seguimiento = entre el 25 % más alto.
-          </li>
-          <li>
-            <strong>Percentil:</strong> ordena la estimación frente a todas las de validación. Percentil 94
-            significa «entre el 6 % más alto», <em>no</em> un 94 % de probabilidad.
-          </li>
-          <li>
-            <strong>Factores:</strong> las variables que más empujan la estimación de ese día, con su valor
-            real. «Aumenta la estimación» no significa causa.
-          </li>
-          <li>
-            <strong>Cobertura:</strong> con pocos datos recientes se muestra «Datos insuficientes» en lugar
-            de un nivel.
-          </li>
-        </ul>
-      </Section>
+      <div className="filters">
+        <Filter
+          label="Equipo"
+          name="equipo"
+          options={teamOptions}
+          current={team.team_id}
+          params={current}
+        />
+        <Filter
+          label="Modelo"
+          name="modelo"
+          options={MODELS}
+          current={modelo}
+          params={current}
+        />
+        <Filter
+          label="Resultado"
+          name="estado"
+          options={LEVELS}
+          current={estado}
+          params={current}
+        />
+        <Filter
+          label="Cobertura"
+          name="cobertura"
+          options={COVERAGES}
+          current={cobertura}
+          params={current}
+        />
+        <p className="filter-note">
+          La fecha se cambia arriba, en «Fecha de consulta». Las estimaciones
+          son para el día siguiente.
+        </p>
+      </div>
 
-      {data.gps_note && (
-        <Section title="Datos GPS">
-          <p>{data.gps_note}</p>
+      {(modelo === "todos" || modelo === "recovery") && (
+        <Section
+          id="recuperacion"
+          title="Recuperación prevista · mañana"
+          description="¿Puede presentar mañana más dolor muscular de lo habitual para él?"
+          help="El modelo analiza cómo ha respondido el jugador anteriormente a cargas y estados similares e intenta anticipar si mañana puede presentar mayor dolor muscular de lo habitual. Orden: Atención, Seguimiento, Normal; dentro de cada nivel, por percentil."
+        >
+          {recovery.data ? (
+            <>
+              <Counts ranking={recovery.data} />
+              <RankingTable
+                ranking={recovery.data}
+                rows={filterRows(recovery.data.rows, estado, cobertura)}
+              />
+            </>
+          ) : (
+            <ErrorState message={recovery.error} />
+          )}
         </Section>
       )}
 
-      <Section title="Experimento del modelo de lesión (avanzado)">
-        {insights.data ? (
-          <ModelInsightsSection insights={insights.data} />
-        ) : (
-          <EmptyState title="Sin resultados del experimento">{insights.error}</EmptyState>
-        )}
-      </Section>
+      {(modelo === "todos" || modelo === "readiness") && (
+        <Section
+          id="disposicion"
+          title="Disposición prevista · mañana"
+          description="¿Puede sentirse mañana menos preparado para entrenar de lo habitual para él? No es una predicción de lesión."
+          help="El modelo combina bienestar, carga reciente y GPS para estimar cómo de preparado puede sentirse el jugador mañana. Solo estima días con cuestionario y sesión GPS."
+        >
+          {readiness.data ? (
+            <>
+              <Counts ranking={readiness.data} />
+              <RankingTable
+                ranking={readiness.data}
+                rows={filterRows(readiness.data.rows, estado, cobertura)}
+              />
+            </>
+          ) : (
+            <ErrorState message={readiness.error} />
+          )}
+        </Section>
+      )}
     </>
   );
 }

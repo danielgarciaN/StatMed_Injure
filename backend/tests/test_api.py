@@ -107,9 +107,10 @@ def test_alert_detail_matches_list(client, team):
 
 
 def test_prediction_is_not_invented(client, player_id):
-    body = client.get(f"/api/v1/players/{player_id}/prediction").json()
-    assert body["available"] is False
-    assert body["factors"] == [] and body["level"] is None and body["reason"]
+    for kind in ("recovery", "readiness"):
+        body = client.get(f"/api/v1/players/{player_id}/prediction?type={kind}").json()
+        if not body["available"]:
+            assert body["factors"] == [] and body["level"] is None and body["reason"]
 
 
 def test_series_periods(client, player_id):
@@ -148,11 +149,14 @@ def test_unknown_team_and_player_return_404(client):
     assert client.get("/api/v1/players/nadie").status_code == 404
 
 
-def test_model_insights_never_exposes_scores_without_gate(client):
-    body = client.get("/api/v1/model-insights").json()
-    assert body["cautions"]
-    if not body["available"]:
-        assert body["shown_in_product"] is False
+def test_injury_model_is_withdrawn_from_the_api(client, team, player_id):
+    """Iteración final (decisión B): el modelo de lesión no existe en la aplicación."""
+    assert client.get("/api/v1/model-insights").status_code == 404
+    assert client.get(f"/api/v1/players/{player_id}/prediction?type=injury").status_code == 422
+    ranking = client.get(f"/api/v1/teams/{team['team_id']}/predictions?model=injury")
+    assert ranking.status_code == 422
+    dashboard = client.get(f"/api/v1/teams/{team['team_id']}/dashboard").json()
+    assert "model" not in dashboard
 
 
 def test_meta_documents_source_rules_and_limits(client):
@@ -166,12 +170,12 @@ def test_meta_documents_source_rules_and_limits(client):
 
 
 def test_three_layers_are_separate(client, player_id):
-    """Seguimiento, recuperación y lesión: tipos y estados independientes."""
-    injury = client.get(f"/api/v1/players/{player_id}/prediction?type=injury").json()
+    """Recuperación y disposición: tipos y estados independientes."""
+    readiness = client.get(f"/api/v1/players/{player_id}/prediction?type=readiness").json()
     recovery = client.get(f"/api/v1/players/{player_id}/prediction?type=recovery").json()
-    assert injury["model_type"] == "injury" and recovery["model_type"] == "recovery"
-    assert injury["title"] != recovery["title"]
-    for body in (injury, recovery):
+    assert readiness["model_type"] == "readiness" and recovery["model_type"] == "recovery"
+    assert readiness["title"] != recovery["title"]
+    for body in (readiness, recovery):
         assert body["status"] in ("approved", "experimental", "rejected", "none")
         if body["status"] != "approved":
             # Sin modelo aprobado nunca hay nivel, percentil ni factores.
@@ -182,7 +186,7 @@ def test_three_layers_are_separate(client, player_id):
 
 
 def test_prediction_history_only_real_outputs(client, player_id):
-    for kind in ("injury", "recovery"):
+    for kind in ("recovery", "readiness"):
         body = client.get(f"/api/v1/players/{player_id}/prediction-history?type={kind}").json()
         if body["status"] != "approved":
             assert body["points"] == []

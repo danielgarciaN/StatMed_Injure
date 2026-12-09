@@ -24,6 +24,7 @@ import pandas as pd
 
 from src.alerts.build import build_alerts, explain_signals
 from src.cleaning.silver import build_silver
+from src.demo import VALIDATION_CODES
 from src.features.monitoring_features import build_features, team_reference_bands
 from src.ingestion.bronze import ingest, objective_manifest
 from src.ingestion.gps import build_gps
@@ -53,9 +54,16 @@ def _save(tables: dict[str, pd.DataFrame], folder: Path) -> dict[str, int]:
     return {name: len(frame) for name, frame in tables.items()}
 
 
-def run(source: Path, data_dir: Path = DATA_DIR, objective_zips: list[Path] | None = None) -> dict:
+def run(
+    source: Path,
+    data_dir: Path = DATA_DIR,
+    objective_zips: list[Path] | None = None,
+    validation: bool = False,
+) -> dict:
     started = datetime.now(UTC)
     summary: dict = {
+        # Nº de perfiles sintéticos de validación incluidos (marcados con is_synthetic).
+        "synthetic_players": len(VALIDATION_CODES) if validation else 0,
         "pipeline_version": PIPELINE_VERSION,
         "rules_version": RULES_VERSION,
         "started_at": started.isoformat(timespec="seconds"),
@@ -73,6 +81,8 @@ def run(source: Path, data_dir: Path = DATA_DIR, objective_zips: list[Path] | No
             objective_zips, layer_dir("bronze", data_dir)
         )
         silver["gps"] = build_gps(objective_zips, silver_dir)
+    if validation:
+        silver = add_validation_players(silver, data_dir)
     summary["silver"] = _save(silver, silver_dir)
     (silver_dir / "quality_report.json").write_text(
         json.dumps(quality, indent=2, ensure_ascii=False), encoding="utf-8"
@@ -104,7 +114,6 @@ def run(source: Path, data_dir: Path = DATA_DIR, objective_zips: list[Path] | No
         **product_catalog(),
         "team_references": team_reference_bands(features),
         "organization": ORGANIZATION,
-        "model_status": statuses["injury"],
         "model_statuses": statuses,
         # Cifras ya calculadas de los experimentos, para la página "Predicciones".
         "model_overview": model_overview(),
@@ -115,19 +124,47 @@ def run(source: Path, data_dir: Path = DATA_DIR, objective_zips: list[Path] | No
     return summary
 
 
+def add_validation_players(silver: dict, data_dir: Path) -> dict:
+    """Silver real + perfiles sintéticos de validación, por el MISMO código que los reales.
+
+    Bronze no se toca: la copia ampliada vive en data/validation. El calendario (días de
+    entrenamiento, partido y GPS) es el del equipo real.
+    """
+    from src.demo.scenarios import build_validation_source
+
+    folder, silver_dir = data_dir / "validation", layer_dir("silver", data_dir)
+    zips = build_validation_source(
+        layer_dir("bronze", data_dir) / "subjective",
+        folder,
+        build_gold(silver)["player_days"],
+        silver_dir / "gps_cache",
+    )
+    extended, _ = build_silver(folder)
+    if "gps" in silver:
+        gps = build_gps(zips, silver_dir)
+        extended["gps"] = pd.concat([silver["gps"], gps], ignore_index=True)
+    return extended
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Pipeline StatMed Injury (SoccerMon)")
     parser.add_argument("--sample", action="store_true", help="Usa la muestra de data/samples")
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--load", action="store_true", help="Carga el resultado en Postgres")
     parser.add_argument("--no-gps", action="store_true", help="No procesa los zips objetivos")
+    parser.add_argument(
+        "--no-validation-players",
+        action="store_true",
+        help="Solo SoccerMon: sin los perfiles sintéticos de la prueba con el fisioterapeuta",
+    )
     args = parser.parse_args()
 
     source = SAMPLE_DIR if args.sample else RAW_ZIP
     if not source.exists():
         parser.error(f"No existe {source}. Consulta data/README.md para obtener los datos.")
     objective = [] if args.sample or args.no_gps else objective_zips()
-    summary = run(source, args.data_dir, objective)
+    validation = not (args.sample or args.no_validation_players) and args.data_dir == DATA_DIR
+    summary = run(source, args.data_dir, objective, validation=validation)
     if args.load:
         from dotenv import load_dotenv
 

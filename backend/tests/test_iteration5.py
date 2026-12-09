@@ -57,7 +57,10 @@ def test_state_not_number_in_language():
 
 def test_percentile_is_never_a_probability():
     text = language.percentile_text(94)
-    assert "6 %" in text and "No significa un 94 % de probabilidad" in text
+    assert text.startswith("Esta estimación está entre el 6 % de valores más elevados")
+    assert "probabilidad" not in text
+    assert language.percentile_note(94) == "No significa un 94 % de probabilidad."
+    assert "mitad baja" in language.percentile_text(30)
 
 
 def test_factor_values_use_state_language():
@@ -210,8 +213,6 @@ def test_timeline_marks_no_data_and_staff_actions(client, team):
 def test_predictions_overview_contract(client):
     overview = client.get("/api/v1/predictions").json()
     keys = [card["key"] for card in overview["cards"]]
-    assert keys == ["monitoring", "recovery", "injury"]
+    assert keys == ["monitoring", "recovery", "readiness"]  # lesión retirada (decisión B)
     monitoring = overview["cards"][0]
     assert monitoring["kind"] == "estadistico" and monitoring["status"] == "active"
-    injury = overview["cards"][2]
-    assert not injury["available_for_use"] or injury["status"] == "approved"

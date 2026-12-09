@@ -8,7 +8,7 @@ import { USE_MOCKS } from "@/mocks";
 import "./globals.css";
 
 // Interfaz: Inter (sans fina y legible, cifras tabulares). Títulos: Source Serif 4.
-// Mismo contraste serif + sans que la interfaz de Claude, con fuentes libres (OFL).
+// Contraste serif + sans con fuentes libres (OFL).
 const sans = Inter({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600"],
@@ -52,6 +52,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer className="footer">
             <span>
               StatMed Injury · Datos: SoccerMon (CC BY 4.0), 2020–2021
+              {session.data && session.data.team.synthetic_players > 0 &&
+                ` · incluye ${session.data.team.synthetic_players} perfiles sintéticos de validación`}
             </span>
             <span>Apoyo a la decisión del staff · No sustituye al criterio médico</span>
           </footer>

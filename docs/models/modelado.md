@@ -78,8 +78,8 @@ resultados. Resumen:
   0,128 por jugador) frente al baseline "molestia reciente" (0,062 / 0,104), pero el IC 95 %
   de la diferencia incluye el 0 en las dos validaciones.
 - **Puerta de calidad:** no superada → el modelo queda **registrado y no aprobado**
-  ([model card](model_card.md)); `model_outputs` está vacía y la aplicación muestra
-  "Predicción del modelo: no disponible".
+  ([model card](model_card.md)). En la iteración final el modelo de lesión se retiró de la
+  aplicación ([injury_final_results.md](injury_final_results.md)).
 - **Carga y bienestar** sin historial de molestias apenas superan la prevalencia; el GPS
   añade un indicio (por jugador, 0,300 → 0,323) que no se puede confirmar con validación
   temporal (7 positivos en el periodo con GPS).

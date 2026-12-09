@@ -1,7 +1,11 @@
 # Predicción de lesión · iteración 3
 
-**Decisión: REJECTED** (puerta v2 prerregistrada, [quality_gate.md](quality_gate.md)).
-El producto muestra "Modelo de lesión · No disponible". Código:
+> **Estado final:** la iteración final ([injury_final_results.md](injury_final_results.md))
+> confirmó el resultado y el modelo de lesión **se retiró de la aplicación** (decisión B).
+> Este documento conserva la iteración 3 como investigación.
+
+**Decisión (iteración 3): REJECTED** (puerta v2 prerregistrada, [quality_gate.md](quality_gate.md)).
+Código:
 [`src/models/injury_experiment.py`](../../src/models/injury_experiment.py) · resultados:
 `models/results/injury_summary.json`.
 

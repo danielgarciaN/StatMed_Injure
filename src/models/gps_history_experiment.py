@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 import numpy as np
 import pandas as pd
 
+from src.demo import real_only
 from src.evaluation.experiment import (
     basic_metrics,
     folds_better,
@@ -205,8 +206,8 @@ def gps_recovery(table: pd.DataFrame) -> dict:
 
 # ------------------------------------------------------------------ 2. lesión (descriptivo)
 def injury_gps_description() -> dict:
-    features = pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet")
-    episodes = pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet")
+    features = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet"))
+    episodes = real_only(pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet"))
     columns = ["hsr_7d_sum", "distance_7d_sum", "accdec_7d_sum", "sprint_7d_sum"]
     features = features[features["distance_7d_sum"].notna()]
     episodes = episodes[episodes["onset_observed"].astype(bool)]
@@ -284,12 +285,15 @@ def walk_forward(table: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     return history, {"months": log, "evaluation": evaluate_history(history, labelled)}
 
 
-def evaluate_history(history: pd.DataFrame, labelled: pd.DataFrame) -> dict:
-    merged = labelled[
-        ["player_id", "team_id", "date", "target", PERSISTENCE[PRODUCT_TARGET]]
-    ].merge(history[["player_id", "date", "score"]], on=["player_id", "date"], how="inner")
+def evaluate_history(
+    history: pd.DataFrame, labelled: pd.DataFrame, target: str = PRODUCT_TARGET
+) -> dict:
+    persistence = PERSISTENCE[target]
+    merged = labelled[["player_id", "team_id", "date", "target", persistence]].merge(
+        history[["player_id", "date", "score"]], on=["player_id", "date"], how="inner"
+    )
     merged["walk_forward"] = merged["score"]
-    merged["baseline_persistencia"] = -merged[PERSISTENCE[PRODUCT_TARGET]].fillna(0)
+    merged["baseline_persistencia"] = -merged[persistence].fillna(0)
     names = ["baseline_persistencia", "walk_forward"]
     y = merged["target"].to_numpy()
     metrics = {

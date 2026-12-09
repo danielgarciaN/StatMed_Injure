@@ -9,6 +9,7 @@ import json
 
 import pandas as pd
 
+from src.demo import real_only
 from src.models.dataset import HORIZONS, build_model_table
 from src.models.recovery_targets import add_recovery_targets, profile_targets
 from src.utils.config import DATA_DIR, ROOT, WELLNESS_VARS
@@ -17,10 +18,10 @@ OUT = ROOT / "models" / "results" / "profiling.json"
 
 
 def load():
-    days = pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet")
-    features = pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet")
-    episodes = pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet")
-    players = pd.read_parquet(DATA_DIR / "gold" / "players.parquet")
+    days = real_only(pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet"))
+    features = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet"))
+    episodes = real_only(pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet"))
+    players = real_only(pd.read_parquet(DATA_DIR / "gold" / "players.parquet"))
     return days, features, episodes, players
 
 

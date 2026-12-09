@@ -93,8 +93,8 @@ Un test impide que en los textos aparezcan "z-score", "desviación estándar", "
 - **Lo que SoccerMon no tiene** (GPS, CMJ, fuerza, asimetrías, disponibilidad oficial, RTP)
   aparece como **"No disponible en este dataset"**. Los componentes están preparados para cuando
   haya datos, pero no se rellenan con valores inventados.
-- **Sin probabilidades de lesión.** *Model insights* explica que ningún modelo superó a la
-  regla simple y por eso no se muestran puntuaciones (entrega 03).
+- **Sin probabilidades de lesión.** Ningún modelo de lesión superó a la regla simple. Tras la
+  iteración final se retiró de la aplicación: no hay tarjeta, ranking ni sección (entrega 03).
 - **Modo demostración** (`NEXT_PUBLIC_USE_MOCKS=true`) aislado en `frontend/src/mocks/`, con
   el banner visible "Datos de demostración".
 
@@ -105,7 +105,7 @@ Un test impide que en los textos aparezcan "z-score", "desviación estándar", "
 | Color de marca | **`#017CBF`**: navegación, selección, enlaces y serie principal de los gráficos |
 | Apoyo | Navy `#0B2A45` en la barra lateral y los títulos; mucho blanco |
 | Semántica | Verde = sin cambios · ámbar = atención · rojo = prioridad · gris = sin datos. **Reservados para estados**, no se usan como decoración |
-| Tipografía | **Inter** para la interfaz y las cifras (fina, muy legible, números tabulares) y **Source Serif 4** para los títulos. Es el mismo contraste serif + sans de la interfaz de Claude, con fuentes libres (OFL). Sustituye a Barlow, más condensada y pesada |
+| Tipografía | **Inter** para la interfaz y las cifras (fina, muy legible, números tabulares) y **Source Serif 4** para los títulos. Contraste serif + sans clásico, con fuentes libres (OFL). Sustituye a Barlow, más condensada y pesada |
 | Pesos | 400 para el texto y las cifras grandes, 500 para los énfasis. Sin negritas pesadas |
 | Evitado | Degradados, *glassmorphism*, emojis, 20 tarjetas iguales, bordes en todo, animaciones |
 

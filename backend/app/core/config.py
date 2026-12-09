@@ -7,6 +7,10 @@ from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[3]
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+# Instantánea de los datos YA procesados por el pipeline, incluida en el despliegue
+# (scripts/build_deploy_snapshot.py). En local, si no existe, se lee data/.
+SNAPSHOT_DIR = BACKEND_DIR / "snapshot"
 
 
 class Settings(BaseSettings):
@@ -17,7 +21,7 @@ class Settings(BaseSettings):
     # (data/), útil para ejecutar el proyecto sin credenciales.
     data_source: Literal["postgres", "files"] = "postgres"
     database_url: SecretStr | None = None
-    data_dir: Path = ROOT / "data"
+    data_dir: Path = SNAPSHOT_DIR if (SNAPSHOT_DIR / "gold").exists() else ROOT / "data"
     api_access_token: SecretStr | None = None
     cors_origins: list[str] = ["http://localhost:3000"]
 

@@ -25,6 +25,8 @@ class Team(BaseModel):
     first_date: date
     last_date: date
     default_date: date
+    # Perfiles sintéticos de validación en el conjunto (total, no por equipo).
+    synthetic_players: int = 0
 
 
 HealthDirection = Literal["improving", "worsening", "stable", "higher", "lower"]
@@ -193,7 +195,7 @@ class ModelSnapshot(BaseModel):
     """Resumen del MODELO para el equipo en la fecha (solo si hay modelo aprobado)."""
 
     available: bool
-    model_type: Literal["injury", "recovery"] = "injury"
+    model_type: Literal["recovery", "readiness"] = "recovery"
     title: str | None = None
     horizon_days: int | None = None
     model_version: str | None = None
@@ -228,8 +230,10 @@ class Dashboard(BaseModel):
     window: Window
     counts: DashboardCounts
     wellness_index: TeamMetric
-    model: ModelSnapshot
     recovery: ModelSnapshot
+    readiness: ModelSnapshot | None = None
+    # Jugadores en "Atención" para mañana en algún modelo aprobado (enlace a Predicciones).
+    model_highlights: int = 0
     attention_players: list[PlayerSummary]
     recent_alerts: list[Alert]
     wellness: list[TeamMetric]
@@ -350,6 +354,7 @@ class FollowUpSummary(BaseModel):
     what: list[SummaryItem]
     why: str | None
     tomorrow: SummaryItem | None
+    tomorrow_items: list[SummaryItem] = []
     checks: list[str]
 
 
@@ -476,12 +481,12 @@ class PredictionFactor(BaseModel):
     effect_label: str = ""  # "Aumenta la estimación" / "Reduce la estimación"
 
 
-ModelType = Literal["injury", "recovery"]
+ModelType = Literal["recovery", "readiness"]
 ModelStatus = Literal["approved", "experimental", "rejected", "none"]
 
 
 class PlayerPrediction(BaseModel):
-    """Salida de un modelo (lesión o recuperación) para un jugador. Separada de la
+    """Salida de un modelo aprobado (recuperación o disposición) para un jugador. Separada de la
     monitorización estadística y entre tipos."""
 
     model_type: ModelType
@@ -505,6 +510,7 @@ class PlayerPrediction(BaseModel):
     disclaimer: str
     prediction_text: str | None = None
     percentile_text: str | None = None
+    percentile_note: str | None = None
 
 
 class PredictionPoint(BaseModel):
@@ -543,7 +549,6 @@ class BacktestDay(BaseModel):
     readings: dict[str, float | None]
     signals: list[str]
     alert_level: Literal["attention", "priority"] | None
-    model_score_percentile: int | None
 
 
 class Backtest(BaseModel):
@@ -555,50 +560,6 @@ class Backtest(BaseModel):
     body_areas: list[str]
     severity_label: str
     days: list[BacktestDay]
-    model_status: ModelStatus
-    model_note: str
-
-
-class ModelCandidate(BaseModel):
-    name: str
-    label: str
-    kind: Literal["baseline", "model"]
-    pr_auc_temporal: float
-    pr_auc_temporal_ci: list[float]
-    pr_auc_by_player: float
-    pr_auc_by_player_ci: list[float]
-    roc_auc_temporal: float
-    recall_top_temporal: float
-    precision_top_temporal: float
-    selection_score: float
-
-
-class ModelFactor(BaseModel):
-    label: str
-    direction: str
-
-
-class ModelInsights(BaseModel):
-    available: bool
-    shown_in_product: bool
-    headline: str
-    conclusion: str
-    target: str | None = None
-    horizon_days: int | None = None
-    rows: int | None = None
-    positives: int | None = None
-    prevalence: float | None = None
-    players_with_positives: int | None = None
-    best_baseline: str | None = None
-    selected: str | None = None
-    top_share: float | None = None
-    candidates: list[ModelCandidate] = []
-    factors: list[ModelFactor] = []
-    horizons: list[dict] = []
-    best_model: str | None = None
-    registry_version: str | None = None
-    cautions: list[str] = []
-    created_at: str | None = None
 
 
 class DictionaryEntry(BaseModel):
@@ -628,7 +589,7 @@ class MethodologyItem(BaseModel):
 class ModelCard(BaseModel):
     """Tarjeta de la página Predicciones: lenguaje sencillo delante, métricas detrás."""
 
-    key: Literal["monitoring", "recovery", "injury"]
+    key: Literal["monitoring", "recovery", "readiness"]
     title: str
     question: str
     kind: Literal["estadistico", "machine_learning"]
@@ -649,3 +610,42 @@ class PredictionsOverview(BaseModel):
     intro: str
     cards: list[ModelCard]
     gps_note: str | None
+
+
+class RankingFactor(BaseModel):
+    label: str
+    value_text: str | None
+    direction: Literal["up", "down"]
+
+
+class RankingRow(BaseModel):
+    """Un jugador en el ranking de un modelo APROBADO (prioridad predictiva)."""
+
+    player_id: str
+    player_code: str
+    player_name: str
+    photo_url: str | None
+    position_label: str | None
+    team_name: str
+    level: Literal["low", "moderate", "elevated", "insufficient_data"]
+    level_label: str
+    percentile: int | None
+    data_coverage: Literal["high", "medium", "low"] | None
+    data_coverage_label: str | None
+    factors: list[RankingFactor]
+
+
+class PredictionRanking(BaseModel):
+    """Ranking de un modelo para un equipo y fecha. Vacío si el modelo no está aprobado."""
+
+    model_type: ModelType
+    title: str
+    question: str
+    status: ModelStatus
+    status_label: str
+    available: bool
+    reason: str | None
+    date: date
+    horizon_label: str
+    rows: list[RankingRow]
+    counts: dict[str, int]

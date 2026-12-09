@@ -29,9 +29,7 @@ def main() -> None:
     fixtures: dict[str, object] = {}
     with tempfile.TemporaryDirectory() as folder:
         run(SAMPLE_DIR, Path(folder))
-        repository = FilesRepository(
-            Path(folder), ROOT / "models" / "results" / "injury_summary.json"
-        )
+        repository = FilesRepository(Path(folder))
         settings = Settings(data_source="files", api_access_token=None, _env_file=None)
         with TestClient(create_app(settings, repository)) as client:
 
@@ -41,7 +39,7 @@ def main() -> None:
                 return body
 
             capture("/meta")
-            capture("/model-insights")
+            capture("/predictions")
             for team in capture("/teams"):
                 team_id = team["team_id"]
                 capture(f"/teams/{team_id}/dashboard")

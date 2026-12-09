@@ -6,6 +6,7 @@ contrato. Solo lee datos generados por el pipeline a partir de SoccerMon.
 """
 
 import json
+import logging
 import uuid
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -14,6 +15,8 @@ import pandas as pd
 
 from app.repositories.base import Row
 from app.repositories.postgres import MIN_REPORTS_FOR_DEFAULT_DATE
+
+logger = logging.getLogger(__name__)
 
 ACTION_COLUMNS = [
     "action_id",
@@ -36,7 +39,10 @@ def _rows(frame: pd.DataFrame) -> list[Row]:
 
 
 class FilesRepository:
-    def __init__(self, data_dir: Path, model_summary: Path | None = None):
+    def __init__(self, data_dir: Path, actions=None):
+        # ``actions``: repositorio (p. ej. Postgres) donde guardar la gestión de alertas. Sin
+        # él se usa un CSV local (válido en desarrollo, no en un despliegue sin disco).
+        self._action_store = actions
         gold, monitoring = data_dir / "gold", data_dir / "monitoring"
         self._players = pd.read_parquet(gold / "players.parquet")
         days = pd.read_parquet(gold / "player_days.parquet")
@@ -62,11 +68,6 @@ class FilesRepository:
         # Actuaciones del staff en local (en producción: tabla alert_actions de Supabase).
         self._actions_path = data_dir / "reference" / "alert_actions.csv"
         self._run = json.loads((data_dir / "pipeline_run.json").read_text(encoding="utf-8"))
-        self._model = (
-            json.loads(model_summary.read_text(encoding="utf-8"))
-            if model_summary and model_summary.exists()
-            else None
-        )
 
     @staticmethod
     def _filter(
@@ -112,6 +113,10 @@ class FilesRepository:
 
     def default_date(self, team_id: str) -> date | None:
         team = self._daily[self._daily["team_id"] == team_id]
+        # La fecha por defecto la marcan los datos reales, no los perfiles de validación.
+        if "is_synthetic" in self._players:
+            flagged = self._players["is_synthetic"].fillna(False).astype(bool)
+            team = team[~team["player_id"].isin(self._players.loc[flagged, "player_id"])]
         reports = team.groupby("date")["wellness_reported"].sum()
         enough = reports[reports >= MIN_REPORTS_FOR_DEFAULT_DATE]
         return enough.index.max().date() if len(enough) else None
@@ -152,6 +157,12 @@ class FilesRepository:
         return pd.read_csv(self._actions_path, dtype=str, keep_default_na=False)
 
     def alert_actions(self, alert_ids: list[str]) -> dict[str, list[Row]]:
+        if self._action_store is not None:
+            try:
+                return self._action_store.alert_actions(alert_ids)
+            except Exception:  # p. ej. Supabase pausado: el resto de la app sigue funcionando
+                logger.warning("Gestión de alertas no disponible (lectura)", exc_info=True)
+                return {}
         frame = self._actions()
         frame = frame[frame["alert_id"].isin(alert_ids)].sort_values("created_at")
         result: dict[str, list[Row]] = {}
@@ -162,6 +173,8 @@ class FilesRepository:
         return result
 
     def add_alert_action(self, row: Row) -> Row:
+        if self._action_store is not None:
+            return self._action_store.add_alert_action(row)
         stored = {
             **row,
             "action_id": str(uuid.uuid4()),
@@ -184,7 +197,9 @@ class FilesRepository:
             return pd.DataFrame()
         return self._outputs[self._outputs["model_type"] == model_type]
 
-    def team_model_outputs(self, team_id: str, day: date, model_type: str = "injury") -> list[Row]:
+    def team_model_outputs(
+        self, team_id: str, day: date, model_type: str = "recovery"
+    ) -> list[Row]:
         outputs = self._outputs_of(model_type)
         if outputs.empty:
             return []
@@ -192,7 +207,7 @@ class FilesRepository:
         frame = outputs[(outputs["date"] == pd.Timestamp(day)) & outputs["player_id"].isin(team)]
         return _rows(frame)
 
-    def model_outputs(self, player_id, date_from, date_to, model_type="injury") -> list[Row]:
+    def model_outputs(self, player_id, date_from, date_to, model_type="recovery") -> list[Row]:
         outputs = self._outputs_of(model_type)
         if outputs.empty:
             return []
@@ -201,9 +216,6 @@ class FilesRepository:
 
     def pipeline_run(self) -> Row | None:
         return self._run
-
-    def model_run(self) -> Row | None:
-        return self._model
 
     def data_dictionary(self) -> list[Row]:
         frame = self._dictionary.rename(columns={"column": "column_name"})

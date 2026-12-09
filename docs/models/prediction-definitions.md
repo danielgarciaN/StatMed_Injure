@@ -6,7 +6,11 @@
 |---|---|---|---|
 | A · Seguimiento estadístico | ¿Qué está ocurriendo ahora? | Compara al jugador consigo mismo. **No es ML** | Siempre activo |
 | B · Recuperación prevista | ¿Cómo podría responder mañana? | ML: más dolor muscular de lo habitual mañana | Aprobado (puerta v2) |
-| C · Modelo de lesión | ¿El patrón reciente se parece a los que precedieron molestias? | ML experimental. **No diagnostica** | No aprobado: sin salidas en la app |
+| C · Disposición prevista | ¿Cómo de preparado puede sentirse mañana? | ML con GPS: menor disposición de lo habitual mañana (solo días con GPS) | Aprobado (adenda GPS 2021) |
+
+El **modelo de lesión** se investigó hasta la iteración final y se **retiró de la
+aplicación** (decisión B, [injury_final_results.md](injury_final_results.md)): no hay
+tarjeta, ranking, salida por jugador ni endpoint.
 
 La página **Predicciones** (`/predictions`) explica cada modelo en lenguaje sencillo: qué
 predice, el horizonte, qué datos usa, qué devuelve, el resultado de la validación, sus
@@ -47,3 +51,29 @@ C-index) quedan detrás de "Ver metodología". Las cifras llegan del catálogo d
 - **Explicación del gráfico (en la app):** qué se predice, qué es el eje Y (percentil
   0–100; 100 = entre las más altas), qué es el percentil, con qué evento real se compara y
   el horizonte (1 día).
+
+## Página Predicciones (iteración 6): herramienta de la mañana
+
+- **Arriba:** cuatro conceptos en una línea cada uno y el botón **"Cómo funcionan los
+  modelos"** (`/predictions/modelos`, con las tarjetas y la metodología).
+- **Rankings** de los modelos **aprobados** (`GET /teams/{equipo}/predictions?model=…`):
+  - **Recuperación prevista · mañana** y **Disposición prevista · mañana**.
+  - Columnas: jugador (avatar y equipo), resultado (Atención / Seguimiento / Normal / Datos
+    insuficientes), percentil (con la explicación en un tooltip), cobertura, los 3 factores
+    principales con su valor, y "Ver jugador".
+  - **Orden:** Atención → Seguimiento → Normal → Datos insuficientes; dentro de cada nivel,
+    percentil descendente.
+- **Filtros:** equipo, modelo, resultado y cobertura. La fecha se elige con el selector
+  global.
+- **Modelo de lesión:** retirado. `model=injury` devuelve 422.
+- **Percentil:** "Percentil 94 · Esta estimación está entre el 6 % de valores más elevados
+  que produjo el modelo durante su validación". Debajo: "No significa un 94 % de
+  probabilidad".
+- **Histórico:**
+  - la línea azul es la estimación del modelo;
+  - un **triángulo rojo pegado al eje inferior** marca que al día siguiente ocurrió el evento;
+  - **ya no hay barras de 0 a 100**;
+  - dos frases a la vista y la metodología detrás de "Ver metodología".
+- **Dashboard:** un enlace ("N jugadores destacados por los modelos para mañana →
+  Predicciones") que solo aparece si hay jugadores en Atención.
+

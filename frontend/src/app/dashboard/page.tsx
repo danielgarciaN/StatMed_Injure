@@ -131,7 +131,7 @@ export default async function DashboardPage() {
           id="recuperacion"
           title="Recuperación prevista · mañana"
           actions={<span className="source-chip model">Machine Learning · modelo aprobado</span>}
-          help="Modelo de recuperación: estima qué jugadores marcarán mañana más dolor muscular de lo habitual para ellos. Independiente de las alertas y del modelo de lesión. No es un diagnóstico."
+          help="Modelo de recuperación: estima qué jugadores marcarán mañana más dolor muscular de lo habitual para ellos. Independiente de las alertas. No es un diagnóstico."
         >
           <div className="stat-row narrow">
             <StatTile label="Atención" value={data.recovery.elevated} tone="priority" />
@@ -142,22 +142,12 @@ export default async function DashboardPage() {
           <p className="muted">
             {data.recovery.players_scored} jugadores con cuestionario hoy · modelo {data.recovery.model_version}
           </p>
-        </Section>
-      )}
-
-      {data.model.available && (
-        <Section
-          id="modelo"
-          title="Predicción del modelo"
-          actions={<span className="source-chip model">Machine Learning</span>}
-          help={`Estimación del modelo para los próximos ${data.model.horizon_days} días a partir de patrones que precedieron molestias en el histórico. Independiente de las alertas del seguimiento diario. No es un diagnóstico.`}
-        >
-          <div className="stat-row narrow">
-            <StatTile label="Nivel elevado" value={data.model.elevated} tone="priority" />
-            <StatTile label="Nivel moderado" value={data.model.moderate} tone="attention" />
-            <StatTile label="Nivel bajo" value={data.model.low} tone="normal" />
-          </div>
-          <p className="muted">Modelo {data.model.model_version} · {data.model.players_scored} jugadores con predicción hoy</p>
+          {data.model_highlights > 0 && (
+            <Link className="text-link" href="/predictions">
+              {data.model_highlights} {data.model_highlights === 1 ? "jugador destacado" : "jugadores destacados"} por
+              los modelos para mañana → Predicciones
+            </Link>
+          )}
         </Section>
       )}
 

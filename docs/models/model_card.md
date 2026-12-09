@@ -1,5 +1,18 @@
 # Model cards
 
+## 0. Disposición prevista + GPS · `readiness-gps-low_readiness_next_day-xgboost` — **APPROVED** (en producto desde la iteración 6)
+
+| | |
+|---|---|
+| Tarea | ¿Marcará mañana el jugador menor disposición para entrenar de lo habitual para él? (z(t+1) ≤ −1) |
+| Tipo | XGBoost con las 49 variables de recuperación más 15 GPS (carga del día y de 7 días) |
+| Ámbito | Solo días con cuestionario y sesión GPS (junio–diciembre 2020, febrero–noviembre 2021) |
+| Aprobación | Adenda prerregistrada (commit `4371b85`), puerta v2 sin cambios: con GPS 0,478 / 0,496 frente a 0,425 / 0,462 sin GPS; IC 95 % de la mejora [+0,02, +0,09] / [+0,01, +0,06] |
+| Reevaluación (iteración final) | Tras corregir las sumas GPS de 7 días (día sin registro ≠ 0): 0,474 / 0,503, IC inferior +0,020 / +0,017 → **sigue APPROVED**. Versión `…-20261204` |
+| Histórico (walk-forward) | 11 meses: PR-AUC 0,462 frente a 0,142 de la persistencia; gana en 11 de 11 |
+| Salida | Normal / Seguimiento / Atención (umbrales de su validación temporal), percentil y factores con valor |
+| Limitaciones | Sin GPS no hay estimación; disposición es subjetiva (no es disponibilidad médica); no es una predicción de lesión |
+
 ## 1. Recuperación · `recovery-high_soreness_next_day-xgboost` — **APPROVED** (en producto)
 
 | | |
@@ -19,7 +32,16 @@
 Los modelos de disposición, fatiga y bienestar también están aprobados y registrados; el
 producto muestra solo dolor muscular para no multiplicar alertas.
 
-## 2. Lesión · `injury7d-regresion_logistica-v3` — **REJECTED**
+## 2. Lesión · iteración final — **REJECTED · retirado de la aplicación (decisión B)**
+
+Prerregistro `974cbf5`. Candidato elegido con los cortes 1–2: regresión logística con
+imputación causal "último valor ≤ 7 días + mediana personal" (LR-abs-locf). PR-AUC 0,052 /
+0,134 frente a 0,062 / 0,104 de "molestia reciente"; IC de la mejora [−0,053, +0,014] /
+[−0,027, +0,096] → REJECTED. Ningún candidato cumple C1; Cox, riesgo discreto y DeepHit no
+superan a la regla simple en el tiempo. **El modelo de lesión no aparece en la aplicación**;
+la investigación se conserva. Detalle: [injury_final_results.md](injury_final_results.md).
+
+## 2b. Lesión · `injury7d-regresion_logistica-v3` — **REJECTED** (iteración 3)
 
 Iteración 3 con features absolutas + personales y ajuste interno: PR-AUC 0,059 / 0,110
 frente a 0,062 / 0,104 de la regla "molestia reciente"; IC de la mejora incluye el 0. No
@@ -60,9 +82,8 @@ criterio del fisioterapeuta.
 Datos anonimizados (CC BY 4.0). El nivel del modelo no debe usarse para decisiones de
 selección o contrato. Un nivel "elevado" significa "conviene revisar", nunca "lesionado".
 
-## Cómo se aprobaría
+## Cómo se reabriría
 
-Si con más datos el IC 95 % de su mejora de PR-AUC frente al mejor baseline queda por
-encima de 0 en las dos validaciones, `train.py` lo registra como `approved: true` y la
-siguiente ejecución del pipeline escribe `model_outputs`. La aplicación lo muestra sin
-cambios de código.
+El modelo de lesión se retiró de la aplicación (inferencia, API y frontend). Reabrirlo exige
+datos nuevos (lesiones diagnosticadas, más clubes o temporadas), un prerregistro nuevo y
+volver a integrar su salida en el producto; no basta con cambiar un registro.

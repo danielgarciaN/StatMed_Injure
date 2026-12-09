@@ -1,0 +1,26 @@
+{"episodes_total": 40, "onsets_observed": 33, "players_with_onsets": 12, "players_total": 78, "onsets_per_player": {"A16": 1, "B19": 1, "B13": 1, "B04": 1, "A13": 2, "A09": 2, "A21": 2, "A07": 3, "A10": 3, "A22": 3, "A06": 6, "A05": 8}, "by_team": {"A": 30, "B": 3}, "by_year": {"2020": 24, "2021": 9}, "by_severity": {"major": 10, "minor": 23}, "median_duration_days": 1.0, "rows_h7": 23665, "positive_rows_h7": 210, "onsets_with_rows_h7": 30, "note": "Los positivos por d\u00eda no son eventos: cada inicio marca hasta 7 filas."}
+{"gps_days": 9953, "share_with_7d_sum_before": 1.0, "share_with_7d_sum_after": 0.806, "median_abs_diff_m_where_both": 0.0, "share_identical_where_both": 1.0, "withdrawn_days_old_median_m": 13387.0, "kept_days_old_median_m": 23723.0, "rule": "Antes: d\u00eda sin GPS = 0. Ahora: desconocido si el equipo registr\u00f3 GPS (\u2265 3 jugadores) y el jugador no; 0 si el equipo no registr\u00f3. Suma con \u2265 6 d\u00edas conocidos."}
+rolling_origin 7 LR-abs listo
+rolling_origin 7 LR-full listo
+rolling_origin 7 LR-abs-locf listo
+rolling_origin 7 LR-abs-team listo
+rolling_origin 7 RF-full listo
+rolling_origin 7 XGB-full listo
+leave_one_player_out 7 LR-abs listo
+leave_one_player_out 7 LR-full listo
+leave_one_player_out 7 LR-abs-locf listo
+leave_one_player_out 7 LR-abs-team listo
+leave_one_player_out 7 RF-full listo
+leave_one_player_out 7 XGB-full listo
+selección {'LR-abs': 0.0597, 'LR-full': 0.0559, 'LR-abs-locf': 0.1241, 'LR-abs-team': 0.0885, 'RF-full': 0.0719, 'XGB-full': 0.1124} -> LR-abs-locf
+puerta {'LR-abs': 'rejected', 'LR-full': 'rejected', 'LR-abs-locf': 'rejected', 'LR-abs-team': 'experimental', 'RF-full': 'rejected', 'XGB-full': 'rejected'}
+rolling_origin 1 LR-abs-locf listo
+horizonte 1 {'rows': 20939, 'positive_rows': 19, 'prevalence': 0.0009, 'best_baseline': 'baseline_lesion_reciente', 'LR-abs-locf': {'pr_auc': 0.006231845857069879, 'roc_auc': 0.775435242024756, 'episode_recall': 0.47368421052631576, 'episodes_detected': 9}, 'baseline_lesion_reciente': {'pr_auc': 0.00823709117989542, 'roc_auc': 0.8522051423971018, 'episode_recall': 0.5263157894736842, 'episodes_detected': 10}}
+rolling_origin 3 LR-abs-locf listo
+horizonte 3 {'rows': 20868, 'positive_rows': 57, 'prevalence': 0.0027, 'best_baseline': 'baseline_lesion_reciente', 'LR-abs-locf': {'pr_auc': 0.019439552387543056, 'roc_auc': 0.7745996339655057, 'episode_recall': 0.5789473684210527, 'episodes_detected': 11}, 'baseline_lesion_reciente': {'pr_auc': 0.02420706594645397, 'roc_auc': 0.8534268736085082, 'episode_recall': 0.5263157894736842, 'episodes_detected': 10}}
+rolling_origin 5 LR-abs-locf listo
+horizonte 5 {'rows': 20794, 'positive_rows': 95, 'prevalence': 0.0046, 'best_baseline': 'baseline_lesion_reciente', 'LR-abs-locf': {'pr_auc': 0.031154188435604115, 'roc_auc': 0.7875976718936333, 'episode_recall': 0.7368421052631579, 'episodes_detected': 14}, 'baseline_lesion_reciente': {'pr_auc': 0.041707254422176925, 'roc_auc': 0.8546484574642558, 'episode_recall': 0.5263157894736842, 'episodes_detected': 10}}
+horizonte 7 {'rows': 20716, 'positive_rows': 133, 'prevalence': 0.0064, 'best_baseline': 'baseline_lesion_reciente', 'LR-abs-locf': {'pr_auc': 0.05190157156018031, 'roc_auc': 0.7917794047865618, 'episode_recall': 0.631578947368421, 'episodes_detected': 12}, 'baseline_lesion_reciente': {'pr_auc': 0.061951318686313955, 'roc_auc': 0.8558643365446117, 'episode_recall': 0.5263157894736842, 'episodes_detected': 10}}
+supervivencia cronológica {'c_index_mean': {'cox': 0.765, 'riesgo_discreto': 0.738, 'deephit': 0.682, 'baseline_lesion_reciente': 0.853}, 'brier_7d_mean': {'cox': 0.0069, 'riesgo_discreto': 0.00751, 'deephit': 0.4617, 'prevalencia': 0.00663}}
+supervivencia grupos {'c_index_mean': {'cox': 0.808, 'riesgo_discreto': 0.767, 'deephit': 0.597, 'baseline_lesion_reciente': 0.702}, 'brier_7d_mean': {'cox': 0.00937, 'riesgo_discreto': 0.0091, 'deephit': 0.6766, 'prevalencia': 0.0098}}
+DECISIÓN B · elegido LR-abs-locf rejected

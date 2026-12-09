@@ -17,7 +17,7 @@ STATUS_LABELS = {
     "active": "Siempre activo",
     "approved": "Validado internamente · disponible",
     "experimental": "Experimental · no disponible para uso",
-    "rejected": "Experimental · no aprobado para uso",
+    "rejected": "Experimental · no validado para uso operativo",
     "none": "Sin experimento",
 }
 
@@ -139,59 +139,61 @@ def recovery_card(block: dict | None, status: dict) -> schemas.ModelCard:
     )
 
 
-def injury_card(block: dict | None, status: dict) -> schemas.ModelCard:
+def readiness_card(block: dict | None, status: dict) -> schemas.ModelCard:
     state = status.get("status", "none") if block else "none"
     methodology: list[schemas.MethodologyItem] = []
+    validation = None
     if block:
-        methodology = [
+        wf = block["walk_forward"]
+        validation = (
+            f"En el histórico fuera de muestra ({wf['months']} meses con GPS, reentrenando cada "
+            "mes solo con el pasado), ordenó mejor que una referencia simple en "
+            f"{wf['months_better']} de {wf['months']} meses. Añadir GPS mejoró de forma "
+            "significativa al mismo modelo sin GPS."
+        )
+        methodology.append(
             schemas.MethodologyItem(
-                label="PR-AUC temporal / por jugador",
+                label="Histórico walk-forward · PR-AUC",
                 value=(
-                    f"{_num(block['pr_auc_temporal'])} / {_num(block['pr_auc_lopo'])} frente a "
-                    f"{_num(block['baseline_pr_auc_temporal'])} / "
-                    f"{_num(block['baseline_pr_auc_lopo'])} de la regla «molestia reciente»"
+                    f"{_num(wf['pr_auc'])} frente a {_num(wf['baseline_pr_auc'])} de la "
+                    f"persistencia; {wf['rows']} días, {wf['positives']} positivos"
                 ),
-            ),
-            schemas.MethodologyItem(
-                label="Eventos disponibles",
-                value=(
-                    f"{block['dataset']['onsets_observed']} inicios de molestia observados en "
-                    f"{block['dataset']['players_with_positives']} jugadores"
-                ),
-            ),
-        ]
-        if block.get("deephit"):
+            )
+        )
+        if block.get("gate"):
+            gate = block["gate"]
             methodology.append(
                 schemas.MethodologyItem(
-                    label="Supervivencia (DeepHit) · C-index",
+                    label="Con GPS frente a sin GPS (temporal / por jugador)",
                     value=(
-                        f"{_num(block['deephit']['c_index'])} frente a "
-                        f"{_num(block['deephit']['baseline_c_index'])} de la regla simple"
+                        f"{_num(gate['con_gps'][0])} / {_num(gate['con_gps'][1])} frente a "
+                        f"{_num(gate['sin_gps'][0])} / {_num(gate['sin_gps'][1])}; IC 95 % de "
+                        f"la mejora temporal {_num(gate['diff_ci_temporal'][0])} a "
+                        f"{_num(gate['diff_ci_temporal'][1])} (adenda prerregistrada)"
                     ),
                 )
             )
     return schemas.ModelCard(
-        key="injury",
-        title="Modelo de lesión · próximos días",
-        question="¿El patrón reciente se parece a patrones que precedieron lesiones?",
+        key="readiness",
+        title="Disposición prevista · mañana",
+        question="¿Cómo de preparado puede sentirse para entrenar mañana?",
         kind="machine_learning",
         status=state,
         status_label=STATUS_LABELS.get(state, state),
         available_for_use=bool(status.get("available")),
-        predicts="Si empezará un episodio de molestias en los próximos 7 días. No diagnostica.",
-        horizon="7 días",
-        data_used="Bienestar, carga, comparaciones personales e historial de molestias.",
-        output="Ninguna salida en la aplicación mientras no supere la puerta de calidad.",
-        validation_plain=None,
-        reason=(
-            "Los resultados actuales no son lo bastante fiables para usarlo como herramienta "
-            "operativa: no supera de forma consistente a una regla simple (molestia reciente)."
-            if state != "approved"
-            else None
+        predicts=(
+            "Si mañana el jugador marcará menor disposición para entrenar de lo habitual para "
+            "él. No es una predicción de lesión."
         ),
+        horizon="1 día",
+        data_used="Bienestar, carga reciente y GPS (solo días con sesión GPS).",
+        output="Normal / Seguimiento / Atención, percentil y factores con su valor.",
+        validation_plain=validation,
+        reason=None,
         limitations=[
-            "Muy pocos eventos (molestias autorreportadas, no diagnósticos).",
-            "Se mantiene visible como experimento; no se usa para decidir.",
+            "Sin sesión GPS ese día no hay estimación.",
+            "Disposición es una respuesta subjetiva: no indica disponibilidad médica.",
+            "El percentil ordena jugadores; no es una probabilidad.",
         ],
         methodology=methodology,
     )
@@ -221,7 +223,7 @@ def gps_note(block: dict | None) -> str | None:
     if approved:
         parts.append(
             f"Mejora de forma demostrable (puerta de calidad superada): {', '.join(approved)}. "
-            "Se propone como variante para los días con GPS; todavía no se usa en la app."
+            "En uso como «Disposición prevista» en los días con GPS."
         )
     if experimental:
         parts.append(
@@ -241,7 +243,7 @@ def build(overview: dict, statuses: dict) -> schemas.PredictionsOverview:
         cards=[
             monitoring_card(),
             recovery_card(overview.get("recovery"), statuses.get("recovery", {})),
-            injury_card(overview.get("injury"), statuses.get("injury", {})),
+            readiness_card(overview.get("readiness"), statuses.get("readiness", {})),
         ],
         gps_note=gps_note(overview.get("gps")),
     )

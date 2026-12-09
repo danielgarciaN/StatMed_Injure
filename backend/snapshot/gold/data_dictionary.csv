@@ -1,0 +1,47 @@
+column,type,unit,description,nullable
+player_id,texto,-,Identificador anonimizado de la jugadora (TeamX-uuid).,No
+team_id,texto,A | B,Equipo de la jugadora.,No
+date,fecha,ISO,Día natural.,No
+daily_load,número,UA (sRPE),Carga del día = suma de RPE x minutos de sus sesiones. 0 solo en descanso del equipo (team_rest).,"Sí: carga desconocida (no_data, injured, ill)"
+n_sessions,entero,sesiones,Número de sesiones reportadas ese día.,No
+session_minutes,número,min,Minutos totales de sesión del día.,No
+rpe_mean,número,1-10,RPE medio del día ponderado por duración.,Sí: días sin sesión
+rpe_max,número,1-10,RPE más alto del día.,Sí: días sin sesión
+has_session,booleano,-,Hay al menos una sesión reportada. Falso = descanso o sesión no reportada.,No
+team_sessions,entero,jugadores,Jugadores del equipo con sesión registrada ese día.,No
+day_state,texto,match | training | injured | ill | team_rest | no_data,Qué sabemos del día. no_data = sin sesión mientras el equipo entrenaba.,No
+load_known,booleano,-,La carga del día es conocida (sesión registrada o descanso del equipo).,No
+fatigue,número,1-5 (5 = muy fresca),Fatiga percibida.,Sí: no reportó
+mood,número,1-5 (5 = muy buen ánimo),Estado de ánimo.,Sí: no reportó
+readiness,número,1-10 (10 = lista),Disposición para entrenar.,Sí: no reportó
+sleep_duration_h,número,horas,Horas de sueño (3-14 h; fuera de rango se anula).,Sí
+sleep_quality,número,1-5 (5 = muy buena),Calidad del sueño.,Sí: no reportó
+soreness,número,1-5 (5 = sin dolor),Dolor muscular percibido.,Sí: no reportó
+stress,número,1-5 (5 = relajada),Estrés percibido.,Sí: no reportó
+wellness_reported,booleano,-,Respondió al cuestionario de bienestar.,No
+injury_reported,booleano,-,Reportó dolor/lesión ese día (autorreporte).,No
+injury_areas,texto,zonas separadas por ;,Zonas corporales reportadas ese día.,Sí: sin reporte
+injury_max_severity,texto,minor | major,Mayor severidad reportada ese día (dolor leve / importante).,Sí: sin reporte
+injury_episode_id,texto,-,Episodio al que pertenece el día (entre primer y último reporte).,Sí: fuera de episodio
+in_injury_episode,booleano,-,El día está dentro de un episodio.,No
+injury_onset,booleano,-,Primer día de un episodio.,No
+illness_reported,booleano,-,Reportó síntomas de enfermedad.,No
+illness_symptoms,texto,síntomas separados por ;,Síntomas reportados.,Sí: sin reporte
+match_reported,booleano,-,La jugadora valoró un partido ese día.,No
+team_performance,número,1-10,Valoración del rendimiento del equipo en el partido.,Sí: sin partido
+offensive_performance,número,1-10,Valoración del rendimiento ofensivo propio.,Sí: sin partido
+defensive_performance,número,1-10,Valoración del rendimiento defensivo propio.,Sí: sin partido
+team_match_day,booleano,-,Alguna jugadora del equipo reportó partido ese día.,No
+has_gps,booleano,-,Hay registro GPS (STATSports) ese día.,No
+gps_active_min,número,min,Minutos entre el primer y el último movimiento (> 1 m/s).,Sí: sin GPS
+total_distance_m,número,m,"Distancia total (velocidad GPS × tiempo, 10 Hz).",Sí: sin GPS
+distance_per_min,número,m/min,Distancia total / minutos activos.,Sí: sin GPS
+avg_speed_kmh,número,km/h,Velocidad media en movimiento.,Sí: sin GPS
+max_speed_kmh,número,km/h,Velocidad máxima (velocidades > 36 km/h se descartan).,Sí: sin GPS
+hsr_distance_m,número,m,Distancia a alta velocidad (≥ 18 km/h).,Sí: sin GPS
+sprint_distance_m,número,m,"Distancia en sprint (≥ 22,5 km/h).",Sí: sin GPS
+sprint_count,entero,esfuerzos,"Sprints de al menos 0,5 s.",Sí: sin GPS
+accelerations,entero,esfuerzos,"Aceleraciones > 2 m/s² de al menos 0,5 s.",Sí: sin GPS
+decelerations,entero,esfuerzos,"Deceleraciones < -2 m/s² de al menos 0,5 s.",Sí: sin GPS
+hr_mean,número,lpm,Frecuencia cardiaca media (si hay banda; valores constantes = nulo).,Sí
+hr_max,número,lpm,Frecuencia cardiaca máxima.,Sí

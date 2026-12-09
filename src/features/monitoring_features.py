@@ -13,6 +13,7 @@ que una ventana de N filas equivale a N días.
 import numpy as np
 import pandas as pd
 
+from src.demo import real_only
 from src.utils.config import WELLNESS_VARS
 
 # --- Parámetros de las ventanas (documentados en docs/methodology/features.md) -----
@@ -36,6 +37,8 @@ STD_FLOOR = {
     "sleep_duration_h": 0.75,
 }
 LOAD_STD_FLOOR_SHARE = 0.15  # suelo = 15 % de su carga semanal habitual
+# El equipo "registró GPS" ese día si al menos estos jugadores reales lo llevan.
+TEAM_GPS_MIN_PLAYERS = 3
 # Días con carga CONOCIDA necesarios (ver day_state en Gold). Un día sin dato no es 0.
 LOAD_MIN_KNOWN_7D_SHOW = 4  # "carga registrada 7 días" se publica (con su cobertura)
 LOAD_MIN_KNOWN_7D = 6  # comparaciones (z, ratio 7:28, × referencia, señales)
@@ -139,29 +142,58 @@ def build_features(player_days: pd.DataFrame) -> pd.DataFrame:
         out[f"{variable}_7d_vs_usual"] = out[f"{variable}_7d_mean"] - usual
 
     # ---- Carga externa (GPS) ----------------------------------------------------------
-    # Dentro del periodo con GPS, un día sin registro suma 0 (no entrenó con GPS). Si en
-    # los 28 días previos no hay ningún registro, el jugador está fuera de cobertura y las
-    # features quedan nulas (nunca 0).
+    # Misma regla que la carga interna (iteración final): un día cuenta si el jugador tiene
+    # registro GPS (su valor) o si su EQUIPO no registró GPS ese día (< 3 jugadores reales:
+    # no hubo sesión de campo con seguimiento → 0 de carga externa medida). Si el equipo sí
+    # registró y él no, el día es DESCONOCIDO (no jugó, no llevó el dispositivo, molestia…):
+    # no suma 0. Las sumas de 7 días exigen LOAD_MIN_KNOWN_7D días conocidos; fuera de
+    # cobertura (sin GPS propio en 28 días) todo es nulo.
     if "has_gps" in days:
         has_gps = days["has_gps"].astype(bool)
+        team_gps = (
+            real_only(days[["player_id", "team_id", "date"]].assign(g=has_gps.astype(int)))
+            .groupby(["team_id", "date"])["g"]
+            .sum()
+        )
+        team_tracked = (
+            days[["team_id", "date"]]
+            .merge(team_gps.rename("tracked").reset_index(), on=["team_id", "date"], how="left")[
+                "tracked"
+            ]
+            .fillna(0)
+            .to_numpy()
+        )
+        rest = pd.Series(team_tracked < TEAM_GPS_MIN_PLAYERS, index=days.index)
         covered = _rolling(has_gps.astype(float), keys, CHRONIC_DAYS, 1, "sum") > 0
+        known = (has_gps | rest).astype(float)
+        out["gps_known_days_7d"] = _rolling(known, keys, ACUTE_DAYS, 1, "sum").where(covered)
+
+        def gps_value(column: str) -> pd.Series:
+            return days[column].where(has_gps, np.where(rest, 0.0, np.nan)).astype(float)
+
         for column, name in (
             ("total_distance_m", "distance_7d_sum"),
             ("hsr_distance_m", "hsr_7d_sum"),
             ("sprint_distance_m", "sprint_7d_sum"),
         ):
-            value = days[column].fillna(0.0)
-            out[name] = _rolling(value, keys, ACUTE_DAYS, 1, "sum").where(covered)
+            out[name] = _rolling(
+                gps_value(column), keys, ACUTE_DAYS, LOAD_MIN_KNOWN_7D, "sum"
+            ).where(covered)
         accdec = (days["accelerations"].fillna(0) + days["decelerations"].fillna(0)).astype(float)
-        out["accdec_7d_sum"] = _rolling(accdec, keys, ACUTE_DAYS, 1, "sum").where(covered)
+        accdec = accdec.where(has_gps, np.where(rest, 0.0, np.nan))
+        out["accdec_7d_sum"] = _rolling(accdec, keys, ACUTE_DAYS, LOAD_MIN_KNOWN_7D, "sum").where(
+            covered
+        )
         out["max_speed_28d"] = _rolling(days["max_speed_kmh"], keys, CHRONIC_DAYS, 1, "max")
         out["gps_days_7d"] = _rolling(has_gps.astype(float), keys, ACUTE_DAYS, 1, "sum").where(
             covered
         )
-        hsr_28 = _rolling(days["hsr_distance_m"].fillna(0.0), keys, CHRONIC_DAYS, 1, "sum")
+        hsr_28 = _rolling(
+            gps_value("hsr_distance_m"), keys, CHRONIC_DAYS, LOAD_MIN_KNOWN_28D, "sum"
+        )
         # Alta velocidad reciente frente a su media semanal de las últimas 4 semanas.
         out["hsr_acwr"] = (out["hsr_7d_sum"] / (hsr_28 / 4)).where(covered & (hsr_28 > 0))
-        # Alta velocidad semanal frente a SUS semanas previas (como load_7d_z).
+        # Alta velocidad semanal frente a SUS semanas previas completas (como load_7d_z).
         previous_hsr = out["hsr_7d_sum"].groupby(keys, sort=False).shift(ACUTE_DAYS)
         hsr_usual = _rolling(previous_hsr, keys, LOAD_BASELINE_DAYS, LOAD_BASELINE_MIN_DAYS, "mean")
         hsr_std = _rolling(previous_hsr, keys, LOAD_BASELINE_DAYS, LOAD_BASELINE_MIN_DAYS, "std")
@@ -227,6 +259,7 @@ FEATURE_GROUPS = {
         "accdec_7d_sum",
         "max_speed_28d",
         "gps_days_7d",
+        "gps_known_days_7d",
         "hsr_acwr",
         "hsr_7d_z",
     ],
@@ -250,7 +283,7 @@ def team_reference_bands(features: pd.DataFrame) -> dict:
     con toda la temporada observada del equipo, como haría un club con su histórico.
     """
     out: dict = {}
-    for team, group in features.groupby("team_id"):
+    for team, group in real_only(features).groupby("team_id"):
         out[str(team)] = {
             metric: {
                 "p75": round(float(group[metric].quantile(0.75)), 2),

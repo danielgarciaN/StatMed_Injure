@@ -75,3 +75,16 @@ Las D1–D10 vienen del encargo del proyecto; las siguientes (A…) se toman dur
 
 **A25 · Disposición + GPS aprobado, pero no desplegado.** Con 2020–2021 y la puerta sin cambios, el GPS mejora de forma significativa la predicción de disposición baja de mañana. Por la regla prerregistrada, se propone como variante para días con GPS. No se despliega en esta iteración porque añadiría un segundo target que solo existe en días con GPS; es una decisión de producto pendiente.
 
+**A26 · Disposición prevista + GPS en producto.** Lo aprobó la adenda prerregistrada (puerta sin cambios). Se despliega como tercer tipo de modelo (`readiness`), solo en días con cuestionario y sesión GPS, con umbrales de su propia validación temporal y un histórico walk-forward (0,464 frente a 0,142, 11 de 11 meses). Nunca se presenta como lesión.
+
+**A27 · Modelo de lesión congelado.** No se entrenan ni ajustan modelos de lesión hasta tener más episodios. La app usa un único texto de estado ("Experimental · no validado para uso operativo") y la página Predicciones no muestra ranking de lesión.
+
+**A28 · Escenarios de validación en un conjunto de datos separado.** Los jugadores DEMO se generan en formato SoccerMon (incluido GPS crudo a 10 Hz) y pasan por el mismo pipeline, pero solo existen en `data/demo`: IDs con un prefijo reservado, códigos `DEMO-*` sin renumerar a los reales, aviso "MODO VALIDACIÓN" en la app y bloqueo de carga en Supabase. Nada se marca a mano: se documenta lo que el sistema detecta realmente, incluido un resultado no esperado (DEMO-A02).
+
+**A29 · Los perfiles de validación pasan al conjunto normal (sustituye a A28).** A petición del autor, para la prueba a ciegas con el fisioterapeuta: cuatro perfiles sintéticos (A41, A42, B39, B40) con código e id corrientes, sin modo aparte. Se mantienen identificados (`is_synthetic`, lista cerrada), fuera de todo entrenamiento y métrica, sin alterar ninguna fila real (comprobado), y el pie de la app indica que existen sin decir cuáles. Se quitan con `--no-validation-players`.
+
+**A30 · Modelo de lesión retirado de la aplicación (iteración final, decisión B).** Se aplicó el prerregistro `974cbf5` sin cambiar criterios:
+- 6 candidatos de clasificación; el elegido con los cortes 1–2 (LR-abs-locf) es REJECTED y ningún candidato cumple C1;
+- Cox, riesgo discreto y DeepHit no superan a la regla "molestia reciente" en el tiempo.
+
+Se elimina de la aplicación (inferencia, API, perfil, Predicciones, modelos, dashboard y backtesting); la investigación se conserva en el repositorio. Antes se corrigieron las sumas GPS de 7 días (día sin registro ≠ 0); Disposición + GPS se reevaluó y sigue APPROVED. Sustituye a A27.

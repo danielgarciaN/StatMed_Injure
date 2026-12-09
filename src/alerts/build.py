@@ -78,7 +78,7 @@ def explain_signal(signal) -> str:
     if signal.signal_type == "readiness_low":
         return (
             f"Disposición para entrenar en {format_number(signal.value)} de 10 "
-            f"(umbral de revisión: {config.READINESS_LOW})."
+            f"(regla de seguimiento: revisar con {config.READINESS_LOW} o menos)."
         )
 
     if signal.signal_type == "load_above_usual":

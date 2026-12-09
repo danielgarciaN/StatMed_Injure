@@ -34,17 +34,21 @@ export function FollowUpSummaryBlock({ summary }: { summary: FollowUpSummary }) 
         </div>
         <div className="summary-q">
           <h3>¿Qué podría pasar mañana?</h3>
-          {summary.tomorrow ? (
-            <p className={`summary-item tone-text-${summary.tomorrow.tone}`}>
-              <span className="source-tag source-prediccion">Predicción</span>
-              {summary.tomorrow.text}
-            </p>
+          {summary.tomorrow_items.length > 0 ? (
+            <ul>
+              {summary.tomorrow_items.map((item) => (
+                <li key={item.text} className={`summary-item tone-text-${item.tone}`}>
+                  <span className="source-tag source-prediccion">Predicción</span>
+                  {item.text}
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className="muted">Sin estimación para mañana (sin cuestionario hoy o sin modelo aprobado).</p>
           )}
         </div>
         <div className="summary-q">
-          <h3>Aspectos a revisar</h3>
+          <h3>¿Qué conviene comprobar?</h3>
           {summary.checks.length ? (
             <ul className="check-list">
               {summary.checks.map((check) => (

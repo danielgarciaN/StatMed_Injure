@@ -13,9 +13,6 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from src.transformation.gold import data_dictionary
-from src.utils.config import ROOT
-
-MODEL_SUMMARY = ROOT / "models" / "results" / "injury_summary.json"
 
 # tabla destino -> (capa, fichero parquet). El orden respeta las claves foráneas.
 SOURCES = {
@@ -28,7 +25,12 @@ SOURCES = {
     "alerts": ("monitoring", "alerts"),
     "model_outputs": ("models", "model_outputs"),
 }
-RELOADED = ["teams", *SOURCES, "data_dictionary", "model_runs"]
+RELOADED = [
+    "teams",
+    *SOURCES,
+    "data_dictionary",
+    "model_runs",
+]  # model_runs queda vacía (lesión retirada)
 
 
 def _records(frame: pd.DataFrame) -> list[tuple]:
@@ -83,21 +85,6 @@ def load_all(data_dir: Path, dsn: str, run_summary: dict) -> dict[str, int]:
             for table, frame in frames.items():
                 counts[table] = _insert(cursor, table, frame)
             counts["data_dictionary"] = _insert(cursor, "data_dictionary", dictionary)
-            if MODEL_SUMMARY.exists():
-                summary = json.loads(MODEL_SUMMARY.read_text(encoding="utf-8"))
-                cursor.execute(
-                    "insert into public.model_runs (target, shown_in_product, summary) "
-                    "values (%s, %s, %s)",
-                    (
-                        summary["target"],
-                        summary.get(
-                            "shown_in_product",
-                            (summary.get("registry") or {}).get("approved", False),
-                        ),
-                        Jsonb(summary),
-                    ),
-                )
-                counts["model_runs"] = 1
             cursor.execute(
                 "insert into public.pipeline_runs "
                 "(started_at, finished_at, pipeline_version, rules_version, source, summary) "

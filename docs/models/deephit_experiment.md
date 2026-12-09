@@ -1,5 +1,9 @@
 # Experimento DeepHit (supervivencia) · comparación avanzada
 
+> **Iteración final:** DeepHit (64-32, α 0,5) se repitió junto a Cox y un modelo de riesgo
+> discreto: C-index 0,682 cronológico / 0,597 por grupos frente a 0,853 / 0,702 de la regla
+> simple. Ver [injury_final_results.md](injury_final_results.md#5-supervivencia).
+
 **Decisión: no se usa en producto.** Código: [`src/models/survival.py`](../../src/models/survival.py)
 (`python -m src.models.survival`, requiere `torch`) · resultados: `models/results/survival_summary.json`.
 

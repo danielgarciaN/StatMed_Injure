@@ -23,7 +23,11 @@ ml:               ## Flujo ML completo: datos -> perfilado -> lesión -> recuper
 	$(PY) -m src.models.injury_experiment
 	$(PY) -m src.models.recovery_experiment
 	$(PY) -m src.models.gps_history_experiment
+	$(PY) -m src.models.readiness_gps
 	$(PY) -m pipeline.run
+
+readiness:        ## Modelo de producto Disposición prevista + GPS (registro + histórico walk-forward)
+	$(PY) -m src.models.readiness_gps
 
 survival:         ## Experimento DeepHit (opcional; requiere pip install -e ".[survival]")
 	$(PY) -m src.models.survival
@@ -43,4 +47,4 @@ web:              ## Frontend local en http://localhost:3000
 check: lint test  ## Todo lo que comprueba la CI para Python
 	cd frontend && npm run lint && npm run typecheck && npm run build
 
-.PHONY: setup pipeline pipeline-sample load models ml survival test lint api web check
+.PHONY: setup pipeline pipeline-sample load models ml readiness survival test lint api web check

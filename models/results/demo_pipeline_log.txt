@@ -1,0 +1,12 @@
+objective-TeamA-2020.zip: 2325 jugador-días, 0 pendientes
+objective-TeamA-2021.zip: 3113 jugador-días, 0 pendientes
+objective-TeamB-2020.zip: 1837 jugador-días, 0 pendientes
+objective-TeamB-2021.zip: 2800 jugador-días, 0 pendientes
+objective-TeamA-DEMO.zip: 342 jugador-días, 342 pendientes
+  100/342
+  200/342
+  300/342
+objective-TeamB-DEMO.zip: 266 jugador-días, 266 pendientes
+  100/266
+  200/266
+exit 0

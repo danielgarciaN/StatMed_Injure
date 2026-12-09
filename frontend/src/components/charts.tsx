@@ -14,11 +14,13 @@ import {
   ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
+  Scatter,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import { formatDay, formatNumber, formatWeekday } from "@/lib/format";
+import { historyChartData } from "@/lib/predictions";
 import type { PredictionHistory, SeriesPoint, TeamTrendPoint } from "@/types";
 
 const BLUE = "#017CBF";
@@ -39,7 +41,11 @@ function ChartTooltip({
   unit = "",
 }: {
   active?: boolean;
-  payload?: { name: string; value: number | [number, number] | null; color: string }[];
+  payload?: {
+    name: string;
+    value: number | [number, number] | null;
+    color: string;
+  }[];
   label?: string;
   decimals?: number;
   unit?: string;
@@ -72,7 +78,10 @@ function episodeSpans(points: SeriesPoint[]): [string, string][] {
     if (point.in_injury_episode && start === null) start = point.date;
     const last = index === points.length - 1;
     if (start !== null && (!point.in_injury_episode || last)) {
-      spans.push([start, point.in_injury_episode ? point.date : points[index - 1].date]);
+      spans.push([
+        start,
+        point.in_injury_episode ? point.date : points[index - 1].date,
+      ]);
       start = null;
     }
   });
@@ -81,11 +90,24 @@ function episodeSpans(points: SeriesPoint[]): [string, string][] {
 
 function Episodes({ points }: { points: SeriesPoint[] }) {
   return episodeSpans(points).map(([from, to]) => (
-    <ReferenceArea key={from} x1={from} x2={to} fill="#AE3340" fillOpacity={0.08} strokeOpacity={0} />
+    <ReferenceArea
+      key={from}
+      x1={from}
+      x2={to}
+      fill="#AE3340"
+      fillOpacity={0.08}
+      strokeOpacity={0}
+    />
   ));
 }
 
-function Frame({ height = 280, children }: { height?: number; children: React.ReactElement }) {
+function Frame({
+  height = 280,
+  children,
+}: {
+  height?: number;
+  children: React.ReactElement;
+}) {
   return (
     <div className="chart" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -99,22 +121,54 @@ function Frame({ height = 280, children }: { height?: number; children: React.Re
 export function LoadChart({ points }: { points: SeriesPoint[] }) {
   return (
     <Frame height={320}>
-      <ComposedChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      <ComposedChart
+        data={points}
+        margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+      >
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="date" tickFormatter={tickDay} tick={axis} minTickGap={48} tickLine={false} />
+        <XAxis
+          dataKey="date"
+          tickFormatter={tickDay}
+          tick={axis}
+          minTickGap={48}
+          tickLine={false}
+        />
         <YAxis tick={axis} tickLine={false} axisLine={false} width={48} />
         <Tooltip content={<ChartTooltip unit=" UA" />} />
         <Legend iconType="plainline" wrapperStyle={{ fontSize: 13 }} />
         {Episodes({ points })}
-        <Bar dataKey="daily_load" name="Carga del día" fill={BAR} radius={[3, 3, 0, 0]} />
-        <Line dataKey="atl_7d" name="Media 7 días" stroke={BLUE} strokeWidth={2} dot={false} connectNulls />
-        <Line dataKey="ctl_28d" name="Media 28 días" stroke={ORANGE} strokeWidth={2} dot={false} connectNulls />
+        <Bar
+          dataKey="daily_load"
+          name="Carga del día"
+          fill={BAR}
+          radius={[3, 3, 0, 0]}
+        />
+        <Line
+          dataKey="atl_7d"
+          name="Media 7 días"
+          stroke={BLUE}
+          strokeWidth={2}
+          dot={false}
+          connectNulls
+        />
+        <Line
+          dataKey="ctl_28d"
+          name="Media 28 días"
+          stroke={ORANGE}
+          strokeWidth={2}
+          dot={false}
+          connectNulls
+        />
       </ComposedChart>
     </Frame>
   );
 }
 
-type RangeDatum = { date: string; value: number | null; band: [number, number] | null };
+type RangeDatum = {
+  date: string;
+  value: number | null;
+  band: [number, number] | null;
+};
 
 /** Valor frente a su rango habitual (banda). Sirve para carga semanal y para bienestar. */
 export function RangeChart({
@@ -139,9 +193,18 @@ export function RangeChart({
 }) {
   return (
     <Frame height={height}>
-      <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      <ComposedChart
+        data={data}
+        margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+      >
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="date" tickFormatter={tickDay} tick={axis} minTickGap={48} tickLine={false} />
+        <XAxis
+          dataKey="date"
+          tickFormatter={tickDay}
+          tick={axis}
+          minTickGap={48}
+          tickLine={false}
+        />
         <YAxis
           tick={axis}
           tickLine={false}
@@ -161,7 +224,12 @@ export function RangeChart({
             strokeDasharray="5 4"
             strokeOpacity={0.7}
             ifOverflow="extendDomain"
-            label={{ value: ref.label, position: "insideTopRight", fontSize: 11, fill: INK }}
+            label={{
+              value: ref.label,
+              position: "insideTopRight",
+              fontSize: 11,
+              fill: INK,
+            }}
           />
         ))}
         <Area
@@ -192,7 +260,9 @@ function weeklyLoadData(points: SeriesPoint[]): RangeDatum[] {
     date: point.date,
     value: point.load_7d.value ?? null,
     band:
-      point.load_7d.low !== null && point.load_7d.low !== undefined && point.load_7d.high != null
+      point.load_7d.low !== null &&
+      point.load_7d.low !== undefined &&
+      point.load_7d.high != null
         ? [point.load_7d.low, point.load_7d.high]
         : null,
   }));
@@ -204,7 +274,10 @@ function wellnessData(points: SeriesPoint[], metric: string): RangeDatum[] {
     return {
       date: point.date,
       value: item?.value ?? null,
-      band: item && item.low != null && item.high != null ? [item.low, item.high] : null,
+      band:
+        item && item.low != null && item.high != null
+          ? [item.low, item.high]
+          : null,
     };
   });
 }
@@ -218,17 +291,33 @@ export function BarSeries({
   domain,
 }: {
   points: SeriesPoint[];
-  dataKey: "session_minutes" | "rpe_mean" | "total_distance_m" | "hsr_distance_m";
+  dataKey:
+    "session_minutes" | "rpe_mean" | "total_distance_m" | "hsr_distance_m";
   name: string;
   decimals?: number;
   domain?: [number, number];
 }) {
   return (
     <Frame height={200}>
-      <ComposedChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      <ComposedChart
+        data={points}
+        margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+      >
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="date" tickFormatter={tickDay} tick={axis} minTickGap={48} tickLine={false} />
-        <YAxis tick={axis} tickLine={false} axisLine={false} width={48} domain={domain} />
+        <XAxis
+          dataKey="date"
+          tickFormatter={tickDay}
+          tick={axis}
+          minTickGap={48}
+          tickLine={false}
+        />
+        <YAxis
+          tick={axis}
+          tickLine={false}
+          axisLine={false}
+          width={48}
+          domain={domain}
+        />
         <Tooltip content={<ChartTooltip decimals={decimals} />} />
         <Bar dataKey={dataKey} name={name} fill={BLUE} radius={[3, 3, 0, 0]} />
       </ComposedChart>
@@ -254,10 +343,26 @@ export function TeamTrend({
 }) {
   return (
     <Frame height={190}>
-      <ComposedChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      <ComposedChart
+        data={points}
+        margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+      >
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="date" tickFormatter={tickDay} tick={axis} minTickGap={40} tickLine={false} />
-        <YAxis tick={axis} tickLine={false} axisLine={false} width={44} domain={domain} allowDecimals={false} />
+        <XAxis
+          dataKey="date"
+          tickFormatter={tickDay}
+          tick={axis}
+          minTickGap={40}
+          tickLine={false}
+        />
+        <YAxis
+          tick={axis}
+          tickLine={false}
+          axisLine={false}
+          width={44}
+          domain={domain}
+          allowDecimals={false}
+        />
         <Tooltip content={<ChartTooltip decimals={decimals} />} />
         {kind === "bar" ? (
           <Bar dataKey={dataKey} name={name} fill={BAR} radius={[3, 3, 0, 0]} />
@@ -285,8 +390,14 @@ export function WeeklyLoadChart({
 }) {
   const references = teamReference
     ? [
-        { value: teamReference.p75, label: `Zona alta del equipo · ${formatNumber(teamReference.p75, 0)}` },
-        { value: teamReference.p90, label: `Muy alta del equipo · ${formatNumber(teamReference.p90, 0)}` },
+        {
+          value: teamReference.p75,
+          label: `Zona alta del equipo · ${formatNumber(teamReference.p75, 0)}`,
+        },
+        {
+          value: teamReference.p90,
+          label: `Muy alta del equipo · ${formatNumber(teamReference.p90, 0)}`,
+        },
       ]
     : [];
   return (
@@ -313,32 +424,89 @@ export function WellnessChart({
   name: string;
   domain?: [number, number];
 }) {
-  return <RangeChart data={wellnessData(points, metric)} name={name} domain={domain} episodes={points} />;
+  return (
+    <RangeChart
+      data={wellnessData(points, metric)}
+      name={name}
+      domain={domain}
+      episodes={points}
+    />
+  );
 }
 
 /**
- * Histórico de predicción: percentil del modelo APROBADO en el tiempo, con los eventos
- * reales superpuestos (backtesting visual). Solo se usa con salidas reales.
+ * Histórico de predicción (solo salidas fuera de muestra). Línea azul = estimación del
+ * modelo (percentil). Los eventos reales NO son una serie: se marcan con un triángulo rojo
+ * pegado al eje inferior, en el día de la predicción cuyo día siguiente tuvo el evento.
  */
-export function PredictionHistoryChart({ history }: { history: PredictionHistory }) {
-  const events = new Set(history.events);
-  const byDate = new Map<string, { date: string; percentile: number | null; event: number | null }>();
-  for (const point of history.points)
-    byDate.set(point.date, { date: point.date, percentile: point.percentile ?? null, event: null });
-  for (const date of history.events)
-    byDate.set(date, { ...(byDate.get(date) ?? { date, percentile: null }), event: 100 });
-  const data = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+function EventMarker({ cx, cy }: { cx?: number; cy?: number }) {
+  if (cx == null || cy == null) return null;
+  return (
+    <path
+      d={`M ${cx} ${cy - 6} L ${cx + 5} ${cy + 3} L ${cx - 5} ${cy + 3} Z`}
+      fill="#AE3340"
+    />
+  );
+}
+
+export function PredictionHistoryChart({
+  history,
+}: {
+  history: PredictionHistory;
+}) {
+  const data = historyChartData(history);
   return (
     <Frame height={240}>
-      <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      <ComposedChart
+        data={data}
+        margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+      >
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="date" tickFormatter={tickDay} tick={axis} minTickGap={48} tickLine={false} />
-        <YAxis tick={axis} tickLine={false} axisLine={false} width={40} domain={[0, 100]} />
+        <XAxis
+          dataKey="date"
+          tickFormatter={tickDay}
+          tick={axis}
+          minTickGap={48}
+          tickLine={false}
+        />
+        <YAxis
+          tick={axis}
+          tickLine={false}
+          axisLine={false}
+          width={40}
+          domain={[0, 100]}
+        />
         <Tooltip content={<ChartTooltip />} />
         <Legend iconType="plainline" wrapperStyle={{ fontSize: 13 }} />
-        <ReferenceLine y={90} stroke={INK} strokeDasharray="5 4" strokeOpacity={0.6} label={{ value: "Atención (top 10 %)", position: "insideTopRight", fontSize: 11, fill: INK }} />
-        <Line dataKey="percentile" name="Percentil del modelo" stroke={BLUE} strokeWidth={1.8} dot={false} connectNulls isAnimationActive={false} />
-        <Bar dataKey="event" name={history.event_label} fill="#AE3340" fillOpacity={events.size ? 0.35 : 0} barSize={3} isAnimationActive={false} />
+        <ReferenceLine
+          y={90}
+          stroke={INK}
+          strokeDasharray="5 4"
+          strokeOpacity={0.6}
+          label={{
+            value: "Atención (top 10 %)",
+            position: "insideTopRight",
+            fontSize: 11,
+            fill: INK,
+          }}
+        />
+        <Line
+          dataKey="percentile"
+          name="Estimación del modelo (percentil)"
+          stroke={BLUE}
+          strokeWidth={1.8}
+          dot={false}
+          connectNulls
+          isAnimationActive={false}
+        />
+        <Scatter
+          dataKey="event"
+          name="Al día siguiente ocurrió el evento"
+          fill="#AE3340"
+          shape={<EventMarker />}
+          legendType="triangle"
+          isAnimationActive={false}
+        />
       </ComposedChart>
     </Frame>
   );

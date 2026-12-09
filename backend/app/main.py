@@ -14,10 +14,27 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
 
 from app.api.routes import router
-from app.core.config import ROOT, Settings
+from app.core.config import Settings
 from app.repositories.base import Repository
 from app.repositories.postgres import PostgresRepository
 from app.services.monitoring import MonitoringService, NotFound
+
+
+def _pool(settings: Settings) -> ConnectionPool:
+    assert settings.database_url is not None
+    return ConnectionPool(
+        settings.database_url.get_secret_value(),
+        min_size=0,
+        max_size=4,
+        timeout=8,
+        open=True,
+        kwargs={
+            "row_factory": dict_row,
+            "connect_timeout": 8,
+            # El pooler de Supabase en modo transacción no admite sentencias preparadas.
+            "prepare_threshold": None,
+        },
+    )
 
 
 def create_app(settings: Settings | None = None, repository: Repository | None = None) -> FastAPI:
@@ -29,26 +46,18 @@ def create_app(settings: Settings | None = None, repository: Repository | None =
         repo = repository
         if repo is None and settings.data_source == "postgres":
             assert settings.database_url is not None
-            pool = ConnectionPool(
-                settings.database_url.get_secret_value(),
-                min_size=0,
-                max_size=4,
-                timeout=8,
-                open=True,
-                kwargs={
-                    "row_factory": dict_row,
-                    "connect_timeout": 8,
-                    # El pooler de Supabase en modo transacción no admite sentencias preparadas.
-                    "prepare_threshold": None,
-                },
-            )
+            pool = _pool(settings)
             repo = PostgresRepository(pool)
         elif repo is None:
             from app.repositories.files import FilesRepository
 
-            repo = FilesRepository(
-                settings.data_dir, ROOT / "models" / "results" / "injury_summary.json"
-            )
+            # Ficheros procesados + (opcional) Supabase SOLO para la gestión de alertas, que
+            # es lo único que se escribe y debe persistir entre peticiones en producción.
+            actions = None
+            if settings.database_url and settings.database_url.get_secret_value():
+                pool = _pool(settings)
+                actions = PostgresRepository(pool)
+            repo = FilesRepository(settings.data_dir, actions=actions)
         app.state.service = MonitoringService(repo)
         try:
             yield
@@ -66,7 +75,7 @@ def create_app(settings: Settings | None = None, repository: Repository | None =
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
         allow_headers=["Authorization", "Content-Type"],
     )
     app.include_router(router, prefix="/api/v1")

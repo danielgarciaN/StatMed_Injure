@@ -9,11 +9,11 @@ import type {
   Alert,
   AlertActionIn,
   PredictionsOverview,
+  PredictionRanking,
   AlertList,
   Dashboard,
   InjuryHistory,
   Meta,
-  ModelInsights,
   Backtest,
   PlayerPrediction,
   PredictionHistory,
@@ -109,14 +109,16 @@ export const api = {
   addAlertAction: (id: string, body: AlertActionIn) =>
     post<Alert>(`/alerts/${encodeURIComponent(id)}/actions`, body),
   predictions: () => get<PredictionsOverview>("/predictions"),
+  predictionRanking: (team: string, date: string | undefined, model: ModelType) =>
+    get<PredictionRanking>(`/teams/${team}/predictions`, { date, model }),
   series: (id: string, date?: string, period: SeriesPeriod = "3m") =>
     get<PlayerSeries>(`/players/${encodeURIComponent(id)}/series`, {
       date,
       period,
     }),
-  prediction: (id: string, date?: string, type: ModelType = "injury") =>
+  prediction: (id: string, date?: string, type: ModelType = "recovery") =>
     get<PlayerPrediction>(`/players/${encodeURIComponent(id)}/prediction`, { date, type }),
-  predictionHistory: (id: string, date?: string, type: ModelType = "injury", days = 120) =>
+  predictionHistory: (id: string, date?: string, type: ModelType = "recovery", days = 120) =>
     get<PredictionHistory>(`/players/${encodeURIComponent(id)}/prediction-history`, {
       date,
       type,
@@ -133,11 +135,10 @@ export const api = {
     }),
   injuries: (id: string, date?: string) =>
     get<InjuryHistory>(`/players/${encodeURIComponent(id)}/injuries`, { date }),
-  modelInsights: () => get<ModelInsights>("/model-insights"),
   meta: () => get<Meta>("/meta"),
 };
 
-export type ModelType = "injury" | "recovery";
+export type ModelType = "recovery" | "readiness";
 export type SeriesPeriod = "7d" | "28d" | "3m" | "season";
 
 export type Result<T> = { data: T; error?: undefined } | { data?: undefined; error: string };

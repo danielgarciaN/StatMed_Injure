@@ -28,6 +28,7 @@ import pandas as pd  # noqa: E402
 from sklearn.metrics import precision_recall_curve  # noqa: E402
 from xgboost import DMatrix  # noqa: E402
 
+from src.demo import real_only
 from src.evaluation.metrics import TOP_SHARE, bootstrap_by_player, evaluate  # noqa: E402
 from src.evaluation.validation import (  # noqa: E402
     leave_one_player_out,
@@ -87,10 +88,10 @@ EXPLAINABILITY = {
 
 
 def load_table() -> pd.DataFrame:
-    days = pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet")
-    episodes = pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet")
-    features = pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet")
-    signals = pd.read_parquet(DATA_DIR / "monitoring" / "signals.parquet")
+    days = real_only(pd.read_parquet(DATA_DIR / "gold" / "player_days.parquet"))
+    episodes = real_only(pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet"))
+    features = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "player_features.parquet"))
+    signals = real_only(pd.read_parquet(DATA_DIR / "monitoring" / "signals.parquet"))
     return build_model_table(days, features, episodes, signals)
 
 
@@ -253,7 +254,7 @@ def severity_recall(
 ) -> dict:
     """Recall por gravedad del episodio que empieza (leve / importante). SoccerMon no
     distingue lesión aguda de sobrecarga: la severidad reportada es lo más cercano."""
-    episodes = pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet")
+    episodes = real_only(pd.read_parquet(DATA_DIR / "gold" / "injury_episodes.parquet"))
     threshold = predictions[name].quantile(1 - TOP_SHARE)
     out = {}
     for severity, group in episodes[episodes["onset_observed"]].groupby("max_severity"):

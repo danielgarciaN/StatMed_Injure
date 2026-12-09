@@ -74,6 +74,20 @@ El caso de A15 (31-dic-2021):
 **Coste:** con datos honestos hay menos días comparables. Es el dato real: muchos jugadores
 no registran todas sus sesiones.
 
-**GPS:** las variables GPS de 7 días siguen tratando como 0 un día sin registro GPS
-dentro del periodo cubierto. Se mantiene así para no cambiar las variables del
-experimento GPS prerregistrado. Queda documentado como limitación.
+**GPS (corregido en la iteración final, commit `649997a`):** las variables GPS de 7 días
+siguen ahora la misma regla que la carga interna:
+
+- **Día conocido:** el jugador tiene registro GPS, o su equipo no registró GPS ese día
+  (menos de 3 jugadores reales). En el segundo caso cuenta como 0 real.
+- **Día desconocido:** el equipo sí registró y él no.
+- **Suma:** exige ≥ 6 días conocidos (`gps_known_days_7d`); la referencia de alta velocidad
+  usa solo semanas completas.
+
+| | Antes | Después |
+|---|---|---|
+| Días con GPS que tienen suma de 7 días | 100 % | 80,6 % |
+| Mediana de las sumas retiradas / conservadas | 13,4 km / 23,7 km | — |
+
+Las sumas conservadas no cambian: la corrección solo retira los valores falsamente bajos. El
+modelo Disposición + GPS se reevaluó con la puerta sin cambios y **sigue APPROVED**
+([injury_final_results.md](../models/injury_final_results.md#2-corrección-gps-de-7-días-antes-de-entrenar)).

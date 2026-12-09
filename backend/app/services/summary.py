@@ -56,6 +56,7 @@ class SummaryContext:
     active_alert: schemas.Alert | None
     questionnaire: schemas.Questionnaire | None
     recovery: schemas.PlayerPrediction | None
+    readiness: schemas.PlayerPrediction | None = None
     streaks: dict[str, int] = field(default_factory=dict)
     range_k: float = 1.0
 
@@ -230,20 +231,48 @@ RECOVERY_TEXT = {
 }
 
 
-def _recovery_finding(ctx: SummaryContext) -> Finding | None:
-    prediction = ctx.recovery
+READINESS_TEXT = {
+    "elevated": (
+        "El modelo de disposición sitúa la estimación de mañana entre las más altas de "
+        "disposición baja respecto a lo habitual (percentil {p}).",
+        "Para mañana, el modelo de disposición estima una disposición para entrenar más baja "
+        "de lo habitual (percentil {p}).",
+    ),
+    "moderate": (
+        "El modelo de disposición estima para mañana una disposición algo por debajo de lo "
+        "habitual (percentil {p}).",
+    ),
+    "low": ("El modelo de disposición no anticipa un descenso de la disposición mañana.",),
+    "insufficient_data": (
+        "No hay datos suficientes para estimar la disposición de mañana (cobertura limitada).",
+    ),
+}
+PREDICTION_FINDINGS = {
+    "recovery": (RECOVERY_TEXT, "recovery"),
+    "readiness": (READINESS_TEXT, "readiness"),
+}
+
+
+def _prediction_finding(
+    ctx: SummaryContext, prediction: schemas.PlayerPrediction | None, kind: str
+) -> Finding | None:
     if prediction is None or not prediction.available or prediction.level is None:
         return None
     if prediction.output_date is not None and prediction.output_date != ctx.day:
         return None
-    text = language.pick(RECOVERY_TEXT[prediction.level], ctx.player_id, ctx.day, "rec").format(
+    texts, check_key = PREDICTION_FINDINGS[kind]
+    text = language.pick(texts[prediction.level], ctx.player_id, ctx.day, kind).format(
         p=prediction.percentile
     )
     tone = {"elevated": "unfavorable", "moderate": "unfavorable"}.get(prediction.level, "neutral")
     if prediction.level == "insufficient_data":
         tone = "muted"
-    check = CHECKS["recovery"] if prediction.level in ("elevated", "moderate") else None
+    check = CHECKS[check_key] if prediction.level in ("elevated", "moderate") else None
     return Finding("prediccion", text, tone, 0, check)
+
+
+def _recovery_finding(ctx: SummaryContext) -> Finding | None:
+    return _prediction_finding(ctx, ctx.recovery, "recovery")
 
 
 def _why(alert: schemas.Alert | None) -> str | None:
@@ -272,8 +301,13 @@ def build_summary(ctx: SummaryContext) -> schemas.FollowUpSummary:
             ),
         )
     tomorrow = _recovery_finding(ctx)
+    upcoming = [
+        item
+        for item in (tomorrow, _prediction_finding(ctx, ctx.readiness, "readiness"))
+        if item is not None
+    ]
     checks: list[str] = []
-    for finding in [*findings, *([tomorrow] if tomorrow else [])]:
+    for finding in [*findings, *upcoming]:
         if finding.check and finding.check not in checks:
             checks.append(finding.check)
     return schemas.FollowUpSummary(
@@ -284,5 +318,9 @@ def build_summary(ctx: SummaryContext) -> schemas.FollowUpSummary:
             if tomorrow
             else None
         ),
+        tomorrow_items=[
+            schemas.SummaryItem(source="prediccion", text=item.text, tone=item.tone)
+            for item in upcoming
+        ],
         checks=checks[:4],
     )

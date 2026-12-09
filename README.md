@@ -1,13 +1,23 @@
 # StatMed Injury
 
+[![CI](https://github.com/danielgarciaN/StatMed_Injure/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/danielgarciaN/StatMed_Injure/actions/workflows/ci.yml)
+
 **Monitorización preventiva y apoyo a la decisión para el staff de un equipo de fútbol.**
 Trabajo Final de Máster (Data Science / IA) · Daniel García Nilo.
+
+**Demo en producción: <https://statmed-injury.vercel.app>**
+
+Este es mi TFM. Partí de una pregunta que me hicieron en un club profesional: con tantos
+datos diarios por jugador, ¿cómo sabe el fisio a quién revisar hoy? Construí el pipeline de
+datos sobre SoccerMon, la capa de monitorización, los modelos y la aplicación web; en este
+repositorio está todo, incluidos los experimentos que no salieron como esperaba.
 
 > ¿Cómo está la plantilla hoy? ¿Quién requiere revisión? ¿Qué ha cambiado en este jugador
 > respecto a lo que es habitual *en él*? ¿Qué explica una alerta?
 
-No predice lesiones ni diagnostica: ayuda a fisioterapeutas y preparadores físicos a
-**interpretar conjuntamente** carga y bienestar comparando a cada jugador con su propio histórico.
+**No predice lesiones ni diagnostica**: el modelo de lesión se investigó a fondo y se
+retiró de la aplicación al no superar la puerta de calidad prerregistrada. La app ayuda a
+fisioterapeutas y preparadores físicos a **interpretar conjuntamente** carga y bienestar comparando a cada jugador con su propio histórico.
 La interfaz usa masculino genérico; los datos de SoccerMon proceden de futbolistas femeninas.
 
 ![Dashboard](docs/entregas/img/00_dashboard_pantalla.png)
@@ -18,10 +28,10 @@ La interfaz usa masculino genérico; los datos de SoccerMon proceden de futbolis
 |---|---|
 | **Problema** | Los clubes tienen muchos datos longitudinales por jugador; lo difícil es saber qué ha cambiado y a quién revisar |
 | **Usuarios** | Fisioterapeutas, preparadores físicos, readaptadores, staff médico |
-| **Datos** | [SoccerMon](https://zenodo.org/records/10033832) (CC BY 4.0): 2 equipos femeninos noruegos, 2020–2021. Subjetivo (sRPE, bienestar, molestias) + **GPS STATSports 2020 de ambos equipos (40 GB comprimidos, procesados en streaming)**. 64 jugadores, 27.911 jugador-días |
-| **Producto** | App web con 5 pantallas: Dashboard, Plantilla, Alertas (con gestión del staff), Análisis (perfil con resumen del seguimiento) y Predicciones (qué modelos hay y cuánto fiarse) |
+| **Datos** | [SoccerMon](https://zenodo.org/records/10033832) (CC BY 4.0), los 5 ficheros del registro: 2 equipos femeninos noruegos, 2020–2021. Subjetivo (sRPE, bienestar, molestias) + **GPS STATSports 2020–2021 de ambos equipos (≈ 100 GB, procesados en streaming)**. 78 jugadores reales, 30.336 jugador-días, 9.953 con GPS |
+| **Producto** | App web con 5 pantallas: Dashboard, Plantilla, Alertas (con gestión del staff), Análisis (perfil con resumen del seguimiento, recuperación y disposición previstas) y Predicciones (rankings de recuperación y disposición para mañana) |
 | **Monitorización** | Capa estadística: valor actual vs. habitual de cada jugador → señales → alertas. **No es ML** |
-| **ML** | Dos decisiones evaluadas con una puerta de calidad prerregistrada. **Recuperación prevista (mañana): APROBADA** (XGBoost supera a la persistencia, PR-AUC 0,39 frente a 0,27) y en producto. **Riesgo de lesión (7 días): RECHAZADO** (ni modelos clásicos ni DeepHit superan a la regla "molestia reciente") |
+| **ML** | Puerta de calidad prerregistrada. **En producto:** recuperación prevista (XGBoost, 0,38 frente a 0,27 de la persistencia) y disposición prevista + GPS (walk-forward 0,46 frente a 0,14). **Riesgo de lesión (7 días): RECHAZADO y retirado de la app** en la iteración final: 6 clasificadores, Cox, riesgo discreto y DeepHit; ninguno supera a la regla "molestia reciente" ([resultados](docs/models/injury_final_results.md)) |
 
 ## Arquitectura
 
@@ -36,15 +46,16 @@ SoccerMon (subjetivo + GPS)
       Gold (jugador-día)
         ├── Monitorización → Señales → Alertas          "¿qué está pasando?"
         ├── ML recuperación → model_outputs (aprobado)  "¿cómo responderá mañana?"
-        └── ML lesión → no aprobado (sin salidas)       "¿patrón asociado a lesión?"
+        ├── ML disposición + GPS → model_outputs (aprobado)
+        └── ML lesión → solo investigación (retirado de la app)
                         ↓
-                 Supabase → FastAPI → App (perfil: Seguimiento · Recuperación prevista · Modelo de lesión)
+                 FastAPI → App (perfil: Seguimiento · Recuperación prevista · Disposición prevista)
 ```
 
 ```mermaid
 flowchart LR
     Z[(Zenodo<br/>SoccerMon)] --> B[Bronze] --> S[Silver] --> G[Gold<br/>jugador-día]
-    Z2[(GPS 2020<br/>zips 40 GB)] -->|streaming,<br/>agregado| S
+    Z2[(GPS 2020–2021<br/>4 zips ≈ 100 GB)] -->|streaming,<br/>agregado| S
     G --> F[Features] --> M[Señales<br/>y alertas] --> DB[(Supabase)]
     F --> ML[Experimento ML<br/>+ registro] --> INF[Inferencia] -->|model_outputs<br/>solo si aprobado| DB
     DB --> API[FastAPI] --> WEB[Next.js] --> U((Staff))
@@ -60,7 +71,7 @@ Más diagramas (flujo de datos, ERD, alertas, ML, despliegue): [docs/architectur
 | [`src/`](src/) | Lógica reproducible: `ingestion` (Bronze), `cleaning` (Silver), `transformation` (Gold), `features`, `monitoring` (señales), `alerts`, `models`, `evaluation`, `storage` (carga a BD) |
 | [`data/`](data/) | Capas de datos (fuera de Git) + **muestra real de 6 jugadoras** en `data/samples/` |
 | [`notebooks/`](notebooks/) | Exploración y lectura de resultados: EDA, validación de señales, modelos |
-| [`models/results/`](models/results/) | Métricas del experimento (`summary.json`); sin binarios |
+| [`models/results/`](models/results/) | Métricas y registros de los experimentos (`*_summary.json`, `*_log.txt`); sin binarios |
 | [`supabase/migrations/`](supabase/migrations/) | Esquema versionado de la base de datos (RLS) |
 | [`backend/`](backend/) | API FastAPI: router → servicio → repositorio → base de datos |
 | [`frontend/`](frontend/) | Next.js + TypeScript strict + Tailwind + Recharts |
@@ -69,31 +80,32 @@ Más diagramas (flujo de datos, ERD, alertas, ML, despliegue): [docs/architectur
 
 ## Resultados clave
 
-**Datos** — 27.911 jugador-días en Gold (64 jugadores), de los que 4.151 tienen GPS
+**Datos** — 30.336 jugador-días reales en Gold (78 jugadores), de los que 9.953 tienen GPS
 agregado (distancia, alta velocidad, sprint, aceleraciones). Las 162 filas de lesión del
-dataset son reportes diarios: agrupadas, **40 episodios** en 15 jugadores. Esquema:
+dataset son reportes diarios: agrupadas, **40 episodios**; **33 inicios observados en 12
+jugadores** (dos acumulan 14). Esquema:
 [docs/data/gold-schema.md](docs/data/gold-schema.md).
 
-**Monitorización** — Alerta en el 14,5 % de los jugadora-días: unas 3,7 alertas diarias en un
+**Monitorización** — Alerta en el 14,5 % de los jugador-días: unas 3,7 alertas diarias en un
 equipo de 21 jugadores. Cada una explica qué cambió, desde cuándo y frente a qué valor habitual.
 Reglas v2: incluyen el semáforo de fisio (molestia en los últimos 14 días = prioridad).
 
-**Modelo** (¿empieza un episodio de molestias en 7 días?; 210 positivos de 23.572, 0,9 %):
+**Modelo de lesión (iteración final, prerregistrada)** — ¿empieza un episodio de molestias
+en 7 días? Hay 23.665 filas en riesgo con 210 positivas, que corresponden a 30 inicios.
 
-| Candidato | PR-AUC temporal | PR-AUC jugador no visto | Inicios anticipados (top 10 %) |
-|---|---|---|---|
-| Baseline · prevalencia | 0,009 | 0,005 | — |
-| **Baseline · molestia reciente** | **0,062** | **0,104** | 10 de 18 |
-| Baseline · regla de monitorización | 0,007 | 0,009 | 2 de 18 |
-| **Regresión logística** | **0,065** | **0,128** | **14 de 18** |
-| Random Forest | 0,049 | 0,061 | 11 de 18 |
-| XGBoost | 0,034 | 0,092 | 10 de 18 |
+| Candidato | PR-AUC temporal | PR-AUC jugador no visto | Episodios anticipados (top 10 %, temporal) | Puerta v2 |
+|---|---|---|---|---|
+| **Baseline · molestia reciente** | **0,062** | **0,104** | 10 de 19 | — |
+| Logística, imputación causal (elegida) | 0,052 | 0,134 | 12 de 19 | REJECTED |
+| Logística, mediana del equipo | 0,064 | 0,134 | 14 de 19 | EXPERIMENTAL |
+| XGBoost | 0,054 | 0,113 | 9 de 19 | REJECTED |
+| Cox · DeepHit (C-index temporal) | 0,765 · 0,682 frente a 0,853 de la regla | | | no supera |
 
-La regresión logística es el mejor modelo, pero su ventaja no es significativa (el IC 95 %
-de la diferencia incluye el 0 en las dos validaciones) y desaparece al quitar el historial
-de molestias. **No se despliega**: queda registrada como no aprobada y la app muestra
-"Predicción del modelo: no disponible". Detalle: **[Entrega 03](docs/entregas/03_machine_learning.md)**
-· [model card](docs/models/model_card.md).
+Ninguna mejora es significativa (el IC 95 % incluye el 0) y en el último semestre el modelo
+elegido queda por debajo de la regla. **Decisión B:** el modelo de lesión se retira de la
+aplicación y la investigación se conserva. Detalle:
+**[resultados finales](docs/models/injury_final_results.md)** ·
+[Entrega 03](docs/entregas/03_machine_learning.md) · [model card](docs/models/model_card.md).
 
 **Umbrales de revisión (criterio de fisio contrastado)** — Se probaron 21 umbrales prácticos
 (ACWR > 1,5, subida semanal > 15 %, monotonía > 2, 7 días sin descanso, sueño < 7 h…). El
@@ -115,6 +127,7 @@ cd frontend && npm ci && cd ..
 # 1) Datos → Bronze → Silver → Gold → features → señales/alertas
 python -m pipeline.run --sample      # con la muestra versionada (no descarga nada)
 python -m pipeline.run               # dataset completo: subjective.zip (+ objective-Team*.zip si están) en data/raw/
+python -m pipeline.run --no-validation-players   # solo SoccerMon (sin los 4 perfiles sintéticos de validación)
 
 # 2) Experimento de ML + inferencia (~25 min, necesita el dataset completo)
 python -m src.models.train
@@ -154,8 +167,11 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 | [Linaje de métricas](docs/data/metric-lineage.md) | De la pantalla a la columna de origen |
 | [Métricas, escalas y lenguaje](docs/data/metric-definitions.md) · [Carga y estado del día](docs/data/load-definitions.md) | Escalas verificadas, orientación, auditoría de carga, sin dato ≠ descanso ≠ 0 |
 | [Resumen, alertas y cronología](docs/product/resumen-alertas-timeline.md) · [Predicciones](docs/models/prediction-definitions.md) | Resumen del seguimiento, gestión de alertas, página Predicciones |
+| [Estado del proyecto](docs/project-status.md) | DONE / VALIDATING / PENDING / BLOCKED |
+| [Revisión de reglas con fisio](docs/product/physio_rules_review.md) | Preguntas para pasar de heurística a regla informada por la práctica |
 | [Esquema Gold y GPS](docs/data/gold-schema.md) | Inventario de los zips, Bronze/Silver/Gold con GPS, volumen |
-| [Model cards](docs/models/model_card.md) | Recuperación (aprobado) y lesión (rechazado) |
+| [Model cards](docs/models/model_card.md) | Recuperación y disposición + GPS (aprobados); lesión (rechazado, retirado) |
+| [**Lesión · resultados finales**](docs/models/injury_final_results.md) · [prerregistro](docs/models/injury_final_preregistration.md) | Iteración final del modelo de lesión y decisión B |
 | [Predicción de lesión](docs/models/injury_forecasting.md) · [Recuperación](docs/models/recovery_forecasting.md) · [DeepHit](docs/models/deephit_experiment.md) · [Puerta de calidad](docs/models/quality_gate.md) | Experimentos ML de la iteración 3 |
 | [ML: objetivo y arquitectura](docs/models/ml_pipeline.md) | Monitorización vs modelo, flujo hasta `model_outputs` |
 | [Arquitectura](docs/architecture/arquitectura.md) · [Despliegue](docs/architecture/despliegue.md) | Diagramas, base de datos, infraestructura |
@@ -166,7 +182,7 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 ## Límites conocidos
 
 Molestias autorreportadas (no diagnósticos) · solo 15 jugadoras reportan alguna · sesgo de
-adherencia al cuestionario · una única cohorte · sin GPS ni tests físicos · reglas de alerta
+adherencia al cuestionario · una única cohorte · GPS solo en días de sesión con dispositivo · sin tests físicos · reglas de alerta
 no validadas clínicamente · sin autenticación de usuarios (MVP).
 
 ## Datos y licencia

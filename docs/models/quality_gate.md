@@ -51,4 +51,6 @@ puntual (temporal y LOPO) ∧ C3 ∧ C4 · **REJECTED** = el resto.
 | Iteración 5 · lesión | REJECTED (los tres modelos) |
 | Iteración 5 · GPS 2020 frente a sin GPS | EXPERIMENTAL (dolor muscular, disposición), REJECTED (fatiga, bienestar) |
 | GPS 2020–2021 frente a sin GPS (adenda) | **APPROVED (disposición)**, EXPERIMENTAL (bienestar), REJECTED (dolor muscular, fatiga) |
+| Iteración final · GPS corregido (día sin registro ≠ 0) frente a sin GPS | **APPROVED (disposición, se mantiene)**, EXPERIMENTAL (dolor muscular, fatiga, bienestar) |
+| Iteración final · lesión, 6 candidatos prerregistrados | Elegido LR-abs-locf: **REJECTED**; LR-abs-team EXPERIMENTAL; resto REJECTED (C1 en ninguno) → decisión B, modelo retirado de la app |
 

@@ -65,8 +65,12 @@ class PostgresRepository:
         rows = self._query(
             """
             select max(date) as date from (
-              select date from public.player_days where team_id = %(team_id)s
-              group by date having count(*) filter (where wellness_reported) >= %(minimum)s
+              select d.date from public.player_days d
+              join public.players p using (player_id)
+              where d.team_id = %(team_id)s
+                and not coalesce((to_jsonb(p) ->> 'is_synthetic')::boolean, false)
+              group by d.date
+              having count(*) filter (where d.wellness_reported) >= %(minimum)s
             ) days
             """,
             {"team_id": team_id, "minimum": MIN_REPORTS_FOR_DEFAULT_DATE},
@@ -177,7 +181,9 @@ class PostgresRepository:
         )
         return rows[0] if rows else None
 
-    def team_model_outputs(self, team_id: str, day: date, model_type: str = "injury") -> list[Row]:
+    def team_model_outputs(
+        self, team_id: str, day: date, model_type: str = "recovery"
+    ) -> list[Row]:
         return self._optional_query(
             """
             select o.* from public.model_outputs o
@@ -187,7 +193,7 @@ class PostgresRepository:
             {"team_id": team_id, "day": day, "type": model_type},
         )
 
-    def model_outputs(self, player_id, date_from, date_to, model_type="injury") -> list[Row]:
+    def model_outputs(self, player_id, date_from, date_to, model_type="recovery") -> list[Row]:
         return self._optional_query(
             """
             select * from public.model_outputs
@@ -205,10 +211,6 @@ class PostgresRepository:
 
     def pipeline_run(self) -> Row | None:
         rows = self._query("select summary from public.pipeline_runs order by run_id desc limit 1")
-        return rows[0]["summary"] if rows else None
-
-    def model_run(self) -> Row | None:
-        rows = self._query("select summary from public.model_runs order by run_id desc limit 1")
         return rows[0]["summary"] if rows else None
 
     def data_dictionary(self) -> list[Row]:

@@ -1,12 +1,15 @@
 """Inferencia: de los modelos registrados a la tabla ``model_outputs`` que lee la API.
 
-Dos tipos de modelo, separados (y separados de la monitorización estadística):
+Modelos de producto, separados de la monitorización estadística:
 
-    injury     riesgo de que empiece un episodio de molestias en 7 días
     recovery   estado previsto mañana (p. ej. dolor muscular por debajo de lo habitual)
+    readiness  disposición prevista mañana (días con GPS)
 
-Punteros del registro: ``models/metadata/current.json`` (lesión) y
-``models/metadata/current_recovery.json`` (recuperación). Cada versión tiene un estado
+El modelo de lesión se retiró de la aplicación en la iteración final (no superó la puerta
+v2); su registro (``models/metadata/current.json``) se conserva solo como investigación.
+
+Punteros del registro: ``models/metadata/current_recovery.json`` y
+``current_readiness.json``. Cada versión tiene un estado
 de la puerta de calidad v2: approved / experimental / rejected.
 
 Regla de producto: SOLO los modelos **approved** escriben salidas. Experimental y
@@ -27,11 +30,15 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from src.demo import is_demo_player
 from src.models.dataset import FEATURE_LABELS
 from src.utils.config import ROOT
 
 METADATA_DIR = ROOT / "models" / "metadata"
-POINTERS = {"injury": "current.json", "recovery": "current_recovery.json"}
+POINTERS = {
+    "recovery": "current_recovery.json",
+    "readiness": "current_readiness.json",
+}
 TOP_FACTORS = 4
 
 OUTPUT_COLUMNS = [
@@ -52,7 +59,9 @@ OUTPUT_COLUMNS = [
 ]
 
 
-def current_metadata(metadata_dir: Path = METADATA_DIR, model_type: str = "injury") -> dict | None:
+def current_metadata(
+    metadata_dir: Path = METADATA_DIR, model_type: str = "recovery"
+) -> dict | None:
     pointer = metadata_dir / POINTERS[model_type]
     if not pointer.exists():
         return None
@@ -67,7 +76,7 @@ def _status_of(metadata: dict) -> str:
     return "approved" if metadata.get("approved") else "rejected"
 
 
-def model_status(metadata_dir: Path = METADATA_DIR, model_type: str = "injury") -> dict:
+def model_status(metadata_dir: Path = METADATA_DIR, model_type: str = "recovery") -> dict:
     """Estado del modelo para el producto (lo publica el pipeline y lo lee la API)."""
     metadata = current_metadata(metadata_dir, model_type)
     if metadata is None:
@@ -205,11 +214,6 @@ def build_model_outputs(
     data = player_days.merge(
         features.drop(columns=["team_id"]), on=["player_id", "date"], validate="one_to_one"
     )
-    if statuses.get("injury", {}).get("available"):
-        metadata = current_metadata(metadata_dir, "injury")
-        # Fuera de episodios: dentro de uno no tiene sentido predecir su inicio.
-        injury_rows = data[~data["in_injury_episode"].astype(bool)].reset_index(drop=True)
-        parts.append(_score(injury_rows, metadata, "injury"))
     if statuses.get("recovery", {}).get("available"):
         from src.models.recovery_targets import add_recovery_targets
 
@@ -222,6 +226,19 @@ def build_model_outputs(
             parts.append(_score(recovery_rows.reset_index(drop=True), metadata, "recovery"))
         else:
             parts.append(_merge_history(recovery_rows, metadata, history))
+    if statuses.get("readiness", {}).get("available"):
+        from src.models.recovery_targets import add_recovery_targets
+
+        metadata = current_metadata(metadata_dir, "readiness")
+        rows = add_recovery_targets(data)
+        rows["team_match_day"] = rows["team_match_day"].astype(float)
+        # Solo días con cuestionario y con sesión GPS: sin GPS este modelo no estima.
+        rows = rows[rows["wellness_reported"].astype(bool) & rows["has_gps"].astype(bool)]
+        history = _walk_forward_history(metadata)
+        if history is None:
+            parts.append(_score(rows.reset_index(drop=True), metadata, "readiness"))
+        else:
+            parts.append(_merge_history(rows, metadata, history, "readiness"))
     if not parts:
         return pd.DataFrame(columns=OUTPUT_COLUMNS)
     return pd.concat(parts, ignore_index=True)
@@ -240,16 +257,26 @@ def _walk_forward_history(metadata: dict) -> pd.DataFrame | None:
     return history
 
 
-def _merge_history(rows: pd.DataFrame, metadata: dict, history: pd.DataFrame) -> pd.DataFrame:
+def _merge_history(
+    rows: pd.DataFrame, metadata: dict, history: pd.DataFrame, model_type: str = "recovery"
+) -> pd.DataFrame:
     """Días cubiertos por el walk-forward → su salida. Días posteriores al último mes del
-    walk-forward → modelo registrado (es "hoy"). Meses de arranque → sin salida."""
+    walk-forward → modelo registrado (es "hoy"). Meses de arranque → sin salida.
+
+    Perfiles de validación: se puntúan con modelos mensuales entrenados SOLO con datos
+    reales anteriores, igual que el resto del histórico (``src.demo.scoring``)."""
     keys = rows[["player_id", "date"]].drop_duplicates()
     covered = history.merge(keys, on=["player_id", "date"], how="inner")
     for column in OUTPUT_COLUMNS:  # históricos generados antes de añadir columnas
         if column not in covered:
             covered[column] = None
-    later = rows[rows["date"] > history["date"].max()]
+    validation = rows["player_id"].map(is_demo_player).astype(bool)
+    later = rows[(rows["date"] > history["date"].max()) & ~validation]
     parts = [covered[OUTPUT_COLUMNS]]
     if not later.empty:
-        parts.append(_score(later.reset_index(drop=True), metadata, "recovery"))
+        parts.append(_score(later.reset_index(drop=True), metadata, model_type))
+    if validation.any():
+        from src.demo.scoring import score_validation
+
+        parts.append(score_validation(rows[validation], metadata, model_type))
     return pd.concat(parts, ignore_index=True)
